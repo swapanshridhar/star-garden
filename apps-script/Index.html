@@ -747,7 +747,7 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
     </div>
     <div class="midtop">
       <button class="tile calnow" id="today" data-act="date"><span class="calpage" aria-hidden="true"><span class="calm" id="calMon"></span><span class="cald" id="calDay"></span></span><span class="tilet"><b id="calWday"></b><span class="calweek" id="calWeek" aria-hidden="true"></span></span></button>
-      <button class="tile clocknow" id="clockNow" data-act="time"><svg class="clockface" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#fff" stroke="#4A7CC2" stroke-width="3"/><g id="clockTicks"></g><line id="clockH" x1="27" y1="27" x2="27" y2="15" stroke="#26314A" stroke-width="3.6" stroke-linecap="round"/><line id="clockM" x1="27" y1="27" x2="27" y2="8.5" stroke="#E8604C" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="27" r="2.6" fill="#26314A"/></svg><span class="tilet"><b class="clockdig" id="clockDig"></b><span class="clockpart" id="clockPart"></span></span></button>
+      <button class="tile clocknow" id="clockNow" data-act="time"><svg class="clockface" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#fff" stroke="#4A7CC2" stroke-width="3"/><g id="clockTicks"></g><line id="clockH" x1="27" y1="27" x2="27" y2="15" stroke="#26314A" stroke-width="3.6" stroke-linecap="round"/><line id="clockM" x1="27" y1="27" x2="27" y2="8.5" stroke="#E8604C" stroke-width="2.4" stroke-linecap="round"/><line id="clockS" x1="27" y1="31" x2="27" y2="6" stroke="#4A7CC2" stroke-width="1.1" stroke-linecap="round"/><circle cx="27" cy="27" r="2.6" fill="#26314A"/><circle cx="27" cy="27" r="1.1" fill="#4A7CC2"/></svg><span class="tilet"><b class="clockdig" id="clockDig"></b><span class="clockpart" id="clockPart"></span></span></button>
       <button class="tile wxnow" id="wxNow" data-act="wxsay" hidden></button>
     </div>
     <div class="top-actions">
@@ -1876,9 +1876,17 @@ function fitMonth(el, now) {
   for (let fs = 10; el.scrollWidth > el.clientWidth && fs > 7.5; fs -= 0.5) el.style.fontSize = fs - 0.5 + "px";
   if (el.scrollWidth > el.clientWidth) { el.style.fontSize = ""; el.textContent = now.toLocaleDateString(undefined, { month: "short" }).replace(".", "").toUpperCase(); }
 }
+// the clock face's hands: the seconds hand ticks once a second (a jump, like a kitchen clock, so a child
+// can count along), and the minute and hour hands creep with it as a real clock's do
+function clockHands(now = new Date()) {
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  $("#clockH").setAttribute("transform", `rotate(${(h % 12) * 30 + m / 2 + s / 120} 27 27)`);
+  $("#clockM").setAttribute("transform", `rotate(${m * 6 + s / 10} 27 27)`);
+  $("#clockS").setAttribute("transform", `rotate(${s * 6} 27 27)`);
+}
 // the date and time tiles, kept to the minute by the clock below
 function renderToday() {
-  const now = new Date(), wd = now.getDay(), h = now.getHours(), m = now.getMinutes(), dt = $("#daytype");
+  const now = new Date(), wd = now.getDay(), h = now.getHours(), dt = $("#daytype");
   fitMonth($("#calMon"), now);
   $("#calDay").textContent = now.getDate();
   $("#calWday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
@@ -1889,8 +1897,7 @@ function renderToday() {
   dt.textContent = hol ? "🏖️ Holiday" : dayKind(wd);
   dt.className = "daytype" + (hol || isWeekend(wd) ? " home" : "");
   $("#today").setAttribute("aria-label", `${longDate(now)}. ${dt.textContent.slice(2).trim()}. Hear it`);
-  $("#clockH").setAttribute("transform", `rotate(${(h % 12) * 30 + m / 2} 27 27)`);
-  $("#clockM").setAttribute("transform", `rotate(${m * 6} 27 27)`);
+  clockHands(now);
   const parts = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).formatToParts(now);
   const main = parts.filter((x) => x.type !== "dayPeriod").map((x) => x.value).join("").trim(), ap = (parts.find((x) => x.type === "dayPeriod") || {}).value || "";
   $("#clockDig").textContent = ap ? `${main} ${ap.toUpperCase()}` : main;
@@ -3836,6 +3843,8 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 // the clock on the calendar page turns over with the minute
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderToday());
 (function minute() { renderToday(); setTimeout(minute, 60000 - (Date.now() % 60000) + 50); })();
+// and the hands move every second, just after it turns, while the screen can be seen
+(function second() { if (document.visibilityState === "visible") clockHands(); setTimeout(second, 1000 - (Date.now() % 1000) + 20); })();
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const go = { pWxQ: '[data-act="wx-find"]', wzNew: '[data-act="wz-newadd"]', pkOwn: '[data-act="pk-own"]' }[e.target.id];
