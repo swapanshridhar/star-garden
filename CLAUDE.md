@@ -7,14 +7,19 @@ in the same shape as what is here.
 ## Where things are
 
 - `src/app.html` is the whole app: CSS, markup and one `<script>`. **Edit only this** for anything on screen.
-- `python3 build.py` turns it into `dist/index.html` and `apps-script/Index.html`. Run it after every edit.
-  Never edit those two by hand; the next build overwrites them.
+- `python3 build.py` turns it into `dist/index.html`, `apps-script/Index.html` and `docs/app/` (the copy anyone
+  can open and install, served by GitHub Pages at https://swapanshridhar.github.io/star-garden/app/). Run it
+  after every edit, and commit `docs/app/` with the change. Never edit those by hand; the next build overwrites them.
+- `src/sw.js` is the offline helper copied next to each page: network first, the last copy kept for offline.
+  It never caches POSTs, `/api`, `/weather` or the CSVs. Bump its `CACHE` name only if a cached file must go.
 - `server/server.py` is the home server, standard-library Python 3.9+ only (no pip). It serves `dist/` and
   keeps the data in SQLite under `./data`.
 - `apps-script/Code.gs` keeps the data in a Google Sheet instead: `sg_load`/`sg_save` when the Sheet serves
   the page, and `doPost` with the same `load` and `save` requests as the server when the page is hosted
-  elsewhere. Like the server, it refuses a save whose `base` is older than what it holds and sends back the
-  newer copy.
+  elsewhere (the usual way: the Pages copy). Its **Star Garden → Connect a screen** menu makes a `#connect=` link
+  to the Pages copy (`APP`) holding the web app address and token. `@OnlyCurrentDoc` keeps Google's permission
+  request to that one Sheet. Like the server, it refuses a save whose `base` is older than what it holds and
+  sends back the newer copy.
 - `README.md` is the front page for new families; `docs/install.md` has every install option in detail;
   `docs/screenshots/` are taken from a made-up demo family, never real data. Keep them in step with what the app
   does: if a change alters a feature, a count (jobs, pictures, rewards) or a screen, update them too.
@@ -110,8 +115,13 @@ Search `src/app.html` for these:
   (`base`); if another screen saved first, the home server (409) or the Sheet (`error: "conflict"`) sends back
   its copy and the page merges (`merge3`).
   `connectSheet()` connects and checks; `joinLink()` is the link shown as a QR code (`qrSVG()`) for adding
-  another screen; a `#connect=` link always asks before connecting (`renderJoin()`). `qrSVG()` is a small
-  built-in QR encoder (byte mode, level M), checked against a reference library. Keep it; don't load one.
+  another screen; a `#connect=` link always asks before connecting (`renderJoin()`). Its value is URL-safe
+  base64 of `{u, t}`; `readJoinLink()` reads it by hand (URLSearchParams would turn `+` into a space). `qrSVG()`
+  is a small built-in QR encoder (byte mode, level M), checked against a reference library. Keep it; don't load one.
+- Installing: `installRow()`/`installHint()` offer the browser's install prompt (`beforeinstallprompt`) or say how
+  (Share → Add to Home Screen on Apple devices). `keepData()` asks the browser to keep this screen's data.
+- Install options are offered easiest first everywhere (README, docs/install.md, the set-up guide, Saving and
+  backup): just this screen, then a Google Sheet, then a home server. Keep that order.
 - The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.
   Children, Jobs and Rewards are per child (`wzKidTabs()`); `wz.fresh` holds the children whose jobs are
   still the suggestions, so changing their age stage swaps them.

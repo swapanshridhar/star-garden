@@ -688,7 +688,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .qr { width: 156px; height: 156px; flex: none; border-radius: 10px; }
 .wzstore { display: grid; gap: 10px; }
 .wzstore > div { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-.wzstore b { font-family: var(--display); font-weight: 600; font-size: 18px; }
+.wzstore > div > b { font-family: var(--display); font-weight: 600; font-size: 18px; }
 .wzkids { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .wzkids button { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 4px 12px 4px 4px; font-weight: 800; min-height: 44px; }
 .wzkids button .a { width: 34px; height: 34px; font-size: 24px; display: grid; place-items: center; border-radius: 10px; overflow: hidden; }
@@ -2611,6 +2611,7 @@ function renderParent() {
     </section>
     <section class="psec">
       <h3>Screen and sound</h3>
+      ${installRow()}
       <label class="toggle"><input type="checkbox" id="pSound" data-f="sound"${s.sound ? " checked" : ""}> Sounds and read-aloud voice</label>
       <div class="frow" style="align-items:center"><span class="small">Voice speed</span><div class="ptabs">${RATES.map(([r, l]) => `<button role="tab" data-act="rate" data-v="${r}" aria-selected="${voiceRate() === r}">${l}</button>`).join("")}</div></div>
       <label class="toggle"><input type="checkbox" id="pWall" data-f="wall"${s.wall.on ? " checked" : ""}> This is a wall-mounted screen</label>
@@ -2626,21 +2627,20 @@ function renderParent() {
     <section class="psec">
       <h3>Saving and backup</h3>
       <div class="stores">${[
-        ["gas", "📊", "Google Sheet", "Free, works anywhere, readable Log and Days tabs."],
-        ["home", "🏠", "Home server", "SQLite plus CSV files on your own computer, home Wi-Fi only."],
-        ["device", "📱", "This device only", "No sync. Use backups."],
+        ["device", "📱", "This screen only", "Nothing to set up. No sync with other screens: download a backup now and then."],
+        ["gas", "📊", "Google Sheet", "Your own Google Drive. Syncs the tablet and phones from anywhere, with readable Log and Days tabs."],
+        ["home", "🏠", "Home server", "SQLite plus CSV files on your own computer. Home Wi-Fi only, and no Google."],
       ].map(([k, ic, nm, d]) => { const on = k === "home" ? store.kind === "sheet" && remoteName() === "home server" : k === "gas" ? store.kind === "gas" || (store.kind === "sheet" && remoteName() === "Google Sheet") : store.kind === k; return `<div class="store${on ? " on" : ""}"><b>${on ? "✓ " : ""}${ic} ${nm}</b><span>${d}</span></div>`; }).join("")}</div>
       ${storageLinks() ? `<div class="frow">${storageLinks()}</div>` : ""}
       ${store.kind === "gas" || (store.kind === "sheet" && remoteName() === "Google Sheet") ? "" : `<details class="howto"${store.kind === "sheet" ? " open" : ""}>
-        <summary>📊 Moving to a Google Sheet later</summary>
+        <summary>📊 Share it with your phones through a Google Sheet</summary>
         <ol>
-          <li>Set up the Sheet first (about 10 minutes): docs/install.md → "Google Sheet". Nothing here changes while you do.</li>
-          <li>Here, press <b>Copy backup</b> below (or <b>Download backup</b>). It holds every child, star, sticker, badge, reward and setting.</li>
-          <li>Open the Sheet's web app link on the tablet, signed in to your Google account. Go to Grown-up corner → Saving and backup, paste the backup into the box and press <b>Restore pasted backup</b>.</li>
-          <li>Open the same link on your phone (same Google account) and add it to the home screen on both.</li>
-          <li>When it's all there, stop the home server. Your old data stays in the <code>star-garden/data</code> folder.</li>
+          <li>Set up a Sheet in your own Google Drive: about 5 minutes (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>). Nothing here changes while you do.</li>
+          <li>In the Sheet, choose <b>Star Garden → Connect a screen</b> and open its link on this screen. Or paste the Sheet's web app address and token below and press <b>Connect</b>.</li>
+          <li>This screen's children and stars move into the Sheet. If the Sheet already has Star Garden data, you choose which copy to keep.</li>
+          <li>Then scan the QR code that appears here with each phone.</li>
         </ol>
-        <p class="small">Want the tablet to keep loading this page from your computer but save to the Sheet? Deploy the Sheet with access "Anyone", then paste its web app URL and token into Sync address and Token below, press Connect, and choose "Replace it with this device's data".</p>
+        <p class="small">Moving from a home server? Connect the same way and choose "Replace it with this device's data". Your old data stays in the <code>star-garden/data</code> folder.</p>
       </details>`}
       ${join ? `<div class="joinbox">${qrSVG(join)}<div><b>📱 Add another screen</b><p class="small">Scan this with a phone's camera, or send the link, to open Star Garden there with the same children and stars.${store.kind === "gas" ? " Sign in to the same Google account on that phone." : ""}${/^(localhost|127\.|\[::1\])/.test(location.hostname) ? " This screen opened Star Garden as localhost, which phones can't reach: open it by the computer's network address to get a code that works." : ""}</p><div class="frow"><button class="pbtn" data-act="join-copy">Copy the link</button></div><p class="small">The code includes the connection token, so only share it with your family.</p></div></div>` : ""}
       ${store.kind === "gas" ? `<p class="small">This copy runs from your Google Apps Script and saves to its Google Sheet. The Sheet's "Log" and "Days" tabs show every tick in plain rows.</p>`
@@ -2803,13 +2803,14 @@ function joinLink() {
   const here = location.origin + location.pathname;
   if (!lsGet(LS + "-sheet-url")) return here; // served by the home server, which hands every screen its token
   const c = sheetCfg();
-  return `${here}#connect=${btoa(JSON.stringify({ u: new URL(c.url, location.href).href, t: c.token })).replace(/=+$/, "")}`;
+  return `${here}#connect=${btoa(JSON.stringify({ u: new URL(c.url, location.href).href, t: c.token })).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}`;
 }
 // a link from "Add another screen": asks before connecting, since a link from anywhere else could point this
 // screen's data at someone else's server
 let joinOffer = null;
 function readJoinLink() {
-  const v = new URLSearchParams(location.hash.slice(1)).get("connect");
+  // read by hand: URLSearchParams turns "+" into a space. Links are URL-safe base64 (- and _); older ones used + and /
+  const m = location.hash.match(/[#&]connect=([^&]*)/), v = m && decodeURIComponent(m[1]).replace(/-|\s/g, "+").replace(/_/g, "/");
   if (!v) return;
   history.replaceState(null, "", location.pathname + location.search);
   try { const o = JSON.parse(atob(v)); if (/^https?:\/\//.test(o.u) && o.t) joinOffer = { url: o.u, token: String(o.t) }; } catch {}
@@ -2826,7 +2827,7 @@ function renderJoin() {
   const host = (() => { try { return new URL(joinOffer.url).host; } catch { return ""; } })();
   $("#joinBody").innerHTML = `<h2 id="joinTitle">Connect this screen?</h2>
     <p>This link connects this screen to the Star Garden saved at <b>${esc(/script\.google/.test(joinOffer.url) ? "a Google Sheet" : host)}</b>, so it shows the same children and stars.</p>
-    ${isFresh() ? "" : `<p>This screen already has its own Star Garden. Connecting replaces it with the shared one.</p>`}
+    ${isFresh() ? "" : `<p>This screen already has its own Star Garden. If that ${/script\.google/.test(joinOffer.url) ? "Sheet" : "Star Garden"} is new and empty, this screen's children and stars move into it. If it already has children and stars, this screen shows those instead.</p>`}
     <p class="small">Only connect if the link came from your own Star Garden.</p>
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
     <div class="row-btns"><button class="btn go" data-act="join-yes">Connect</button><button class="btn" data-act="join-no">Not now</button></div>`;
@@ -3244,11 +3245,11 @@ function renderWelcome(top) {
   else if (step === "Saving") {
     const cfg = sheetCfg();
     body = `<h2 id="wzTitle">Where should Star Garden save?</h2>
-      <p>Right now everything is saved in this browser only. To have the tablet and your phones share the same children and stars, connect it to a Google Sheet or a home server.</p>
+      <p>Right now everything is saved on this screen. That's all you need for one tablet or one phone. To have the tablet and your phones share the same children and stars, connect a Google Sheet or a home server, now or later.</p>
       <div class="wzstore">
-        <div><b>📱 Just this device, for now</b><span class="small">Good for trying it out. Other screens won't see it, and the data goes if the browser's data is cleared. Add it to your home screen, and download a backup now and then from the Grown-up corner.</span>
-          <div class="frow"><button class="pbtn" data-act="wz-next">Keep it on this device</button></div></div>
-        <div><b>🔗 Connect a Google Sheet or a home server</b><span class="small">A <b>Google Sheet</b> is free and works from anywhere (about 10 minutes to set up; see "Google Sheet" in docs/install.md). A <b>home server</b> keeps everything in your house (Docker or Python on an always-on computer; see docs/install.md). The easiest way with a home server is to open its own address, like http://192.168.1.20:8080, which saves there by itself. Or paste the address and token here:</span>
+        <div><b>📱 Just this screen</b><span class="small">Nothing to set up. Other screens won't see it. ${installHint()} Download a backup now and then from the Grown-up corner.</span>
+          <div class="frow">${installEvt ? `<button class="pbtn" data-act="install">📲 Install</button>` : ""}<button class="pbtn" data-act="wz-next">Keep it on this screen</button></div></div>
+        <div><b>🔗 Share it with your phones</b><span class="small">A <b>Google Sheet</b> in your own Google Drive is free and works from anywhere: about 5 minutes (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>). Its <b>Star Garden → Connect a screen</b> menu gives you a link that connects this screen, or paste its address and token here. A <b>home server</b> keeps everything in your house: open its own address, like http://192.168.1.20:8080, instead of this page (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#3-keep-it-all-at-home-a-home-server" target="_blank" rel="noopener">how</a>).</span>
           <div class="frow">
             <label class="field" style="flex:2 1 240px">Sync address<input id="pUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
             <label class="field">Token<input id="pTok" value="${esc(cfg.token)}" autocomplete="off"></label>
@@ -3442,6 +3443,7 @@ document.addEventListener("click", async (e) => {
     case "join-no": joinOffer = null; notice = ""; closeAll(); wzChecked = false; maybeWelcome(); break;
     case "empty-fresh": state = normalize(null); setBase(null); pendingLog = []; persistLog(); cacheLocal(); closeAll(); render(); wzChecked = false; maybeWelcome(); break;
     case "empty-keep": closeAll(); state.updated = Date.now(); cacheLocal(); dirty = true; flush(); break;
+    case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); ev.userChoice.then((c) => { if (c.outcome === "accepted") keepData(); else installEvt = ev; renderParent(); if (!$("#welcome").hidden) renderWelcome(); }).catch(() => {}); } break;
     case "join-copy": {
       const link = joinLink();
       try { await navigator.clipboard.writeText(link); notice = "Link copied. Send it to the phone, for example in a message to yourself."; }
@@ -3942,6 +3944,31 @@ document.addEventListener("keydown", (e) => {
   const go = { pWxQ: '[data-act="wx-find"]', wzNew: '[data-act="wz-newadd"]', pkOwn: '[data-act="pk-own"]' }[e.target.id];
   if (go) { e.preventDefault(); $(go).click(); }
 });
+
+/* ---------- installing it like an app ---------- */
+// Chrome and Edge offer an install prompt on an https:// page (GitHub Pages, or a home server behind HTTPS);
+// Safari on iPad and iPhone has Share → Add to Home Screen instead. Installed, it opens full screen with its
+// own icon, and the offline helper (sw.js) lets it open without the internet.
+let installEvt = null;
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const appleTouch = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// ask the browser not to clear this screen's data when space runs low (granted quietly to installed apps)
+const keepData = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch {} };
+function installHint() {
+  if (installed()) return "It's installed on this screen.";
+  if (installEvt) return "Install it, and it opens full screen with its own icon, like an app.";
+  if (appleTouch()) return "To install it: tap Share, then <b>Add to Home Screen</b>.";
+  return "Add it to the home screen from the browser's menu.";
+}
+function installRow() {
+  if (installed()) return "";
+  return installEvt ? `<div class="frow"><button class="pbtn primary" data-act="install">📲 Install Star Garden on this screen</button></div><p class="small">It gets its own icon and opens full screen, like an app, even without the internet. Its data stays where it is now.</p>`
+    : `<p class="small">📲 ${installHint()}${location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname) ? " Browsers only offer a full install on https:// addresses (see “HTTPS at home” in the install guide)." : ""}</p>`;
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; if (!$("#parent").hidden) renderParent(); if (!$("#welcome").hidden) renderWelcome(); });
+addEventListener("appinstalled", () => { installEvt = null; keepData(); });
+if ("serviceWorker" in navigator && isSecureContext && !/googleusercontent\.com$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (installed()) keepData();
 
 /* ---------- start ---------- */
 const local = loadLocal();

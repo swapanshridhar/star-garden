@@ -3,8 +3,10 @@
 
 src/app.html is the page body.
 This wraps it in a full HTML document for:
-  dist/index.html        any static host, or server/server.py (with dist/icons and dist/manifest.webmanifest
-                         for the browser-tab and home-screen icon)
+  dist/index.html        any static host, or server/server.py (with dist/icons, dist/manifest.webmanifest for
+                         the browser-tab and home-screen icon, and dist/sw.js so an installed copy opens offline)
+  docs/app/              the same files, for the copy anyone can open and install from GitHub Pages
+                         (https://swapanshridhar.github.io/star-garden/app/); it keeps its data on each device
   apps-script/Index.html Google Apps Script (served by the Sheet's own web app)
 """
 import json
@@ -67,6 +69,12 @@ for path, head in outputs.items():
     path.write_text(head + APP + TAIL, encoding="utf-8")
     print(f"wrote {path.relative_to(ROOT)}")
 
-shutil.copytree(ROOT / "src" / "icons", ROOT / "dist" / "icons", dirs_exist_ok=True)
-(ROOT / "dist" / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
-print("wrote dist/icons, dist/manifest.webmanifest")
+# docs/ is only in the repository, not in the Docker image, which needs dist/ alone
+for out in [ROOT / "dist"] + ([ROOT / "docs" / "app"] if (ROOT / "docs").is_dir() else []):
+    if out.name == "app":
+        (out / "index.html").parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "dist" / "index.html", out / "index.html")
+    shutil.copytree(ROOT / "src" / "icons", out / "icons", dirs_exist_ok=True)
+    shutil.copyfile(ROOT / "src" / "sw.js", out / "sw.js")
+    (out / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {out.relative_to(ROOT)}/ (page, icons, manifest, sw.js)")

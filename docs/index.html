@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star Garden: demo</title>
-<meta name="description" content="A picture routine chart for children aged 2 to 7, for a tablet on the wall and the phones in your pocket. Free, self-hosted and private.">
+<title>Star Garden: a picture routine chart for children</title>
+<meta name="description" content="A picture routine chart for children aged 2 to 7. Open it in any browser and install it like an app. Free, open source and private.">
 <link rel="icon" href="demo/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -20,20 +20,27 @@
   .links { display: flex; gap: 10px; flex-wrap: wrap; }
   .links a { font-weight: 800; color: var(--ink); text-decoration: none; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 10px 18px; }
   .links a.go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .links a.big { font-size: 20px; padding: 14px 26px; }
+  small a { color: var(--ink); }
   small { color: var(--soft); font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
   <header><img src="demo/icon.svg" alt=""><h1>Star Garden</h1></header>
-  <p>A picture routine chart for children aged 2 to 7, for a tablet on the wall and the phones in your pocket. Free, self-hosted and private.</p>
+  <p>A picture routine chart for children aged 2 to 7, for a tablet on the wall and the phones in your pocket. Free, open source and private: no account, no ads.</p>
+  <div class="links">
+    <a class="go big" href="app/">▶ Open Star Garden</a>
+  </div>
+  <small>Opens in your browser, nothing to download. Then install it like an app: <b>Install</b> in Chrome on Android, or Share → <b>Add to Home Screen</b> on iPad and iPhone. It keeps the children's data on that screen; to share it with your phones, connect your own Google Sheet (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet">5 minutes</a>).</small>
   <video controls playsinline preload="metadata" poster="demo/poster.jpg">
     <source src="demo/star-garden-demo.mp4" type="video/mp4">
     <track kind="captions" src="demo/star-garden-demo.vtt" srclang="en" label="English">
     Your browser can't play this video. <a href="demo/star-garden-demo.mp4">Download it</a>.
   </video>
   <div class="links">
-    <a class="go" href="https://github.com/swapanshridhar/star-garden">Get it on GitHub</a>
+    <a href="app/">Open Star Garden</a>
+    <a href="https://github.com/swapanshridhar/star-garden">GitHub</a>
     <a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md">Install guide</a>
   </div>
   <small>Everyone in the video is made up. Made and maintained by Swapan Shridhar · AGPL-3.0</small>
