@@ -42,13 +42,14 @@ state = { v: 3, updated, settings, kids: [kid] }
 settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, times: { day, evening },
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
              weather: { on, place: { name, lat, lon } | null, unit }, setup,
-             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0, jar: { on } }
+             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0, jar: { on }, takeback: { on } }
 kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, color?: PALETTE id,
         code?: secret-picture emoji, jar?: { count, at } (stars in the real jar, and when it last matched), birthday?,
         age: "tiny" | "little" | "growing" | "big",
         parts: { morning: [job], day: [job], evening: [job] },
         rewards: [{ id, icon, label, cost, photo? }], goal: rewardId, money: { symbol, perStar },
-        days: { "YYYY-MM-DD": { done: { jobId: true | { at, s } }, mood, got: { part: sticker }, read, extra, learn, weather } },
+        days: { "YYYY-MM-DD": { done: { jobId: true | { at, s } }, mood, got: { part: sticker }, read, extra, learn, weather,
+                                minus?: [{ id, at, why }] (stars taken back, each with its reason) } },
         stickers, badges, claims, redeemed, archived }
 job = { id, icon, label, photo?, time?: "HH:MM", timer?: minutes, stars?: 2, days?: "school" | "home" | [0-6], off? }
 ```
