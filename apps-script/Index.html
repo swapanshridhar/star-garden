@@ -1042,6 +1042,9 @@ const pad = (n) => String(n).padStart(2, "0");
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const todayKey = () => keyOf(new Date());
 const wdOf = (k) => new Date(k + "T12:00:00").getDay();
+// a holiday follows a weekend day's jobs; every other date its own weekday's
+const holidayOf = (k) => { const v = state.settings.holidays[k]; return v === 0 || v === 6 ? v : null; };
+const planDay = (k) => holidayOf(k) ?? wdOf(k);
 const mins = (t) => { const [h, m] = (t || "0:0").split(":").map(Number); return h * 60 + m; };
 const DAYNAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const uid = () => "t" + Math.random().toString(36).slice(2, 9);
@@ -1111,6 +1114,9 @@ function normalize(raw) {
       weather: { on: true, place: null, unit: null, ...(s.weather || {}) },
       // true once the first-run set-up guide was finished or skipped
       setup: !!s.setup,
+      // holidays: { "YYYY-MM-DD": 6 or 0 } = no school that day, and it follows Saturday's (6) or Sunday's (0) jobs
+      holidays: Object.fromEntries(Object.entries(s.holidays && typeof s.holidays === "object" ? s.holidays : {}).filter(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && (v === 0 || v === 6))),
+      holidayPlan: s.holidayPlan === 0 ? 0 : 6, // which weekend day a new holiday follows
     },
     kids, updated: r.updated || 0,
   };
@@ -1165,7 +1171,7 @@ function ensureDay(k = todayKey()) {
 const starsOf = (v) => (v && typeof v === "object" ? v.s || 1 : 1);
 function rawTasks(p) { return (K().parts[p] ||= []); }
 function tasksFor(kid, p, k = todayKey()) {
-  const wd = wdOf(k);
+  const wd = planDay(k);
   return (kid.parts[p] || []).filter((t) => { const ds = daysOf(t); return !t.off && (!ds || ds.includes(wd)); });
 }
 function allTasksFor(kid, k) { return PARTS.flatMap((p) => tasksFor(kid, p.id, k)); }
@@ -1253,6 +1259,8 @@ function prune() {
   for (const kid of state.kids) for (const [k, d] of Object.entries(kid.days)) {
     if (k < ck) { kid.archived = (kid.archived || 0) + dayStars(d); delete kid.days[k]; }
   }
+  // holidays are kept as long as the days they shaped, so old days still count the jobs they had
+  for (const k of Object.keys(state.settings.holidays)) if (k < ck) delete state.settings.holidays[k];
 }
 function fmtTime(t) {
   if (!t) return "";
@@ -1846,8 +1854,9 @@ function renderToday() {
   // the week, Monday first like the garden, with today lit
   const mon = new Date(now); mon.setDate(now.getDate() - ((wd + 6) % 7));
   $("#calWeek").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return `<i class="${i === (wd + 6) % 7 ? "on" : ""}">${d.toLocaleDateString(undefined, { weekday: "narrow" })}</i>`; }).join("");
-  dt.textContent = dayKind(wd);
-  dt.className = "daytype" + (isWeekend(wd) ? " home" : "");
+  const hol = holidayOf(todayKey()) != null;
+  dt.textContent = hol ? "🏖️ Holiday" : dayKind(wd);
+  dt.className = "daytype" + (hol || isWeekend(wd) ? " home" : "");
   $("#today").setAttribute("aria-label", `${longDate(now)}. ${dt.textContent.slice(2).trim()}. Hear it`);
   $("#clockH").setAttribute("transform", `rotate(${(h % 12) * 30 + m / 2} 27 27)`);
   $("#clockM").setAttribute("transform", `rotate(${m * 6} 27 27)`);
@@ -2283,6 +2292,27 @@ function openGate(then = null) {
 function confirmBox(key, text, yesAct, yesLabel, danger) {
   return pendingConfirm === key ? `<div class="confirm"><strong>${text}</strong><div class="frow"><button class="pbtn ${danger ? "danger" : "primary"}" data-act="${yesAct}">${yesLabel}</button><button class="pbtn" data-act="cancel">Cancel</button></div></div>` : "";
 }
+// "No school today": a quick switch for today, and holidays ahead, each following Saturday's or Sunday's jobs
+const PLANS = [[6, "Saturday's jobs"], [0, "Sunday's jobs"]];
+function holidayHtml() {
+  const s = state.settings, tk = todayKey(), wd = new Date().getDay(), hol = holidayOf(tk);
+  const ahead = Object.keys(s.holidays).filter((k) => k > tk).sort();
+  const nice = (k) => new Date(k + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return keyOf(d); })();
+  return `<section class="psec">
+    <h3>🏖️ Holiday</h3>
+    ${hol != null || !isWeekend(wd)
+      ? `<label class="toggle"><input type="checkbox" data-f="hol-today"${hol != null ? " checked" : ""}> No school today: it's a holiday</label>`
+      : `<p class="small">Today is already the weekend.</p>`}
+    <div class="frow" style="align-items:center"><span class="small">A holiday follows</span><div class="ptabs">${PLANS.map(([v, l]) => `<button role="tab" data-act="hol-plan" data-v="${v}" aria-selected="${(hol ?? s.holidayPlan) === v}">${l}</button>`).join("")}</div></div>
+    <p class="small">${hol != null ? `Today shows ${PLANS.find((p) => p[0] === hol)[1]}: school-day jobs are off and weekend jobs are on. Turn it off and today is a normal school day again.` : "On a holiday, the screen shows a weekend day's jobs instead: school-day jobs are off, weekend jobs are on."}</p>
+    <div class="frow" style="align-items:flex-end">
+      <label class="field" style="max-width:200px">Another day off<input type="date" id="holDate" min="${tomorrow}"></label>
+      <button class="pbtn" data-act="hol-add">Add holiday</button>
+    </div>
+    ${ahead.length ? `<div class="libitems">${ahead.map((k) => `<span class="libitem">🏖️ ${esc(nice(k))} · ${PLANS.find((p) => p[0] === s.holidays[k])[1]} <button class="pbtn" style="padding:2px 8px" data-act="hol-del" data-v="${k}" aria-label="Remove the holiday on ${esc(nice(k))}">✕</button></span>`).join("")}</div>` : ""}
+  </section>`;
+}
 function libChips() {
   const have = new Set(PARTS.flatMap((p) => rawTasks(p.id).map((t) => t.label)));
   return LIB.map(([cat, items], ci) => `<div class="libcat"><b>${cat}</b><div class="libitems">${items.map(([ic, lb], ii) => `<button class="libitem" data-act="libadd" data-c="${ci}" data-i="${ii}" aria-pressed="${have.has(lb)}">${have.has(lb) ? "✓ " : ""}${ic} ${esc(lb)}</button>`).join("")}</div></div>`).join("");
@@ -2332,6 +2362,7 @@ function renderParent() {
   $("#pBody").innerHTML = `
     <div style="display:flex;flex-direction:column;gap:16px">
     <p class="sync" id="syncNote">${syncText()}</p>
+    ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
     <section class="psec">
       <h3>Children</h3>
@@ -3184,7 +3215,7 @@ document.addEventListener("click", async (e) => {
     case "getit": openGate({ redeem: id }); break;
     case "date": {
       const now = new Date(), wd = now.getDay();
-      say(`Today is ${longDate(now)}. ${isWeekend(wd) ? "It's the weekend!" : "It's a weekday."}`);
+      say(`Today is ${longDate(now)}. ${holidayOf(todayKey()) != null ? "It's a holiday! No school today." : isWeekend(wd) ? "It's the weekend!" : "It's a weekday."}`);
       break;
     }
     case "time": { const now = new Date(); say(`It's ${clockText(now)}. ${dayWord(now.getHours())[1]} time.`); break; }
@@ -3275,6 +3306,20 @@ document.addEventListener("click", async (e) => {
     case "tdown": moveTask(id, 1); break;
     case "tdel": kid.parts[parentTab] = rawTasks(parentTab).filter((t) => t.id !== id); save(); renderParent(); render(); break;
     case "tadd": rawTasks(parentTab).push({ id: uid(), icon: "⭐", label: "New job", ...(jobDay == null ? {} : { days: [jobDay] }) }); save(); renderParent(); render(); break;
+    case "hol-plan": {
+      const v = Number(b.dataset.v), tk = todayKey();
+      state.settings.holidayPlan = v;
+      if (holidayOf(tk) != null) state.settings.holidays[tk] = v;
+      save(); renderParent(); render(); renderToday(); break;
+    }
+    case "hol-add": {
+      const k = ($("#holDate").value || "").trim();
+      if (!/^\d{4}-\d\d-\d\d$/.test(k)) { notice = "Pick a date for the holiday first."; renderParent(); break; }
+      if (isWeekend(wdOf(k))) { notice = "That day is already the weekend."; renderParent(); break; }
+      state.settings.holidays[k] = state.settings.holidayPlan; notice = "";
+      save(); renderParent(); render(); break;
+    }
+    case "hol-del": delete state.settings.holidays[b.dataset.v]; save(); renderParent(); render(); break;
     case "jday": jobDay = b.dataset.v === "" ? null : Number(b.dataset.v); renderParent(); break;
     case "jd": {
       // one job, on or off the day being shown; its other days stay as they are
@@ -3416,6 +3461,10 @@ document.addEventListener("input", (e) => {
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
   else if (f === "who") { s.wall.who = el.checked; save(); return; }
+  else if (f === "hol-today") {
+    if (el.checked) s.holidays[todayKey()] = s.holidayPlan; else delete s.holidays[todayKey()];
+    save(); renderParent(); render(); renderToday(); return;
+  }
   else if (f === "sleep") { if (el.value) s.wall.sleep = el.value; }
   else if (f === "wake") { if (el.value) s.wall.wake = el.value; }
   else if (f === "pday" || f === "peve") {

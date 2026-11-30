@@ -17,6 +17,7 @@ Most things are in the app. Tap the 🔒 lock and answer the sum to open the Gro
 | Rewards and what they cost | Reward shop |
 | A shared family goal | Family team goal |
 | When morning and evening start, school days | Day and week |
+| No school today, or a day off ahead (and whether it follows Saturday's or Sunday's jobs) | Holiday, at the top |
 | Weather town, °C or °F | Weather |
 | Wall tablet mode, sleep times, voice speed, "Who's here?" | Screen and sound |
 | The step-by-step set-up again | Set-up guide |
