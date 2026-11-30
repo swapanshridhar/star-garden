@@ -1,11 +1,37 @@
-# 🌻 Star Garden
+<p align="center">
+  <img src="src/icons/icon.svg" width="128" alt="Star Garden: a smiling star growing like a flower">
+</p>
 
-**A picture routine chart for children aged 2 to 7, made for a tablet on the wall and the phones in your
-pocket.**
+<h1 align="center">Star Garden</h1>
+
+<p align="center">
+  <b>A picture routine chart for children aged 2 to 7 that builds real habits, then steps back.</b><br>
+  For a tablet on the wall and the phones in your pocket. Free, open source, and yours.
+</p>
+
+<p align="center">
+  <i>Designed from 26 published sources on young children, rewards and screens, including the<br>
+  American Academy of Pediatrics, the World Health Organization and decades of child-development research.</i>
+</p>
 
 Children tap a picture when they finish a job, hear it cheered aloud, earn stars and stickers, and grow a flower
-for every good day. You choose the jobs and the rewards. It's free, it runs on your own computer or your own
-Google Sheet, and it has no accounts, adverts or tracking.
+for every good day. You choose the jobs and the rewards. It runs on your own computer or your own Google Sheet,
+with no accounts, adverts or tracking.
+
+### Built on research, not on hooks
+
+Most apps for young children are designed to keep them on the screen. Star Garden is designed to get them off it:
+the goal is a child who brushes their teeth without needing the app.
+
+- **Seconds, not minutes.** Tap, hear a cheer, *Go play!* The weekly review shows grown-ups how long it was used.
+- **Nothing to chase.** No streaks, no random rewards, no ads, no notifications, no autoplay: the patterns found in
+  4 out of 5 apps used by 3–5-year-olds.
+- **Rewards that fade.** Stars help start a habit; once a job is done nearly every day, 🎓 *Habit learned* lets it
+  carry on without them.
+- **Praise for the doing,** a small choice each day, and feelings with no right answer.
+- **Calm evenings** that help a child wind down for sleep, and rewards that are time together, not screen time.
+
+**[See every design choice and the research behind it →](#built-to-help-not-to-hook)**
 
 [![Watch the demo: install, set up two children, and a school morning](docs/screenshots/demo-video.png)](https://swapanshridhar.github.io/star-garden/)
 
@@ -25,9 +51,6 @@ children with their own colours, a school morning, printouts and the real star j
 - **For the whole family.** Any number of children, any number of screens, all in sync.
 - **Yours.** Your data stays on your computer or in your Google Drive. Nothing to sign up for.
 - **Ready in 3 minutes.** A built-in guide sets up each child, their jobs and their rewards.
-- **Built to help, not to hook.** A few seconds of screen at a time, then off to play. No streaks, no random
-  rewards, no ads, no notifications, and stars that step back once a job becomes a habit.
-  [Why, with the research](#built-to-help-not-to-hook).
 
 ## Features
 
@@ -55,6 +78,7 @@ children with their own colours, a school morning, printouts and the real star j
 - **🎓 Habit learned:** once a job has been done nearly every day for three weeks, the weekly review suggests
   letting it carry on without stars. It stays on the list, and your child hears they do it all by themselves.
 - **Calm evenings:** once the evening starts, a dimmer screen, softer sounds and no confetti.
+  [See it](#built-to-help-not-to-hook).
 - **Minutes on the screen:** the weekly review shows about how long each child spent on the screen each day, with
   ideas to cut it if it creeps up.
 - **Off the screen, if you like:** a real star jar that the app keeps in step, a printable weekly chart for the
@@ -277,9 +301,42 @@ printer, or save a PDF. On an iPad, tap Print, then the share button, then **Sav
 
 ## Built to help, not to hook
 
-Star Garden should take a few seconds at a time: a child does something real, taps, hears a cheer, and goes back
-to playing. Each choice below follows what research says about young children, rewards and screens. Where the
-evidence is thin, it takes the cautious side.
+Star Garden is a habit-building tool, not an app to spend time in. A child does something real, taps, hears a
+cheer, and goes back to playing. Every design choice follows published research on young children, rewards and
+screens, and where the evidence is thin, it takes the cautious side.
+
+### How it builds a habit
+
+1. **The same cue every day.** The day has three parts, each with the same jobs in the same order, shown as
+   pictures, so the routine becomes predictable [18, 19, 20].
+2. **One small job at a time.** Under 5, just the next job, big and clear.
+3. **Instant, specific feedback.** A chime, words that name what they did, and a star straight away [7, 11].
+4. **The reward steps back.** Once a job is done nearly every day for three weeks, 🎓 *Habit learned* lets it carry
+   on without stars, while the day's sticker and flower keep going. Rewards thin out gradually instead of
+   stopping, and habits take about two months to settle [7, 8].
+
+### What it leaves out, on purpose
+
+Streaks. Random or "mystery" rewards. Countdowns and pressure to keep going. Characters who beg a child to stay.
+Ads, notifications and autoplay. Screen time as a prize. A 2022 study of 133 apps used by 3–5-year-olds found
+these kinds of design in 4 out of 5 of them [4].
+
+### The research we drew on
+
+| Area | Sources | What we took from it |
+|---|---|---|
+| **Screen time and sleep** | AAP *Media and Young Minds* (2016) [1]; WHO guidelines for under-5s (2019) [2]; AAP *Digital Ecosystems* policy (2026) [3]; Hale & Guan review (2015) [14]; Garrison & Christakis trial (2012) [15] | Short use, with a grown-up; no screens in the hour before bed; design that helps families put the device down. |
+| **App design for young children** | Radesky et al., *JAMA Network Open* (2022) [4] | No streaks, lures, pressure or random rewards. |
+| **Rewards and motivation** | Deci, Koestner & Ryan, meta-analysis of 128 experiments (1999) [5]; Cameron, Banko & Pierce (2001) [6]; Hackenberg, token reinforcement (2009) [7]; Warneken & Tomasello (2008) [9] | Stars for chores, not for what's already fun; surprises over promises; fade rewards once a habit forms. |
+| **Habits** | Lally et al. (2010) [8] | Habits take weeks to months, so stars fade gradually, not overnight. |
+| **Choice and autonomy** | Patall, Cooper & Robinson, meta-analysis (2008) [25]; Koestner et al. (1984) [26] | A small real choice each day; limits explained kindly. |
+| **Praise** | Mueller & Dweck (1998) [10]; Cimpian et al. (2007) [11]; Brummelman et al. (2014) [12]; Li & Bates (2019) [24] | Praise names what was done; never "clever" or over the top. |
+| **Discipline** | Kaminski et al., meta-analysis of 77 parent-training evaluations (2008) [16]; AAP *Effective Discipline* (2018) [17] | Warmth first; taking a star back is off by default, rare and limited. |
+| **Routines and picture schedules** | Knight, Sartini & Spriggs (2015) [18]; NCAEP evidence-based practices (2020) [19]; Muñiz, Silver & Stein (2014) [20] | Pictures, the same order each day, and a printable chart. |
+| **Feelings** | Gottman, Katz & Hooven (1996) [21]; Havighurst et al., *Tuning in to Kids* trial (2010) [22] | "How do you feel?" with no right answer, and a nudge to talk after hard days. |
+| **Grown-ups alongside** | Strouse, O'Doherty & Troseth (2013) [23]; Tang et al. (2018) [13] | Activities done together; rewards that aren't screen time. |
+
+### Every choice, and why
 
 | What it does | Why |
 |---|---|
@@ -298,14 +355,19 @@ evidence is thin, it takes the cautious side.
 | **Feelings with no right answer,** including sad and cross. The review suggests a quiet chat after hard days. | Noticing, naming and accepting children's feelings is linked to fewer behaviour problems [21, 22]. |
 | **Together, and off the screen:** the letter hunt sends a grown-up and child looking around the house; the star jar and chart live on the fridge. | Young children learn more from screens when a grown-up talks with them about it [23]. |
 
-<p align="center">
-  <img src="docs/screenshots/habit-review.png" width="560" alt="The weekly review: Make my bed was done on 21 of 21 days in the last three weeks. It may be a habit now. A Habit learned button.">
-</p>
+| | |
+|---|---|
+| ![Calm evening at 7:05 pm: the whole screen gently dimmed, two evening jobs done, Brush teeth next](docs/screenshots/calm-evening.png) | ![The weekly review: Make my bed was done on 21 of 21 days in the last three weeks. It may be a habit now. A Habit learned button.](docs/screenshots/habit-review.png) |
+| **Calm evening:** after the evening starts, the screen dims, sounds soften and the confetti stops. | **Habit learned:** the weekly review spots a job that's become a habit, and suggests letting it go on without stars. |
+
+### Honest limits
 
 The evidence is strongest on screen time and app design. Studies of home reward charts for typical
 pre-schoolers are fewer than studies of classroom token systems, and how big praise and reward effects are is
-still debated [6, 24]. If you notice your child asking for the screen rather than for the jobs, turn the sounds
-down, use the printed chart for a while, and tell us in an issue.
+still debated [6, 24]. Star Garden itself hasn't been tested in a trial: this research shaped its design, but
+doesn't prove its results. If you notice your child asking for the screen rather than for the jobs, turn the
+sounds down, use the printed chart for a while, and tell us in an issue. If you research children's habits or
+media and would like to study it, we'd love to hear from you.
 
 <details>
 <summary>References</summary>
