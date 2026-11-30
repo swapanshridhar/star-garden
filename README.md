@@ -102,9 +102,11 @@ A child's birthday picks the stage; you can always choose another.
 | **Picture picker:** suggestions from the job's name, 12 groups, search, or your own photo. | **Reward shop:** children choose what to save for. |
 | ![Grown-up corner: Saturday's jobs, with one that isn't on Saturdays greyed](docs/screenshots/grown-up-corner.png) | ![Who's here? Each child's face in their own colour](docs/screenshots/whos-here.png) |
 | **Grown-up corner:** times, timers and stars for every job, and each weekday's jobs on their own. | **Who's here?** Each child taps their own face, in their own colour. |
+| ![Which one first? Tidy my room or Read with a grown-up, at the start of the daytime](docs/screenshots/which-first.png) | ![Sticker book: 20 of 40 stickers, with the next one outlined](docs/screenshots/sticker-book.png) |
+| **Which one first?** At the start of each part of the day, the child chooses between the next two jobs. | **Sticker book:** stickers come in order, and the next one is always shown. |
 
 <p>
-  <img src="docs/screenshots/phone-home.png" width="260" alt="Star Garden on a phone for a 3-year-old: one big picture job with I did it and Hear it buttons">
+  <img src="docs/screenshots/phone-home.png" width="260" alt="Star Garden on a phone for a 3-year-old: Which one first? Wash hands or Brush teeth">
   <img src="docs/screenshots/phone-welcome.png" width="260" alt="The welcome screen on a phone">
 </p>
 
