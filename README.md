@@ -52,6 +52,9 @@ children with their own colours, and a school morning.
   the name as written.
 - **14 reward ideas** priced for each age, your own rewards, a shared family goal, and pocket money from age 6.
 - Bonus stars, a weekly review, the history as a spreadsheet, and backups.
+- **Taking a star back, if you choose** (off unless you turn it on; ages 5 and up only): every take-back needs a
+  reason, there are at most two a day, nothing is shown or said on the shared screen, and "Tried again" gives a
+  star back. Praise for what goes right usually works better at this age, which is why it starts off.
 - A wall-tablet mode that keeps the screen awake by day and shows a sleep screen at night.
 - Behind a quick sum, so children can't change things.
 
