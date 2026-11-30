@@ -1,0 +1,12 @@
+# family data, tokens and logs: never commit
+data/
+*.db
+token.txt
+*.log
+# made by build.py
+dist/
+# local tools
+__pycache__/
+.DS_Store
+.claude/settings.local.json
+.env
