@@ -230,7 +230,10 @@ grandparents', or on days the tablet is off.
    and counts along with the child ("one, two, three…"). Tapping it done means the jar matches again.
 3. **After a reward**, the celebration says how many stars to take out, and that evening's jar job is
    *🫙 Take 40 stars out of my jar, for Trip to the park.* The jar goes down by exactly what the screen did.
-4. If the jar and the screen ever drift (a spill, a lost pom-pom), the Grown-up corner shows what the jar should
+4. **Optional reminder** (off unless you turn it on, under the jar switch): when a part of the day is finished,
+   the celebration adds *"Tonight you'll put 14 stars in your jar"*, and after the evening, *"Now put 21 stars in
+   your jar!"*, shown and said aloud.
+5. If the jar and the screen ever drift (a spill, a lost pom-pom), the Grown-up corner shows what the jar should
    hold, with **It matches now** to set it straight.
 
 With the jar off, none of these jobs appear.
