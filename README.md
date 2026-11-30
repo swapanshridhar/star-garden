@@ -9,8 +9,8 @@ Google Sheet, and it has no accounts, adverts or tracking.
 
 [![Watch the demo: install, set up two children, and a school morning](docs/screenshots/demo-video.png)](https://swapanshridhar.github.io/star-garden/)
 
-**[▶ Watch the demo](https://swapanshridhar.github.io/star-garden/)** (under 3 minutes, with sound and captions): installing it, setting up two
-children with their own colours, and a school morning.
+**[▶ Watch the demo](https://swapanshridhar.github.io/star-garden/)** (about 3 minutes, with sound and captions): installing it, setting up two
+children with their own colours, a school morning, printouts and the real star jar.
 
 [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
