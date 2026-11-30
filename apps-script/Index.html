@@ -1142,7 +1142,8 @@ function normalize(raw) {
       holidays: Object.fromEntries(Object.entries(s.holidays && typeof s.holidays === "object" ? s.holidays : {}).filter(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && (v === 0 || v === 6))),
       holidayPlan: s.holidayPlan === 0 ? 0 : 6, // which weekend day a new holiday follows
       // a real star jar beside the screen: each evening the children are asked to make it match (kid.jar.count)
-      jar: { on: false, ...(s.jar || {}) },
+      // remind: say at the end of each part how many stars go in the jar tonight (off unless turned on)
+      jar: { on: false, remind: false, ...(s.jar || {}) },
       // taking a star back for behaviour: off unless a grown-up turns it on; only from age 5, with a reason
       takeback: { on: false, ...(s.takeback || {}) },
     },
@@ -2262,12 +2263,15 @@ function celebrate(p, st, pr = { badges: [] }) {
   $("#celSticker").textContent = st;
   $("#celTitle").textContent = allDone ? "Super day! 🌻" : `${P.label} done!`;
   const news = progressNews(pr);
-  $("#celText").textContent = (allDone ? `You found a new sticker, and your flower grew!${plus}` : `You found a new sticker!${plus}`) + (news ? ` ${news}` : "");
+  // with the jar reminder on: how many stars go in the jar, tonight or (after the evening) now
+  const jn = state.settings.jar.remind ? jarDiff() : 0;
+  const jarLine = jn > 0 ? (p === "evening" || allDone ? `Now put ${jn} ${jn === 1 ? "star" : "stars"} in your jar!` : `Tonight you'll put ${jn} ${jn === 1 ? "star" : "stars"} in your jar.`) : "";
+  $("#celText").textContent = (allDone ? `You found a new sticker, and your flower grew!${plus}` : `You found a new sticker!${plus}`) + (news ? ` ${news}` : "") + (jarLine ? ` 🫙 ${jarLine}` : "");
   open("celebrate");
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
   const spoken = news ? ` ${news.replace(/\p{Extended_Pictographic}/gu, "")}` : "";
-  say(allDone ? `Super day, ${spokenName()}! You did everything!${spoken} Now go and play.` : `${P.label} all done! You found a new sticker.${spoken} Now go and play!`);
+  say(allDone ? `Super day, ${spokenName()}! You did everything!${spoken}${jarLine ? ` ${jarLine}` : ""} Now go and play.` : `${P.label} all done! You found a new sticker.${spoken}${jarLine ? ` ${jarLine}` : ""} Now go and play!`);
 }
 let tmTimer = null, tmTask = null, tmEnd = 0, tmLen = 0;
 function startTimer(id) {
@@ -2470,6 +2474,7 @@ function renderParent() {
     <section class="psec">
       <h3>🫙 A real star jar (optional)</h3>
       <label class="toggle"><input type="checkbox" data-f="jar-on"${s.jar.on ? " checked" : ""}> We keep a real star jar too</label>
+      ${s.jar.on ? `<label class="toggle"><input type="checkbox" data-f="jar-remind"${s.jar.remind ? " checked" : ""}> Remind at the end of each part: "Tonight you'll put 6 stars in your jar"</label>` : ""}
       <p class="small">Pom-poms, play gold coins or paper stars (not real money) in a clear jar, one per child. Each evening the screen adds a job, "Put 7 stars in my jar", and after a reward, "Take 40 stars out of my jar". So the real jar always matches the screen, and stars become something to hold. Off: no jar jobs appear.</p>
       ${s.jar.on ? state.kids.filter((k) => AGES[k.age].reward).map((k) => { const inJar = k.jar && Number.isFinite(k.jar.count) ? k.jar.count : bank(k), d = bank(k) - inJar; return `<div class="frow" style="align-items:flex-end">
         <span class="small" style="flex:1 1 220px"><b>${esc(firstName(k))}</b>: the jar should have <b>${bank(k)}</b> ${bank(k) === 1 ? "star" : "stars"}${d ? ` (${d > 0 ? `${d} to put in` : `${-d} to take out`} at star jar time)` : ", and it matches"}.</span>
@@ -3719,6 +3724,7 @@ document.addEventListener("input", (e) => {
     if (el.checked) for (const k of state.kids) if (!k.jar || !Number.isFinite(k.jar.count)) k.jar = { count: bank(k), at: Date.now() };
     save(); renderParent(); render(); return;
   }
+  else if (f === "jar-remind") { s.jar.remind = el.checked; save(); return; }
   else if (f === "jar-count") { const k = state.kids.find((x) => x.id === el.dataset.id), n = parseInt(el.value, 10); if (k && n >= 0) k.jar = { count: n, at: (k.jar && k.jar.at) || Date.now() }; save(); render(); return; }
   else if (f === "hol-today") {
     if (el.checked) s.holidays[todayKey()] = s.holidayPlan; else delete s.holidays[todayKey()];
