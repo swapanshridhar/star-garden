@@ -74,7 +74,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .tilet { display: flex; flex-direction: column; line-height: 1.12; gap: 3px; min-width: 0; }
 .tilet b { font-family: var(--display); font-weight: 700; font-size: 18px; white-space: nowrap; }
 .calpage { width: 66px; height: 62px; border-radius: 14px; overflow: hidden; flex: none; display: flex; flex-direction: column; background: #fff; border: 2px solid #F0C9C2; }
-.calm { background: #E8604C; color: #fff; font-weight: 800; font-size: 10px; letter-spacing: 0; text-align: center; line-height: 18px; white-space: nowrap; }
+.calm { background: #E8604C; color: #fff; font-weight: 800; font-size: 10px; letter-spacing: 0; text-align: center; line-height: 18px; white-space: nowrap; overflow: hidden; padding: 0 3px; }
 .cald { flex: 1; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .calweek { display: flex; gap: 1px; }
 .calweek i { font-style: normal; font-weight: 800; font-size: 10.5px; width: 12.5px; height: 16px; display: grid; place-items: center; border-radius: 5px; color: var(--ink-soft); background: var(--paper); }
@@ -1768,10 +1768,18 @@ $("#clockTicks").innerHTML = Array.from({ length: 12 }, (_, i) => {
   const a = (i * Math.PI) / 6, x = (r) => (27 + r * Math.sin(a)).toFixed(1), y = (r) => (27 - r * Math.cos(a)).toFixed(1);
   return i % 3 ? `<line x1="${x(19.5)}" y1="${y(19.5)}" x2="${x(22.5)}" y2="${y(22.5)}" stroke="#9AA8C2" stroke-width="1.6" stroke-linecap="round"/>` : `<text x="${x(18)}" y="${y(18)}">${i || 12}</text>`;
 }).join("");
+// the month across the top of the calendar page: the whole name, made smaller to fit ("NOVEMBER"),
+// or the short one ("NOV") if it still won't
+function fitMonth(el, now) {
+  const long = now.toLocaleDateString(undefined, { month: "long" }).toUpperCase();
+  el.style.fontSize = ""; el.textContent = long;
+  for (let fs = 10; el.scrollWidth > el.clientWidth && fs > 7.5; fs -= 0.5) el.style.fontSize = fs - 0.5 + "px";
+  if (el.scrollWidth > el.clientWidth) { el.style.fontSize = ""; el.textContent = now.toLocaleDateString(undefined, { month: "short" }).replace(".", "").toUpperCase(); }
+}
 // the date and time tiles, kept to the minute by the clock below
 function renderToday() {
   const now = new Date(), wd = now.getDay(), h = now.getHours(), m = now.getMinutes(), dt = $("#daytype");
-  $("#calMon").textContent = now.toLocaleDateString(undefined, { month: "long" }).toUpperCase();
+  fitMonth($("#calMon"), now);
   $("#calDay").textContent = now.getDate();
   $("#calWday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
   // the week, Monday first like the garden, with today lit
@@ -3366,6 +3374,7 @@ setInterval(() => {
 }, 15000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { renderToday(); loadWeather(); } });
 // the clock on the calendar page turns over with the minute
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderToday());
 (function minute() { renderToday(); setTimeout(minute, 60000 - (Date.now() % 60000) + 50); })();
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
