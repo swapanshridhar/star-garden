@@ -19,7 +19,8 @@ children with their own colours, a school morning, printouts and the real star j
 
 ## Why Star Garden
 
-- **Made for children who can't read yet.** Big pictures, a read-aloud voice, one job at a time.
+- **Pictures first, words as they learn.** Under 5: big pictures, a read-aloud voice, one job at a time. From
+  about 5, words appear under the pictures; at 6 and 7 it becomes a checklist they read for themselves.
 - **Grows with them.** Four age stages from 2 to 7 change how much reading, counting and clock-telling it asks for.
 - **For the whole family.** Any number of children, any number of screens, all in sync.
 - **Yours.** Your data stays on your computer or in your Google Drive. Nothing to sign up for.
