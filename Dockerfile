@@ -12,8 +12,8 @@ RUN mkdir -p apps-script && python build.py \
  && mkdir -p /data && chown stargarden /data
 
 ENV STAR_GARDEN_DATA=/data STAR_GARDEN_QUIET=1 PYTHONUNBUFFERED=1
-USER stargarden
 VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=60s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"
-CMD ["python", "server/server.py"]
+# starts as root only to make /data writable, then runs the server as stargarden (server/docker-start.sh)
+CMD ["sh", "server/docker-start.sh"]
