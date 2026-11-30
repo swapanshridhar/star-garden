@@ -42,7 +42,8 @@ state = { v: 3, updated, settings, kids: [kid] }
 settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, times: { day, evening },
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
              weather: { on, place: { name, lat, lon } | null, unit }, setup,
-             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0, jar: { on, remind }, takeback: { on } }
+             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0, jar: { on, remind }, takeback: { on },
+             calm (dimmer, quieter evenings; on unless turned off) }
 kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, color?: PALETTE id,
         code?: secret-picture emoji, jar?: { count, at } (stars in the real jar, and when it last matched), birthday?,
         age: "tiny" | "little" | "growing" | "big",
@@ -51,7 +52,8 @@ kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, co
         days: { "YYYY-MM-DD": { done: { jobId: true | { at, s } }, mood, got: { part: sticker }, read, extra, learn, weather,
                                 minus?: [{ id, at, why }] (stars taken back, each with its reason) } },
         stickers, badges, claims, redeemed, archived }
-job = { id, icon, label, photo?, time?: "HH:MM", timer?: minutes, stars?: 2, days?: "school" | "home" | [0-6], off? }
+job = { id, icon, label, photo?, time?: "HH:MM", timer?: minutes, stars?: 2, days?: "school" | "home" | [0-6], off?,
+        learned?: "YYYY-MM-DD" (a habit now: still on the list and counted for the day, but no stars) }
 ```
 
 Days older than 120 days are folded into `archived` by `prune()`.
@@ -88,6 +90,12 @@ Search `src/app.html` for these:
 - Printing: `printDoc(html, landscape)` draws into `#printArea`, which only shows on paper, and opens the print
   screen. `chartHtml()` and `ticketHtml()` make the pages; their CSS (`PRINT_CSS`) uses its own class names
   (`p…`) so app styles don't leak in.
+- Stars for a job come from `jobStars(t)`: 0 once it's `learned`, else 1 or 2. `habitReady(kid)` finds jobs done on
+  nearly every day they were due for three weeks, for the weekly review to suggest. A done record keeps the stars
+  it gave (`s`, which may be 0), so read it with `starsOf()`.
+- Stickers come in the book's order (`nextSticker()`), and the garden counts flowers this week, never days in a
+  row. Both are on purpose (see "Why it's built this way" in the README): don't add streaks, random rewards,
+  or anything that pulls a child back to the screen.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from

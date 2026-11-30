@@ -14,7 +14,7 @@ children with their own colours, a school morning, printouts and the real star j
 
 [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
-[Taking a star back](#taking-a-star-back-rarely-and-with-care) ·
+[Taking a star back](#taking-a-star-back-rarely-and-with-care) · [Built to help, not to hook](#built-to-help-not-to-hook) ·
 [Customise](#customise-it-with-claude-code) · [Privacy](#privacy-and-safety)
 
 ## Why Star Garden
@@ -25,6 +25,9 @@ children with their own colours, a school morning, printouts and the real star j
 - **For the whole family.** Any number of children, any number of screens, all in sync.
 - **Yours.** Your data stays on your computer or in your Google Drive. Nothing to sign up for.
 - **Ready in 3 minutes.** A built-in guide sets up each child, their jobs and their rewards.
+- **Built to help, not to hook.** A few seconds of screen at a time, then off to play. No streaks, no random
+  rewards, no ads, no notifications, and stars that step back once a job becomes a habit.
+  [Why, with the research](#built-to-help-not-to-hook).
 
 ## Features
 
@@ -32,7 +35,8 @@ children with their own colours, a school morning, printouts and the real star j
 - The day in three parts (morning, daytime, evening), each with a few picture jobs and a big "Next up" card.
 - Every job and cheer read aloud, with a slow, clear voice.
 - A star for every job, a star jar, and a reward shop where they pick what to save for.
-- 40 stickers to collect, 15 badges, 8 garden levels, and a flower for each good day.
+- 40 stickers, given in order so the next one is always known; 16 badges; 8 garden levels; and a flower for each
+  good day, counted by the week.
 - Countdown timers, such as two minutes of tooth-brushing.
 - "How do you feel?", reading minutes, and *Learn with me*: a letter and a number each week, a letter hunt and
   the days of the week.
@@ -46,6 +50,9 @@ children with their own colours, a school morning, printouts and the real star j
   child's own things.
 - Jobs for school days, weekends or single days, and a view of one weekday at a time to add or take off jobs for
   just that day; clock times; timers; 2-star "try it" jobs; hide a job for the holidays.
+- **🎓 Habit learned:** once a job has been done nearly every day for three weeks, the weekly review suggests
+  letting it carry on without stars. It stays on the list, and your child hears they do it all by themselves.
+- **Calm evenings:** once the evening starts, a dimmer screen, softer sounds and no confetti.
 - **Off the screen, if you like:** a real star jar that the app keeps in step, a printable weekly chart for the
   fridge, and a printed ticket for every reward. [More below](#off-the-screen-a-real-star-jar-and-printouts).
 - **Holidays:** a "No school today" switch at the top of the Grown-up corner, and days off added ahead. A
@@ -235,7 +242,7 @@ grandparents', or on days the tablet is off.
    the celebration adds *"Tonight you'll put 14 stars in your jar"*, and after the evening, *"Now put 21 stars in
    your jar!"*, shown and said aloud.
 
-   <img src="docs/screenshots/jar-reminder.png" width="560" alt="Morning done! You found a new sticker! Tonight you'll put 5 stars in your jar.">
+   <img src="docs/screenshots/jar-reminder.png" width="560" alt="Morning done! Here's your next sticker! Tonight you'll put 5 stars in your jar.">
 5. If the jar and the screen ever drift (a spill, a lost pom-pom), the Grown-up corner shows what the jar should
    hold, with **It matches now** to set it straight.
 
@@ -261,6 +268,66 @@ With the jar off, none of these jobs appear.
 **Printing from a tablet or phone:** no download needed. **Print** opens the device's own print screen: choose a
 printer, or save a PDF. On an iPad, tap Print, then the share button, then **Save to Files**; on Android, choose
 **Save as PDF**.
+
+## Built to help, not to hook
+
+Star Garden should take a few seconds at a time: a child does something real, taps, hears a cheer, and goes back
+to playing. Each choice below follows what research says about young children, rewards and screens. Where the
+evidence is thin, it takes the cautious side.
+
+| What it does | Why |
+|---|---|
+| **A few seconds, then off the screen.** No ads, no notifications, no autoplay, nothing to scroll. Finishing a part of the day ends on **Go play!** | For ages 2 to 5, paediatric and WHO advice is at most an hour of screen time a day, less is better, and used together with a grown-up [1, 2]. The AAP now asks apps not to be designed to keep children on them [3]. |
+| **No streaks.** The garden counts flowers this week, never days in a row, so a day off or an ill day costs nothing. | Pressure to keep going, and rewards placed to pull a child back, are the "manipulative design" found in 4 out of 5 apps used by 3–5-year-olds [4]. |
+| **No random rewards.** Stickers come in the book's order, and the book shows the next one. | Not knowing what you'll get is what keeps people pulling a slot machine. A known treat is something to look forward to, not a gamble. |
+| **Stars start a habit, then step back.** 🎓 *Habit learned*: after three weeks of a job done nearly every day, the weekly review suggests letting it go on without stars. It still counts toward the day's sticker and flower, so rewards thin out gradually, and stars can be turned back on. | Promised rewards can weaken children's own wish to do things [5, 6]. Reward charts work best when the rewards are faded out [7]. Habits take around two months to form, so three weeks is where fading starts, not a cut-off [8]. |
+| **Stars for chores, not for fun.** The letter hunt, "How do you feel?" and reading earn no stars. Bonus stars are a surprise, never a promise. | Rewards can dull activities that are already enjoyable, while surprises and warm words don't [5]. In one study, toddlers rewarded with toys for helping later helped less; praise didn't have that effect [9]. |
+| **Praise that names what they did:** "Brush teeth. Done! Next: Eat breakfast." Not "good girl" or "clever boy". | Praise for the doing helps children keep trying after a setback; praise of the child and over-the-top praise can make them avoid challenges [10, 11, 12]. |
+| **Screen time isn't a reward.** The reward ideas are things to do together, and a note appears if a reward is tablet or TV time. | Children whose screen time is used as a reward or punishment tend to have more of it [13]. |
+| **Calm evenings.** Once the evening starts: a dimmer screen, softer sounds, no confetti. Keep the tablet out of bedrooms. | Screens in the hour before bed are linked to later bedtimes and less sleep [1, 14], and changing evening media improved preschoolers' sleep in a trial [15]. |
+| **Taking a star back is off by default,** for ages 5 and up only, with a reason, at most two a day, and never below zero. The weekly review shows stars earned against stars taken. | Parenting programmes that work start with warm, positive attention, and add mild consequences only later [16, 17]. |
+| **Pictures, one job at a time, the same order each day,** and a printable chart. | Picture schedules are an established support for young children [18, 19], and steady family routines go with better self-control and school readiness [20]. |
+| **Feelings with no right answer,** including sad and cross. The review suggests a quiet chat after hard days. | Noticing, naming and accepting children's feelings is linked to fewer behaviour problems [21, 22]. |
+| **Together, and off the screen:** the letter hunt sends a grown-up and child looking around the house; the star jar and chart live on the fridge. | Young children learn more from screens when a grown-up talks with them about it [23]. |
+
+<p align="center">
+  <img src="docs/screenshots/habit-review.png" width="560" alt="The weekly review: Make my bed was done on 21 of 21 days in the last three weeks. It may be a habit now. A Habit learned button.">
+</p>
+
+The evidence is strongest on screen time and app design. Studies of home reward charts for typical
+pre-schoolers are fewer than studies of classroom token systems, and how big praise and reward effects are is
+still debated [6, 24]. If you notice your child asking for the screen rather than for the jobs, turn the sounds
+down, use the printed chart for a while, and tell us in an issue.
+
+<details>
+<summary>References</summary>
+
+1. AAP Council on Communications and Media. Media and Young Minds. *Pediatrics* 2016;138(5):e20162591. https://doi.org/10.1542/peds.2016-2591
+2. WHO. Guidelines on physical activity, sedentary behaviour and sleep for children under 5 years of age. 2019. https://www.who.int/publications/i/item/9789241550536
+3. Munzer T, et al. Digital Ecosystems, Children, and Adolescents: Policy Statement. *Pediatrics* 2026. https://doi.org/10.1542/peds.2025-075320
+4. Radesky J, et al. Prevalence and characteristics of manipulative design in mobile applications used by children. *JAMA Netw Open* 2022;5(6):e2217641. https://doi.org/10.1001/jamanetworkopen.2022.17641
+5. Deci EL, Koestner R, Ryan RM. A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation. *Psychol Bull* 1999;125(6):627–68. https://doi.org/10.1037/0033-2909.125.6.627
+6. Cameron J, Banko KM, Pierce WD. Pervasive negative effects of rewards on intrinsic motivation: the myth continues. *Behav Anal* 2001;24(1):1–44. https://doi.org/10.1007/BF03392017
+7. Hackenberg TD. Token reinforcement: a review and analysis. *J Exp Anal Behav* 2009;91(2):257–86. https://doi.org/10.1901/jeab.2009.91-257
+8. Lally P, et al. How are habits formed: modelling habit formation in the real world. *Eur J Soc Psychol* 2010;40(6):998–1009. https://doi.org/10.1002/ejsp.674
+9. Warneken F, Tomasello M. Extrinsic rewards undermine altruistic tendencies in 20-month-olds. *Dev Psychol* 2008;44(6):1785–8. https://doi.org/10.1037/a0013860
+10. Mueller CM, Dweck CS. Praise for intelligence can undermine children's motivation and performance. *J Pers Soc Psychol* 1998;75(1):33–52. https://doi.org/10.1037/0022-3514.75.1.33
+11. Cimpian A, et al. Subtle linguistic cues affect children's motivation. *Psychol Sci* 2007;18(4):314–6. https://doi.org/10.1111/j.1467-9280.2007.01896.x
+12. Brummelman E, et al. "That's not just beautiful — that's incredibly beautiful!" *Psychol Sci* 2014;25(3):728–35. https://doi.org/10.1177/0956797613514251
+13. Tang L, Darlington G, Ma DWL, Haines J. Mothers' and fathers' media parenting practices associated with young children's screen-time. *BMC Obesity* 2018;5:37. https://doi.org/10.1186/s40608-018-0214-4
+14. Hale L, Guan S. Screen time and sleep among school-aged children and adolescents: a systematic literature review. *Sleep Med Rev* 2015;21:50–8. https://doi.org/10.1016/j.smrv.2014.07.007
+15. Garrison MM, Christakis DA. The impact of a healthy media use intervention on sleep in preschool children. *Pediatrics* 2012;130(3):492–9. https://doi.org/10.1542/peds.2011-3153
+16. Kaminski JW, et al. A meta-analytic review of components associated with parent training program effectiveness. *J Abnorm Child Psychol* 2008;36:567–89. https://doi.org/10.1007/s10802-007-9201-9
+17. Sege RD, Siegel BS. Effective discipline to raise healthy children. *Pediatrics* 2018;142(6):e20183112. https://doi.org/10.1542/peds.2018-3112
+18. Knight V, Sartini E, Spriggs AD. Evaluating visual activity schedules as evidence-based practice for individuals with autism spectrum disorders. *J Autism Dev Disord* 2015;45(1):157–78. https://doi.org/10.1007/s10803-014-2201-z
+19. Steinbrenner JR, et al. Evidence-Based Practices for Children, Youth, and Young Adults with Autism. NCAEP, 2020. https://ncaep.fpg.unc.edu/wp-content/uploads/EBP-Report-2020.pdf
+20. Muñiz EI, Silver EJ, Stein REK. Family routines and social-emotional school readiness among preschool-age children. *J Dev Behav Pediatr* 2014;35(2):93–9. https://doi.org/10.1097/DBP.0000000000000021
+21. Gottman JM, Katz LF, Hooven C. Parental meta-emotion philosophy and the emotional life of families. *J Fam Psychol* 1996;10(3):243–68. https://doi.org/10.1037/0893-3200.10.3.243
+22. Havighurst SS, et al. Tuning in to Kids: improving emotion socialization practices in parents of preschool children. *J Child Psychol Psychiatry* 2010;51(12):1342–50. https://doi.org/10.1111/j.1469-7610.2010.02303.x
+23. Strouse GA, O'Doherty K, Troseth GN. Effective coviewing: preschoolers' learning from video after a dialogic questioning intervention. *Dev Psychol* 2013;49(12):2368–82. https://doi.org/10.1037/a0032463
+24. Li Y, Bates TC. You can't change your basic ability, but you work at things. *J Exp Psychol Gen* 2019;148(9):1640–55. https://doi.org/10.1037/xge0000669
+
+</details>
 
 ## Customise it with Claude Code
 

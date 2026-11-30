@@ -12,7 +12,7 @@ Most things are in the app. Tap the 🔒 lock and answer the sum to open the Gro
 | One weekday's jobs (add or take off jobs for Mondays only, say) | Jobs → Show the jobs for → a day |
 | Jobs: add, remove, reorder (drag the ⠿ handle), rename, hide for a while | Jobs → a part of the day |
 | A job's picture (emoji, search, or a photo) | Tap the picture next to the job |
-| Timers, clock times, 2-star "try it" jobs | Jobs → the job's row |
+| Timers, clock times, 2-star "try it" jobs, or 🎓 Habit (a job that no longer needs stars) | Jobs → the job's row, or the weekly review's suggestion |
 | School-day-only and weekend-only jobs | Jobs → Every day / School days / Weekend, or single days |
 | Rewards and what they cost | Reward shop |
 | A shared family goal | Family team goal |
