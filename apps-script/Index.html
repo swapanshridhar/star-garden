@@ -38,7 +38,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; }
+body { background: var(--kid-bg, var(--paper)); color: var(--ink); font-family: var(--body); font-size: 16px; transition: background-color .4s; }
 body[data-part="day"] { --part: var(--leaf); --part-soft: var(--leaf-soft); }
 body[data-part="evening"] { --part: var(--night); --part-soft: var(--night-soft); }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -154,7 +154,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .kids { display: flex; gap: 10px; flex-wrap: wrap; }
 .kidbtn { display: flex; align-items: center; gap: 8px; border: 3px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 16px 6px 6px; font-family: var(--display); font-weight: 600; font-size: 18px; box-shadow: 0 4px 0 var(--line); }
 .kidbtn .a { font-size: 32px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); }
-.kidbtn[aria-pressed="true"] { border-color: var(--part); background: var(--part-soft); box-shadow: 0 4px 0 var(--part); }
+.kidbtn { background: var(--c-bg, var(--card)); border-color: var(--c-edge, var(--line)); }
+.kidbtn[aria-pressed="true"] { border-width: 4px; box-shadow: 0 4px 0 var(--c-edge, var(--part)); }
 
 /* reward */
 .reward { display: flex; align-items: center; gap: 12px; background: var(--card); border: 3px solid var(--line); border-radius: var(--r); padding: 12px 16px; }
@@ -651,6 +652,23 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
 .rrow .eta { min-width: 104px; }
 .rrow .tb button[aria-pressed="true"] { background: var(--sun-soft); border-color: var(--sun); }
 
+/* each child's colour, "Who's here?" and the secret picture */
+.avatar { border-color: var(--kid-edge, var(--line)); box-shadow: 0 0 0 4px var(--kid-bg, transparent); }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw { width: 44px; height: 44px; border-radius: 50%; border: 3px solid; padding: 0; }
+.sw[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.whogrid { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+.whobtn { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 4px solid; border-radius: 28px; padding: 16px 22px; min-width: 150px; font-family: var(--display); font-weight: 600; font-size: 24px; color: var(--ink); }
+.whobtn .a { width: 110px; height: 110px; font-size: 76px; display: grid; place-items: center; border-radius: 50%; background: #fff; overflow: hidden; }
+.whobtn .a .avimg { width: 110px; height: 110px; }
+.codegrid { display: grid; grid-template-columns: repeat(2, 120px); gap: 14px; justify-content: center; }
+.codegrid button { height: 120px; font-size: 68px; border-radius: 26px; border: 3px solid var(--line); background: var(--card); box-shadow: 0 5px 0 var(--line); }
+.codegrid.shake { animation: shake .4s; }
+.codes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.codes button { width: 46px; height: 46px; font-size: 26px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); }
+.codes button.off { width: auto; padding: 0 12px; font-size: 14px; font-weight: 800; }
+.codes button[aria-pressed="true"] { border-color: var(--ink); background: var(--sun-soft); }
+
 /* sharing with another screen */
 .joinbox { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--paper); border-radius: 16px; padding: 12px; }
 .joinbox > div { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }
@@ -830,6 +848,14 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
   <div class="sheet welcome" role="dialog" aria-modal="true" aria-labelledby="wzTitle"><div id="wzBody" style="display:contents"></div></div>
 </div>
 
+<div class="overlay" id="who" hidden>
+  <div class="sheet center" role="dialog" aria-modal="true" aria-labelledby="whoTitle"><h2 id="whoTitle">Who's here?</h2><p>Tap your picture.</p><div class="whogrid" id="whoGrid"></div></div>
+</div>
+
+<div class="overlay" id="code" hidden>
+  <div class="sheet center" role="dialog" aria-modal="true" aria-labelledby="codeTitle"><div id="codeBody" style="display:contents"></div></div>
+</div>
+
 <div class="overlay" id="join" hidden>
   <div class="sheet center" role="dialog" aria-modal="true" aria-labelledby="joinTitle"><div id="joinBody" style="display:contents"></div></div>
 </div>
@@ -938,6 +964,15 @@ const WEATHER = [["☀️", "sunny"], ["⛅", "cloudy"], ["🌧️", "rainy"], [
 const HUNT = 3, HUNT_STARS = 2; // things to find for the letter of the week, and the stars for finding them all
 const START_SHOP = ["Extra bedtime story", "I choose dinner", "Trip to the park", "Family movie night"];
 const POOL = ["🦖","🦄","🐙","🦋","🐢","🦊","🐼","🐳","🦕","🐝","🐬","🦉","🐸","🦒","🐧","🐯","🐨","🦜","🐞","🦀","🐠","🦔","🐘","🦩","🚀","🚂","🚒","🛸","🚜","🌈","🍓","🍉","🍩","🧁","🎈","🪁","⚽","🎸","🏰","🌋"];
+// each child's colour: light pastels, so the screen says whose turn it is without shouting. [id, name, tint, edge]
+const PALETTE = [["peach", "Peach", "#FFE8D9", "#F2B48C"], ["mint", "Mint", "#E0F4E6", "#8ECDA2"], ["sky", "Sky", "#E0EDFA", "#8CB8E5"], ["lavender", "Lavender", "#ECE5F8", "#B29CDF"],
+  ["butter", "Butter", "#FFF3CF", "#E3C25F"], ["rose", "Rose", "#FBE3EB", "#E89FB8"], ["aqua", "Aqua", "#DCF2F2", "#84C7C7"], ["sand", "Sand", "#F3EADD", "#C8AC88"]];
+// a child without a chosen colour gets one by their place in the family, so two children never share one
+const colorOf = (k) => PALETTE.find((p) => p[0] === k.color) || PALETTE[Math.max(0, state.kids.indexOf(k)) % PALETTE.length];
+const freeColor = () => (PALETTE.find((p) => !state.kids.some((k) => colorOf(k)[0] === p[0])) || PALETTE[0])[0];
+// secret pictures: a child who has one taps it, out of four, before ticking a job
+const CODES = ["🍎", "🚀", "🐳", "🌈", "⚽", "🎈", "🦋", "🍓", "🚂", "🌻", "🐢", "🍦"];
+const CODE_MINUTES = 5; // stays unlocked this long after the last tick on this screen
 const AVATARS = ["🦁","🐯","🐼","🦊","🐸","🐵","🦄","🐶","🐱","🐰","🐻","🐨","🦖","🐧"];
 // the child's picture: their photo if a grown-up added one, else the animal
 const PHOTO = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -1019,7 +1054,7 @@ const rewardOf = (age, [icon, label, cost]) => ({ id: "r" + uid().slice(1), icon
 const freeAvatar = () => AVATARS.find((a) => !state.kids.some((k) => !k.photo && k.avatar === a)) || AVATARS[0];
 function newKid(age = "little", id) {
   const rewards = SHOP.flatMap(([, list]) => list).filter((r) => START_SHOP.includes(r[1])).map((r) => rewardOf(age, r));
-  return { id: id || "k" + uid().slice(1), name: "Little Star", avatar: "🦁", age, rewards, goal: rewards.find((r) => r.label === "Trip to the park").id, money: { ...LOCAL_MONEY }, parts: buildSet(age), days: {}, stickers: {}, redeemed: 0, archived: 0, claims: [] };
+  return { id: id || "k" + uid().slice(1), name: "Little Star", avatar: "🦁", age, rewards, goal: rewards.find((r) => r.label === "Trip to the park").id, money: { ...LOCAL_MONEY }, parts: buildSet(age), days: {}, stickers: {}, badges: {}, redeemed: 0, archived: 0, claims: [] };
 }
 function normKid(k) {
   k = clone(k || {});
@@ -1758,6 +1793,8 @@ function render() {
   const kid = K(), M = mode();
   document.body.dataset.part = part;
   document.body.dataset.age = kid.age;
+  const col = colorOf(kid);
+  document.body.style.setProperty("--kid-bg", col[2]); document.body.style.setProperty("--kid-edge", col[3]);
   $("#avEmoji").innerHTML = avHTML(kid);
   $("#lvl").textContent = M.reward ? LEVELS[levelOf(kid)][1] : "";
   $("#badgeBtn").hidden = !M.reward;
@@ -1817,7 +1854,7 @@ function renderKids() {
   const el = $("#kids");
   el.hidden = state.kids.length < 2;
   if (el.hidden) return;
-  el.innerHTML = state.kids.map((k) => `<button class="kidbtn" data-act="kid" data-id="${k.id}" aria-pressed="${k.id === K().id}"><span class="a">${avHTML(k)}</span>${esc(firstName(k))}</button>`).join("");
+  el.innerHTML = state.kids.map((k) => `<button class="kidbtn" data-act="kid" data-id="${k.id}" aria-pressed="${k.id === K().id}" style="--c-bg:${colorOf(k)[2]};--c-edge:${colorOf(k)[3]}"><span class="a">${avHTML(k)}</span>${esc(firstName(k))}</button>`).join("");
 }
 function goalReward(kid = K()) { return kid.rewards.find((r) => r.id === kid.goal) || kid.rewards[0] || null; }
 function progress(b, cost, M, bar) {
@@ -2202,7 +2239,7 @@ function updTimer() {
 function fmt(ms) { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${pad(s % 60)}`; }
 
 /* ---------- overlays ---------- */
-const OVERLAYS = ["celebrate", "timer", "book", "badges", "dayview", "shop", "gate", "parent", "welcome", "join"];
+const OVERLAYS = ["celebrate", "timer", "book", "badges", "dayview", "shop", "gate", "parent", "welcome", "join", "who", "code"];
 function open(id) { OVERLAYS.forEach((o) => ($("#" + o).hidden = o !== id)); }
 function closeAll() {
   OVERLAYS.forEach((o) => ($("#" + o).hidden = true));
@@ -2319,6 +2356,9 @@ function renderParent() {
       })()}</p>
       <div class="avs"><button class="avup" data-act="photo-pick" aria-pressed="${!!kid.photo}" aria-label="${kid.photo ? "Change the photo" : "Use a photo"}">${kid.photo ? avHTML(kid) : "📷"}</button>${AVATARS.map((a) => `<button data-act="avatar" data-v="${a}" aria-pressed="${!kid.photo && kid.avatar === a}">${a}</button>`).join("")}</div>
       <input type="file" id="pPhoto" data-f="photo" accept="image/*" hidden>
+      <div class="frow" style="align-items:center"><span class="small">Colour</span><div class="swatches">${PALETTE.map(([cid, cname, bg, edge]) => `<button class="sw" data-act="kid-color" data-v="${cid}" aria-pressed="${colorOf(kid)[0] === cid}" aria-label="${cname}" title="${cname}" style="background:${bg};border-color:${edge}"></button>`).join("")}</div></div>
+      <div class="codes"><span class="small">Secret picture</span><button class="off" data-act="code-set" data-v="" aria-pressed="${!kid.code}">Off</button>${CODES.map((c) => `<button data-act="code-set" data-v="${c}" aria-pressed="${kid.code === c}">${c}</button>`).join("")}</div>
+      <p class="small">${kid.code ? `Before ticking a job, ${esc(firstName(kid))} taps ${kid.code} out of four pictures, so a brother or sister can't tick it for them. Show ${esc(firstName(kid))} this picture now. It's asked again after ${CODE_MINUTES} minutes without a tick, or when another child takes a turn.` : `Optional, best from about age 5: a picture ${esc(firstName(kid))} taps before ticking a job, so a brother or sister can't tick it for them.`}</p>
       ${kid.photo ? `<div class="frow"><button class="pbtn" data-act="photo-pick">Change photo</button><button class="pbtn" data-act="photo-del">Remove photo</button></div>`
         : `<p class="small">📷 Tap the camera to use a photo of ${esc(firstName(kid))} instead of an animal. It's made small and saved with the rest of Star Garden, so every screen shows it.</p>`}
       ${state.kids.length > 1 ? (confirmBox("kid-del", `Remove ${esc(kid.name)} and all their stars, stickers and history? This can't be undone.`, "kid-del-yes", "Remove", true) || `<div class="frow"><button class="pbtn danger" data-act="kid-del">Remove ${esc(kid.name)}</button></div>`) : ""}
@@ -2421,6 +2461,7 @@ function renderParent() {
       <label class="toggle"><input type="checkbox" id="pSound" data-f="sound"${s.sound ? " checked" : ""}> Sounds and read-aloud voice</label>
       <div class="frow" style="align-items:center"><span class="small">Voice speed</span><div class="ptabs">${RATES.map(([r, l]) => `<button role="tab" data-act="rate" data-v="${r}" aria-selected="${voiceRate() === r}">${l}</button>`).join("")}</div></div>
       <label class="toggle"><input type="checkbox" id="pWall" data-f="wall"${s.wall.on ? " checked" : ""}> This is a wall-mounted screen</label>
+      ${s.wall.on && state.kids.length > 1 ? `<label class="toggle"><input type="checkbox" data-f="who"${s.wall.who !== false ? " checked" : ""}> Ask "Who's here?" after a minute without a tap</label>` : ""}
       <p class="small">Wall mode keeps the screen awake in the day, goes back to the main view after a minute without taps, and shows a calm sleep screen at night.</p>
       ${s.wall.on ? `<div class="frow">
         <label class="field" style="max-width:160px">Sleep screen from<input id="pSleep" data-f="sleep" type="time" value="${esc(s.wall.sleep)}"></label>
@@ -2741,6 +2782,29 @@ function qrSVG(text) {
 }
 
 
+/* ---------- whose turn: "Who's here?" and the secret picture ----------
+   On a wall tablet with two or more children, a minute without a tap brings up big faces to choose from, so
+   each child starts on their own jobs. A child with a secret picture taps it, out of four, before ticking;
+   once right, this screen stays theirs for CODE_MINUTES after their last tick. */
+let unlocked = { kid: null, at: 0 }, codeThen = null;
+function renderWho() {
+  $("#whoGrid").innerHTML = state.kids.map((k) => { const c = colorOf(k); return `<button class="whobtn" data-act="who-pick" data-id="${k.id}" style="background:${c[2]};border-color:${c[3]}"><span class="a">${avHTML(k)}</span>${esc(firstName(k))}</button>`; }).join("");
+}
+function askWho() { closeKidOverlays(); renderWho(); open("who"); say("Who's here? Tap your picture."); }
+const needCode = (kid = K()) => !!kid.code && !(unlocked.kid === kid.id && Date.now() - unlocked.at < CODE_MINUTES * 60e3);
+function askCode(then) {
+  codeThen = then;
+  renderCode(); open("code");
+  say(`${firstName()}, tap your secret picture.`);
+}
+function renderCode(shake) {
+  const kid = K(), others = CODES.filter((c) => c !== kid.code).sort(() => Math.random() - 0.5).slice(0, 3);
+  const four = [kid.code, ...others].sort(() => Math.random() - 0.5);
+  $("#codeBody").innerHTML = `<div class="wzlogo" style="font-size:56px">${avHTML(kid)}</div><h2 id="codeTitle">${esc(firstName(kid))}, tap your secret picture</h2>
+    <div class="codegrid${shake ? " shake" : ""}">${four.map((c) => `<button data-act="code-pick" data-v="${c}" aria-label="${esc(PIC_WORDS.get(c) || c)}">${c}</button>`).join("")}</div>
+    <button class="btn" data-act="close">Back</button>`;
+}
+
 /* ---------- picture picker ----------
    Suggests pictures from the job's or reward's name, then lets a grown-up browse groups, search, type any
    emoji or use a photo (a photo of their own toothbrush means more to a 2-year-old than a drawing of one). */
@@ -2910,6 +2974,9 @@ function renderWelcome(top) {
       <div class="avs"><button class="avup" data-act="photo-pick" aria-pressed="${!!kid.photo}" aria-label="${kid.photo ? "Change the photo" : "Use a photo"}">${kid.photo ? avHTML(kid) : "📷"}</button>${AVATARS.map((v) => `<button data-act="avatar" data-v="${v}" aria-pressed="${!kid.photo && kid.avatar === v}">${v}</button>`).join("")}</div>
       <input type="file" id="pPhoto" data-f="photo" accept="image/*" hidden>
       <p class="small">📷 A photo, or an animal. With more than one child, this is the face they tap to switch to their own jobs.</p>
+      <h3>Colour</h3>
+      <div class="swatches">${PALETTE.map(([cid, cname, bg, edge]) => `<button class="sw" data-act="kid-color" data-v="${cid}" aria-pressed="${colorOf(kid)[0] === cid}" aria-label="${cname}" title="${cname}" style="background:${bg};border-color:${edge}"></button>`).join("")}</div>
+      <p class="small">The screen turns this soft colour when it's ${name}'s turn, so children see at a glance whose jobs are showing.</p>
       <h3>Stage</h3>
       <p class="small">The stage decides how much reading, counting and clock-telling the screen expects, and suggests jobs and reward prices to match.</p>
       <div class="ages">${Object.entries(AGES).map(([k, v]) => `<button class="age" data-act="wz-age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${v.label} · ${v.name}</b><span>${v.desc}</span></button>`).join("")}</div>
@@ -3023,7 +3090,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "wz-kidtab": setKid(id); pendingConfirm = null; wz.addPart = null; renderWelcome(); render(); break;
-    case "wz-kidadd": { const k = newKid("little"); k.avatar = freeAvatar(); k.name = "New child"; state.kids.push(k); setKid(k.id); wz.fresh.add(k.id); pendingConfirm = null; save(); renderWelcome(); render(); $("#pName")?.focus(); break; }
+    case "wz-kidadd": { const k = newKid("little"); k.avatar = freeAvatar(); k.color = freeColor(); k.name = "New child"; state.kids.push(k); setKid(k.id); wz.fresh.add(k.id); pendingConfirm = null; save(); renderWelcome(); render(); $("#pName")?.focus(); break; }
     case "wz-kiddel": pendingConfirm = "wzkiddel"; renderWelcome(); break;
     case "wzkiddel-yes": state.kids = state.kids.filter((k) => k.id !== kid.id); setKid(state.kids[0].id); pendingConfirm = null; save(); renderWelcome(); render(); break;
     case "join-yes": {
@@ -3061,8 +3128,19 @@ document.addEventListener("click", async (e) => {
     case "toggle": {
       // a second tap on a done picture card cheers instead of taking the star away; ↩︎ undoes it
       if (b.matches(".card") && dayRec().done[id]) { b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge"); chime(); say("Already done! Great job."); break; }
-      toggle(id, b.matches(".card, .item") ? b : b.closest(".next")); break;
+      const el = b.matches(".card, .item") ? b : b.closest(".next");
+      if (!dayRec().done[id] && needCode()) { askCode(() => toggle(id, $(`[data-act="toggle"][data-id="${id}"]`) || el)); break; }
+      if (K().code) unlocked = { kid: K().id, at: Date.now() };
+      toggle(id, el); break;
     }
+    case "who-pick": setKid(id); unlocked = { kid: null, at: 0 }; closeAll(); render(); say(`Hi, ${firstName()}!`); break;
+    case "code-pick": {
+      if (b.dataset.v === K().code) { unlocked = { kid: K().id, at: Date.now() }; const then = codeThen; codeThen = null; closeAll(); if (then) then(); }
+      else { renderCode(true); say("That's not your picture. Try again!"); }
+      break;
+    }
+    case "code-set": if (b.dataset.v) kid.code = b.dataset.v; else delete kid.code; unlocked = { kid: null, at: 0 }; save(); renderParent(); break;
+    case "kid-color": kid.color = b.dataset.v; save(); render(); renderParent(); break;
     case "undo": toggle(id); break;
     case "shop": openShop(); break;
     case "badges": openBadges(); break;
@@ -3090,9 +3168,14 @@ document.addEventListener("click", async (e) => {
     case "time": { const now = new Date(); say(`It's ${clockText(now)}. ${dayWord(now.getHours())[1]} time.`); break; }
     case "say": { const h = findTask(id); if (h) say(mode().times && h.t.time ? `${h.t.label}, at ${sayTime(h.t.time)}` : h.t.label); break; }
     case "timer": startTimer(id); break;
-    case "timer-done": { closeAll(); if (findTask(tmTask) && !dayRec().done[tmTask]) toggle(tmTask, $("#next")); break; }
+    case "timer-done": {
+      closeAll();
+      const tid = tmTask;
+      if (findTask(tid) && !dayRec().done[tid]) { if (needCode()) askCode(() => toggle(tid, $("#next"))); else { if (K().code) unlocked = { kid: K().id, at: Date.now() }; toggle(tid, $("#next")); } }
+      break;
+    }
     case "part": part = b.dataset.part; render(); say(PARTS.find((p) => p.id === part).label); break;
-    case "kid": setKid(id); render(); say(isBirthday() ? `Happy birthday, ${firstName()}!` : `Hi, ${firstName()}!`); if (isBirthday()) burst(innerWidth / 2, innerHeight / 3, 90); break;
+    case "kid": setKid(id); unlocked = { kid: null, at: 0 }; render(); say(isBirthday() ? `Happy birthday, ${firstName()}!` : `Hi, ${firstName()}!`); if (isBirthday()) burst(innerWidth / 2, innerHeight / 3, 90); break;
     case "mood": { const d = ensureDay(); d.mood = d.mood === b.dataset.v ? null : b.dataset.v; if (d.mood) log("mood", d.mood); const pr = checkProgress(); if (pr.badges.length || pr.level) setTimeout(() => celebrateProgress(pr), 1800); save(); renderMood(); render(); if (d.mood) say(`You feel ${MOODS.find((m) => m[0] === d.mood)[1]}. Thank you for telling me.`); break; }
     case "read": { const d = ensureDay(), v = Number(b.dataset.v), before = Math.floor(weekReading() / 10); d.read = Math.max(0, (d.read || 0) + v); log("reading", v > 0 ? `${v} min read` : `${-v} min taken off`, { action: `total ${d.read} min` }); save(); renderReading(); if (v > 0) { chime(); if (Math.floor(weekReading() / 10) > before) say("A new book on your shelf!"); } break; }
     case "jar": {
@@ -3157,7 +3240,7 @@ document.addEventListener("click", async (e) => {
     case "parent": openGate(); break;
     case "close": closeAll(); break;
     case "pkid": setKid(id); pendingConfirm = null; renderParent(); render(); break;
-    case "kid-add": { const k = newKid("little"); k.avatar = freeAvatar(); k.name = "New child"; state.kids.push(k); setKid(k.id); pendingConfirm = null; save(); renderParent(); render(); $("#pName")?.select(); break; }
+    case "kid-add": { const k = newKid("little"); k.avatar = freeAvatar(); k.color = freeColor(); k.name = "New child"; state.kids.push(k); setKid(k.id); pendingConfirm = null; save(); renderParent(); render(); $("#pName")?.select(); break; }
     case "kid-del": pendingConfirm = "kid-del"; renderParent(); break;
     case "kid-del-yes": state.kids = state.kids.filter((k) => k.id !== kid.id); setKid(state.kids[0].id); pendingConfirm = null; save(); renderParent(); render(); break;
     case "age": if (kid.age !== b.dataset.v) { kid.age = b.dataset.v; save(); render(); pendingConfirm = "ageset"; renderParent(); } break;
@@ -3297,6 +3380,7 @@ document.addEventListener("input", (e) => {
   else if (f === "team-label") s.team.label = el.value.trim() || "Family treat";
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
+  else if (f === "who") { s.wall.who = el.checked; save(); return; }
   else if (f === "sleep") { if (el.value) s.wall.sleep = el.value; }
   else if (f === "wake") { if (el.value) s.wall.wake = el.value; }
   else if (f === "pday" || f === "peve") {
@@ -3349,7 +3433,7 @@ document.addEventListener("keydown", (e) => {
   else if (OVERLAYS.some((o) => o !== "welcome" && !$("#" + o).hidden)) { e.preventDefault(); closeAll(); }
 });
 // a tap outside a sheet closes it, except the set-up guide, which closes from its own buttons
-document.querySelectorAll(".overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target !== o) return; if (o.id === "picker") closePicker(); else if (o.id !== "welcome" && o.id !== "join") closeAll(); }));
+document.querySelectorAll(".overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target !== o) return; if (o.id === "picker") closePicker(); else if (!["welcome", "join", "who"].includes(o.id)) closeAll(); }));
 
 /* ---------- wall tablet ---------- */
 const AWAKE_TIP = "This browser won't keep the screen awake, so set the tablet's own auto-lock to Never (and Guided Access on iPad, or screen pinning on Android).";
@@ -3379,12 +3463,13 @@ function wallTick() {
   // idle: drift back to the right part of the day with nothing left open
   if (w.on && Date.now() - lastTouch > 60000) {
     const p = partForHour();
-    if ($("#parent").hidden && $("#gate").hidden && $("#welcome").hidden && (part !== p || OVERLAYS.some((o) => !$("#" + o).hidden))) { closeKidOverlays(); part = p; render(); }
+    if ($("#parent").hidden && $("#gate").hidden && $("#welcome").hidden && $("#who").hidden && (part !== p || OVERLAYS.some((o) => !$("#" + o).hidden))) { closeKidOverlays(); part = p; render(); }
+    if (state.kids.length > 1 && w.who !== false && !night && $("#who").hidden && OVERLAYS.every((o) => $("#" + o).hidden)) { unlocked = { kid: null, at: 0 }; askWho(); }
     if (Date.now() - lastTouch > 300000 && !$("#parent").hidden) closeAll();
   }
 }
 function closeKidOverlays() {
-  ["celebrate", "timer", "book", "badges", "dayview", "shop"].forEach((o) => ($("#" + o).hidden = true));
+  ["celebrate", "timer", "book", "badges", "dayview", "shop", "code"].forEach((o) => ($("#" + o).hidden = true));
   clearInterval(tmTimer); tmTimer = null;
 }
 document.addEventListener("pointerdown", () => { lastTouch = Date.now(); if (state.settings.wall.on && !asleep()) keepAwake(true); }, { capture: true });

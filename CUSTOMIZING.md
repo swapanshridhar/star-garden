@@ -7,6 +7,7 @@ Most things are in the app. Tap the 🔒 lock and answer the sum to open the Gro
 | To change | Where |
 |---|---|
 | A child's name, birthday, photo or age stage | Children, Age stage, About |
+| A child's colour, or their secret picture | About |
 | Jobs: add, remove, reorder, rename, hide for a while | Jobs → a part of the day |
 | A job's picture (emoji, search, or a photo) | Tap the picture next to the job |
 | Timers, clock times, 2-star "try it" jobs | Jobs → the job's row |
@@ -15,7 +16,7 @@ Most things are in the app. Tap the 🔒 lock and answer the sum to open the Gro
 | A shared family goal | Family team goal |
 | When morning and evening start, school days | Day and week |
 | Weather town, °C or °F | Weather |
-| Wall tablet mode, sleep times, voice speed | Screen and sound |
+| Wall tablet mode, sleep times, voice speed, "Who's here?" | Screen and sound |
 | The step-by-step set-up again | Set-up guide |
 | Backups, moving to another computer | Saving and backup |
 
