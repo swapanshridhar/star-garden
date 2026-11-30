@@ -42,9 +42,9 @@ state = { v: 3, updated, settings, kids: [kid] }
 settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, times: { day, evening },
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
              weather: { on, place: { name, lat, lon } | null, unit }, setup,
-             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0 }
+             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0, jar: { on } }
 kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, color?: PALETTE id,
-        code?: secret-picture emoji, birthday?,
+        code?: secret-picture emoji, jar?: { count, at } (stars in the real jar, and when it last matched), birthday?,
         age: "tiny" | "little" | "growing" | "big",
         parts: { morning: [job], day: [job], evening: [job] },
         rewards: [{ id, icon, label, cost, photo? }], goal: rewardId, money: { symbol, perStar },
@@ -82,6 +82,11 @@ Search `src/app.html` for these:
   follows (`holidayOf(k)`: 6 Saturday, 0 Sunday). Use `planDay`, never `wdOf`, when deciding a date's jobs.
 - The Jobs editor's `jobDay` (null, or a weekday 0-6) shows one weekday's jobs; ✕/+ for that day edits the job's
   `days`, and jobs made while a day is shown get `days: [that day]`.
+- The real star jar: `jarDiff(kid)` is the screen's stars minus what's in the jar; `jarCardHtml()` puts the jar
+  job first in the evening's jobs (not a stored job, it gives no stars and isn't counted for the day).
+- Printing: `printDoc(html, landscape)` draws into `#printArea`, which only shows on paper, and opens the print
+  screen. `chartHtml()` and `ticketHtml()` make the pages; their CSS (`PRINT_CSS`) uses its own class names
+  (`p…`) so app styles don't leak in.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from

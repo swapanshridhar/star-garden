@@ -13,8 +13,8 @@ Google Sheet, and it has no accounts, adverts or tracking.
 children with their own colours, and a school morning.
 
 [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [First run](#first-run) ·
-[Your own jobs](#your-own-jobs-and-pictures) · [Customise](#customise-it-with-claude-code) ·
-[Privacy](#privacy-and-safety)
+[Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
+[Customise](#customise-it-with-claude-code) · [Privacy](#privacy-and-safety)
 
 ## Why Star Garden
 
@@ -44,6 +44,8 @@ children with their own colours, and a school morning.
   child's own things.
 - Jobs for school days, weekends or single days, and a view of one weekday at a time to add or take off jobs for
   just that day; clock times; timers; 2-star "try it" jobs; hide a job for the holidays.
+- **Off the screen, if you like:** a real star jar that the app keeps in step, a printable weekly chart for the
+  fridge, and a printed ticket for every reward. [More below](#off-the-screen-a-real-star-jar-and-printouts).
 - **Holidays:** a "No school today" switch at the top of the Grown-up corner, and days off added ahead. A
   holiday follows Saturday's or Sunday's jobs (your choice), so school-day jobs disappear for the day.
 - **Names said right:** type how a name sounds ("Ah-haan") and the voice says it that way; the screen still shows
@@ -177,6 +179,45 @@ So children don't tick each other's jobs:
 
 With a home server or a Google Sheet, every screen shows the same thing. To add a phone: Grown-up corner →
 Saving and backup → **Add another screen**, then scan the QR code with the phone's camera.
+
+## Off the screen: a real star jar and printouts
+
+Optional, and worth it. Young children understand what they can hold: a jar that fills up with real stars feels
+far more real than a number on a screen, counting them in is good number practice, and handing back a ticket
+for a reward makes the trade clear. A chart on the fridge also keeps the routine going in the car, at
+grandparents', or on days the tablet is off.
+
+**What you need**
+
+- A clear jar for each child, labelled with their name (a jam jar is perfect).
+- Something to count: pom-poms, buttons, counters or paper stars. About 100 to 200 per child to start.
+- A printer, or nothing: every printout can be saved as a PDF and printed elsewhere.
+- Crayons or stickers for the chart.
+
+**How the jar stays in step with the screen**
+
+1. Grown-up corner → **A real star jar** → turn on **We keep a real star jar too**. Each jar starts out
+   matching the screen's count; if yours already has a different number in it, type it under **In the jar now**.
+2. **Every evening** a jar job appears first in the evening's jobs: *🫙 Put 7 stars in my jar.* 🔈 reads it out
+   and counts along with the child ("one, two, three…"). Tapping it done means the jar matches again.
+3. **After a reward**, the celebration says how many stars to take out, and that evening's jar job is
+   *🫙 Take 40 stars out of my jar, for Trip to the park.* The jar goes down by exactly what the screen did.
+4. If the jar and the screen ever drift (a spill, a lost pom-pom), the Grown-up corner shows what the jar should
+   hold, with **It matches now** to set it straight.
+
+With the jar off, none of these jobs appear.
+
+**Printouts** (Grown-up corner → Print, and 🎟️ in the reward shop)
+
+- **This week's chart** (or next week's, or every child's): one A4 page per child in their colour, each job as a
+  picture with a box for every day it happens. School-day jobs are greyed at the weekend and on holidays. There
+  are rows for the day's stars and the jar.
+- **Reward tickets:** the reward's picture, the child's name, the stars it took and the date, and a reminder to
+  take those stars out of the jar. Hand it over, and take it back when the trip happens.
+
+**Printing from a tablet or phone:** no download needed. **Print** opens the device's own print screen: choose a
+printer, or save a PDF. On an iPad, tap Print, then the share button, then **Save to Files**; on Android, choose
+**Save as PDF**.
 
 ## Customise it with Claude Code
 
