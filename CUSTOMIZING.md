@@ -8,6 +8,8 @@ Most things are in the app. Tap the 🔒 lock and answer the sum to open the Gro
 |---|---|
 | A child's name, birthday, photo or age stage | Children, Age stage, About |
 | A child's colour, or their secret picture | About |
+| How the voice says a child's name | Children → Say it like |
+| One weekday's jobs (add or take off jobs for Mondays only, say) | Jobs → Show the jobs for → a day |
 | Jobs: add, remove, reorder, rename, hide for a while | Jobs → a part of the day |
 | A job's picture (emoji, search, or a photo) | Tap the picture next to the job |
 | Timers, clock times, 2-star "try it" jobs | Jobs → the job's row |
