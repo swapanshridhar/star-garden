@@ -44,6 +44,8 @@ children with their own colours, and a school morning.
   child's own things.
 - Jobs for school days, weekends or single days, and a view of one weekday at a time to add or take off jobs for
   just that day; clock times; timers; 2-star "try it" jobs; hide a job for the holidays.
+- **Holidays:** a "No school today" switch at the top of the Grown-up corner, and days off added ahead. A
+  holiday follows Saturday's or Sunday's jobs (your choice), so school-day jobs disappear for the day.
 - **Names said right:** type how a name sounds ("Ah-haan") and the voice says it that way; the screen still shows
   the name as written.
 - **14 reward ideas** priced for each age, your own rewards, a shared family goal, and pocket money from age 6.

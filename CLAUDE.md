@@ -41,7 +41,8 @@ Shape, as `normalize()` produces it:
 state = { v: 3, updated, settings, kids: [kid] }
 settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, times: { day, evening },
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
-             weather: { on, place: { name, lat, lon } | null, unit }, setup }
+             weather: { on, place: { name, lat, lon } | null, unit }, setup,
+             holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0 }
 kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, color?: PALETTE id,
         code?: secret-picture emoji, birthday?,
         age: "tiny" | "little" | "growing" | "big",
@@ -77,6 +78,8 @@ Search `src/app.html` for these:
   from `wallTick()`). `needCode()`/`askCode()` ask for a child's secret picture before a tick.
 - Spoken lines use `spokenName(kid)` (the "Say it like" spelling, else the first name); the screen uses
   `firstName(kid)`. Never put `firstName()` in text passed to `say()`.
+- Which jobs a date has: `tasksFor()` uses `planDay(k)`, the date's weekday, or for a holiday the weekend day it
+  follows (`holidayOf(k)`: 6 Saturday, 0 Sunday). Use `planDay`, never `wdOf`, when deciding a date's jobs.
 - The Jobs editor's `jobDay` (null, or a weekday 0-6) shows one weekday's jobs; ✕/+ for that day edits the job's
   `days`, and jobs made while a day is shown get `days: [that day]`.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
