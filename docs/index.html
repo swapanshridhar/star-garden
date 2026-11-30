@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Garden: demo</title>
+<meta name="description" content="A picture routine chart for children aged 2 to 7, for a tablet on the wall and the phones in your pocket. Free, self-hosted and private.">
+<link rel="icon" href="demo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+  :root { --paper: #FFF9EE; --ink: #26314A; --soft: #5E6A86; --line: #EBDDC2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: Nunito, system-ui, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 18px; }
+  header { display: flex; align-items: center; gap: 14px; }
+  header img { width: 56px; height: 56px; }
+  h1 { font-family: Fredoka, sans-serif; font-weight: 700; font-size: clamp(30px, 5vw, 44px); margin: 0; line-height: 1; }
+  p { margin: 0; font-size: 18px; font-weight: 700; color: var(--soft); line-height: 1.45; }
+  video { width: 100%; border-radius: 20px; border: 4px solid #fff; box-shadow: 0 18px 50px rgba(38, 49, 74, .18); background: #000; aspect-ratio: 16 / 9; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .links a { font-weight: 800; color: var(--ink); text-decoration: none; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 10px 18px; }
+  .links a.go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  small { color: var(--soft); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="demo/icon.svg" alt=""><h1>Star Garden</h1></header>
+  <p>A picture routine chart for children aged 2 to 7, for a tablet on the wall and the phones in your pocket. Free, self-hosted and private.</p>
+  <video controls playsinline preload="metadata" poster="demo/poster.jpg">
+    <source src="demo/star-garden-demo.mp4" type="video/mp4">
+    <track kind="captions" src="demo/star-garden-demo.vtt" srclang="en" label="English">
+    Your browser can't play this video. <a href="demo/star-garden-demo.mp4">Download it</a>.
+  </video>
+  <div class="links">
+    <a class="go" href="https://github.com/swapanshridhar/star-garden">Get it on GitHub</a>
+    <a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md">Install guide</a>
+  </div>
+  <small>Everyone in the video is made up. Made and maintained by Swapan Shridhar · AGPL-3.0</small>
+</main>
+</body>
+</html>

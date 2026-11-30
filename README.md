@@ -7,10 +7,10 @@ Children tap a picture when they finish a job, hear it cheered aloud, earn stars
 for every good day. You choose the jobs and the rewards. It's free, it runs on your own computer or your own
 Google Sheet, and it has no accounts, adverts or tracking.
 
-[![Watch the 2½-minute demo: install, set up two children, and a school morning](docs/screenshots/demo-video.png)](docs/demo/star-garden-demo.mp4)
+[![Watch the demo: install, set up two children, and a school morning](docs/screenshots/demo-video.png)](https://swapanshridhar.github.io/star-garden/)
 
-**[▶ Watch the demo](docs/demo/star-garden-demo.mp4)** (2½ minutes, with sound): installing it, setting up two
-children, and a school morning.
+**[▶ Watch the demo](https://swapanshridhar.github.io/star-garden/)** (under 3 minutes, with sound and captions): installing it, setting up two
+children with their own colours, and a school morning.
 
 [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Customise](#customise-it-with-claude-code) ·
