@@ -118,9 +118,50 @@ badge, reward and setting.
   kept per screen, so phones aren't affected.
 - Installing it as an app: browsers offer **Install** only for a secure (`https://`) address. On a plain
   `http://` home address you can still use **Add to Home screen**, which makes a shortcut that opens in the
-  browser. For a real app window, serve the home server over HTTPS, for example behind a reverse proxy such as
-  Caddy with a certificate for a local name.
+  browser. For a real app window, serve the home server over HTTPS: see [HTTPS at home](#https-at-home).
 - A touch monitor with a small computer works as well as a tablet: for example a 24-inch touch monitor on a wall
   arm with a Raspberry Pi 5 running Android or a Linux kiosk browser. Mount the middle of the screen at about the
   child's eye level (around 90–110 cm for ages 3 to 5).
 - Landscape shows the day in columns; a phone in portrait shows one column.
+
+## HTTPS at home
+
+You only need this to **install Star Garden as an app** (its own window, no address bar, its own icon). Browsers
+offer "Install" only for a secure `https://` address with a certificate they trust. Everything else works on
+plain `http://`.
+
+From easiest:
+
+1. **Skip it.** On a plain `http://` address, use the browser's *Add to Home screen* for a shortcut, then turn on
+   Grown-up corner → Screen and sound → **Full screen on this screen**. On a wall screen, that looks almost the
+   same as an installed app.
+2. **The Google Sheet option.** Its address is already `https://`, so it installs as an app as it is.
+3. **Tailscale** (free for families). Install Tailscale on the computer running Star Garden and on each tablet
+   and phone. In the Tailscale admin console, turn on MagicDNS and HTTPS certificates, then on the computer run:
+
+   ```bash
+   tailscale serve --bg 8080
+   ```
+
+   Star Garden is then at `https://<computer-name>.<your-tailnet>.ts.net`, with a real certificate, on every
+   device in your Tailscale network, at home or away. Nothing is opened to the internet.
+4. **Your own domain and a reverse proxy.** If you own a domain, a reverse proxy such as Caddy can get a real
+   certificate for a name like `stars.example.com` through your DNS provider (the DNS challenge), without opening
+   any port to the internet. Point that name at the proxy's address on your home network (a DNS entry on your
+   router, or Pi-hole/AdGuard), and have the proxy pass requests to `http://<star-garden-computer>:8080`. A
+   Caddyfile for that looks like:
+
+   ```
+   stars.example.com {
+       tls {
+           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+       }
+       reverse_proxy 192.168.1.20:8080
+   }
+   ```
+
+   (This needs a Caddy build with your DNS provider's plugin. Use your own name, provider and address.)
+
+**Why not a self-signed certificate?** Browsers don't trust one until its certificate authority is installed on
+every tablet and phone by hand, and until then they show a warning and won't install the app. That's more work
+than any of the options above.
