@@ -233,6 +233,8 @@ grandparents', or on days the tablet is off.
 4. **Optional reminder** (off unless you turn it on, under the jar switch): when a part of the day is finished,
    the celebration adds *"Tonight you'll put 14 stars in your jar"*, and after the evening, *"Now put 21 stars in
    your jar!"*, shown and said aloud.
+
+   <img src="docs/screenshots/jar-reminder.png" width="560" alt="Morning done! You found a new sticker! Tonight you'll put 5 stars in your jar.">
 5. If the jar and the screen ever drift (a spill, a lost pom-pom), the Grown-up corner shows what the jar should
    hold, with **It matches now** to set it straight.
 
