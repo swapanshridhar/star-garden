@@ -2450,7 +2450,7 @@ function renderParent() {
     <section class="psec">
       <h3>🫙 A real star jar (optional)</h3>
       <label class="toggle"><input type="checkbox" data-f="jar-on"${s.jar.on ? " checked" : ""}> We keep a real star jar too</label>
-      <p class="small">Pom-poms, buttons or paper stars in a clear jar, one per child. Each evening the screen adds a job, "Put 7 stars in my jar", and after a reward, "Take 40 stars out of my jar". So the real jar always matches the screen, and stars become something to hold. Off: no jar jobs appear.</p>
+      <p class="small">Pom-poms, play gold coins or paper stars (not real money) in a clear jar, one per child. Each evening the screen adds a job, "Put 7 stars in my jar", and after a reward, "Take 40 stars out of my jar". So the real jar always matches the screen, and stars become something to hold. Off: no jar jobs appear.</p>
       ${s.jar.on ? state.kids.filter((k) => AGES[k.age].reward).map((k) => { const inJar = k.jar && Number.isFinite(k.jar.count) ? k.jar.count : bank(k), d = bank(k) - inJar; return `<div class="frow" style="align-items:flex-end">
         <span class="small" style="flex:1 1 220px"><b>${esc(firstName(k))}</b>: the jar should have <b>${bank(k)}</b> ${bank(k) === 1 ? "star" : "stars"}${d ? ` (${d > 0 ? `${d} to put in` : `${-d} to take out`} at star jar time)` : ", and it matches"}.</span>
         <label class="field" style="max-width:150px">In the jar now<input type="number" min="0" max="9999" data-f="jar-count" data-id="${k.id}" value="${inJar}"></label>
@@ -2875,7 +2875,7 @@ function jarDiff(kid = K()) {
   return bank(kid) - inJar;
 }
 // the rewards given since the jar last matched, to say why stars come out
-const jarWhy = (kid = K()) => [...new Set((kid.claims || []).filter((c) => c.at > ((kid.jar && kid.jar.at) || 0)).map((c) => c.label))];
+const jarWhy = (kid = K()) => [...new Set((kid.claims || []).filter((c) => c.at >= ((kid.jar && kid.jar.at) || 0)).map((c) => c.label))];
 function jarWords(n, kid = K()) {
   const why = jarWhy(kid);
   return n > 0 ? `Put ${n} ${n === 1 ? "star" : "stars"} in my jar` : `Take ${-n} ${n === -1 ? "star" : "stars"} out of my jar${why.length ? ` for ${why.join(" and ")}` : ""}`;
