@@ -1348,6 +1348,13 @@ async function pull() {
     const remote = await remoteLoad();
     // changes here that never reached the server (an earlier save failed) are merged, not dropped
     const unsent = base && (state.updated || 0) > (base.updated || 0);
+    // the saved copy is empty (a new or reset Star Garden) but this screen still has its own children and
+    // history from before: ask, rather than quietly putting the old copy back
+    if (!remote && state.updated && !isFresh() && !emptyAsked) {
+      emptyAsked = true; pulling = false; setSync("ok");
+      if (!OVERLAYS.some((o) => o !== "join" && !$("#" + o).hidden)) { renderEmpty(); open("join"); }
+      return;
+    }
     if (remote && (remote.updated || 0) > (state.updated || 0)) {
       if (dirty) { /* the save under way merges */ }
       else if (unsent) mergeIn(remote);
@@ -2585,6 +2592,14 @@ function readJoinLink() {
   history.replaceState(null, "", location.pathname + location.search);
   try { const o = JSON.parse(atob(v)); if (/^https?:\/\//.test(o.u) && o.t) joinOffer = { url: o.u, token: String(o.t) }; } catch {}
 }
+let emptyAsked = false;
+function renderEmpty() {
+  const names = state.kids.map((k) => esc(firstName(k))).join(" and ");
+  $("#joinBody").innerHTML = `<h2 id="joinTitle">Start fresh?</h2>
+    <p>This Star Garden is empty: it's new, or it was reset. This screen still has its own copy from before, with ${names}.</p>
+    <p class="small">A grown-up decides. Start fresh to set it up from the beginning (this screen's old copy is cleared). Or put this screen's copy on it, to carry on where you were.</p>
+    <div class="row-btns"><button class="btn go" data-act="empty-fresh">Start fresh</button><button class="btn" data-act="empty-keep">Use this screen's copy</button></div>`;
+}
 function renderJoin() {
   const host = (() => { try { return new URL(joinOffer.url).host; } catch { return ""; } })();
   $("#joinBody").innerHTML = `<h2 id="joinTitle">Connect this screen?</h2>
@@ -3019,6 +3034,8 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "join-no": joinOffer = null; notice = ""; closeAll(); wzChecked = false; maybeWelcome(); break;
+    case "empty-fresh": state = normalize(null); setBase(null); pendingLog = []; persistLog(); cacheLocal(); closeAll(); render(); wzChecked = false; maybeWelcome(); break;
+    case "empty-keep": closeAll(); state.updated = Date.now(); cacheLocal(); dirty = true; flush(); break;
     case "join-copy": {
       const link = joinLink();
       try { await navigator.clipboard.writeText(link); notice = "Link copied. Send it to the phone, for example in a message to yourself."; }
