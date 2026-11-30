@@ -1,12 +1,15 @@
 # docker compose up -d --build     start, and rebuild after any change to src/app.html
 # docker compose logs -f           see the token it prints (the address it prints is the container's own;
 #                                  open http://<this machine's IP>:8080 instead)
+# Port 8080 already taken on this machine? Put another in a .env file next to this one, for example
+#   echo STAR_GARDEN_PORT=8090 > .env
+# and open http://<this machine's IP>:8090. The .env file stays out of git, so updates don't touch it.
 services:
   star-garden:
     build: .
     container_name: star-garden
     ports:
-      - "8080:8080"
+      - "${STAR_GARDEN_PORT:-8080}:8080"
     volumes:
       # moving from another computer: copy its data folder here first, then: sudo chown -R 10001:10001 data
       - ./data:/data
