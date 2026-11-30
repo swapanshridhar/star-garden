@@ -37,6 +37,8 @@ children with their own colours, a school morning, printouts and the real star j
 - A star for every job, a star jar, and a reward shop where they pick what to save for.
 - 40 stickers, given in order so the next one is always known; 16 badges; 8 garden levels; and a flower for each
   good day, counted by the week.
+- **"Which one first?"** At the start of each part of the day, they choose which of the next two jobs to do
+  first.
 - Countdown timers, such as two minutes of tooth-brushing.
 - "How do you feel?", reading minutes, and *Learn with me*: a letter and a number each week, a letter hunt and
   the days of the week.
@@ -53,6 +55,8 @@ children with their own colours, a school morning, printouts and the real star j
 - **🎓 Habit learned:** once a job has been done nearly every day for three weeks, the weekly review suggests
   letting it carry on without stars. It stays on the list, and your child hears they do it all by themselves.
 - **Calm evenings:** once the evening starts, a dimmer screen, softer sounds and no confetti.
+- **Minutes on the screen:** the weekly review shows about how long each child spent on the screen each day, with
+  ideas to cut it if it creeps up.
 - **Off the screen, if you like:** a real star jar that the app keeps in step, a printable weekly chart for the
   fridge, and a printed ticket for every reward. [More below](#off-the-screen-a-real-star-jar-and-printouts).
 - **Holidays:** a "No school today" switch at the top of the Grown-up corner, and days off added ahead. A
@@ -286,6 +290,8 @@ evidence is thin, it takes the cautious side.
 | **Screen time isn't a reward.** The reward ideas are things to do together, and a note appears if a reward is tablet or TV time. | Children whose screen time is used as a reward or punishment tend to have more of it [13]. |
 | **Calm evenings.** Once the evening starts: a dimmer screen, softer sounds, no confetti. Keep the tablet out of bedrooms. | Screens in the hour before bed are linked to later bedtimes and less sleep [1, 14], and changing evening media improved preschoolers' sleep in a trial [15]. |
 | **Taking a star back is off by default,** for ages 5 and up only, with a reason, at most two a day, and never below zero. The weekly review shows stars earned against stars taken. | Parenting programmes that work start with warm, positive attention, and add mild consequences only later [16, 17]. |
+| **A small choice at the start of each part:** "Which one first?", between the next two jobs. | Choices make children more motivated, and the effect is stronger in children than adults [25]. Limits set kindly and with reasons keep that motivation; commands don't [26]. |
+| **Minutes on the screen, for grown-ups.** The weekly review shows about how long each child spent on the screen, and suggests ways to cut it if it's more than 10 minutes a day. | The jobs take a minute or two a day. Screen time advice for young children [1, 2], and the AAP's call for designs that help families put the device down [3]. |
 | **Pictures, one job at a time, the same order each day,** and a printable chart. | Picture schedules are an established support for young children [18, 19], and steady family routines go with better self-control and school readiness [20]. |
 | **Feelings with no right answer,** including sad and cross. The review suggests a quiet chat after hard days. | Noticing, naming and accepting children's feelings is linked to fewer behaviour problems [21, 22]. |
 | **Together, and off the screen:** the letter hunt sends a grown-up and child looking around the house; the star jar and chart live on the fridge. | Young children learn more from screens when a grown-up talks with them about it [23]. |
@@ -326,6 +332,8 @@ down, use the printed chart for a while, and tell us in an issue.
 22. Havighurst SS, et al. Tuning in to Kids: improving emotion socialization practices in parents of preschool children. *J Child Psychol Psychiatry* 2010;51(12):1342–50. https://doi.org/10.1111/j.1469-7610.2010.02303.x
 23. Strouse GA, O'Doherty K, Troseth GN. Effective coviewing: preschoolers' learning from video after a dialogic questioning intervention. *Dev Psychol* 2013;49(12):2368–82. https://doi.org/10.1037/a0032463
 24. Li Y, Bates TC. You can't change your basic ability, but you work at things. *J Exp Psychol Gen* 2019;148(9):1640–55. https://doi.org/10.1037/xge0000669
+25. Patall EA, Cooper H, Robinson JC. The effects of choice on intrinsic motivation and related outcomes: a meta-analysis of research findings. *Psychol Bull* 2008;134(2):270–300. https://doi.org/10.1037/0033-2909.134.2.270
+26. Koestner R, Ryan RM, Bernieri F, Holt K. Setting limits on children's behavior: the differential effects of controlling vs. informational styles on intrinsic motivation and creativity. *J Pers* 1984;52(3):233–48. https://doi.org/10.1111/j.1467-6494.1984.tb00879.x
 
 </details>
 

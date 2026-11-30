@@ -19,7 +19,9 @@ Most things are in the app. Tap the 🔒 lock and answer the sum to open the Gro
 | When morning and evening start, school days | Day and week |
 | No school today, or a day off ahead (and whether it follows Saturday's or Sunday's jobs) | Holiday, at the top |
 | Weather town, °C or °F | Weather |
-| Wall tablet mode, sleep times, voice speed, "Who's here?" | Screen and sound |
+| Wall tablet mode, sleep times, voice speed, "Who's here?", calm evenings | Screen and sound |
+| Letting your child choose which job comes first | Jobs, under the list |
+| How long your child spends on the screen | The weekly review, at the bottom of the Grown-up corner |
 | The step-by-step set-up again | Set-up guide |
 | Taking a star back, with a reason (off unless turned on) | Bonus stars and take-backs |
 | A real star jar beside the screen | A real star jar |
