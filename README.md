@@ -182,6 +182,8 @@ Saving and backup → **Add another screen**, then scan the QR code with the pho
 
 ## Off the screen: a real star jar and printouts
 
+![Two children's star jars, labelled Maya and Ahaan in their colours, filled with pom-poms and play gold coins](docs/screenshots/star-jar.png)
+
 Optional, and worth it. Young children understand what they can hold: a jar that fills up with real stars feels
 far more real than a number on a screen, counting them in is good number practice, and handing back a ticket
 for a reward makes the trade clear. A chart on the fridge also keeps the routine going in the car, at
@@ -190,7 +192,9 @@ grandparents', or on days the tablet is off.
 **What you need**
 
 - A clear jar for each child, labelled with their name (a jam jar is perfect).
-- Something to count: pom-poms, buttons, counters or paper stars. About 100 to 200 per child to start.
+- Something to count that isn't money: pom-poms, play gold coins (toy pirate coins), wooden stars or counters.
+  About 100 to 200 per child to start. Keep real coins out of it: stars are earned, not bought, and small
+  coins aren't safe for the youngest.
 - A printer, or nothing: every printout can be saved as a PDF and printed elsewhere.
 - Crayons or stickers for the chart.
 
@@ -207,6 +211,11 @@ grandparents', or on days the tablet is off.
 
 With the jar off, none of these jobs appear.
 
+| | |
+|---|---|
+| ![The evening's jobs, with a jar job first: Take 40 stars out of my jar for Trip to the park](docs/screenshots/jar-evening.png) | ![Grown-up corner: the real star jar switch, what each jar should hold, and printing](docs/screenshots/jar-settings.png) |
+| **Star jar time:** the jar job comes first in the evening. | **Grown-up corner:** the jar switch, what each jar should hold, and printing. |
+
 **Printouts** (Grown-up corner → Print, and 🎟️ in the reward shop)
 
 - **This week's chart** (or next week's, or every child's): one A4 page per child in their colour, each job as a
@@ -214,6 +223,10 @@ With the jar off, none of these jobs appear.
   are rows for the day's stars and the jar.
 - **Reward tickets:** the reward's picture, the child's name, the stars it took and the date, and a reminder to
   take those stars out of the jar. Hand it over, and take it back when the trip happens.
+
+![A printed weekly chart: Maya's week, a row per job with its picture and a box for each day](docs/screenshots/print-chart.png)
+
+<p align="center"><img src="docs/screenshots/print-ticket.png" width="460" alt="A printed reward ticket: Trip to the park, for Maya, earned with 40 stars, take 40 stars out of the jar tonight"></p>
 
 **Printing from a tablet or phone:** no download needed. **Print** opens the device's own print screen: choose a
 printer, or save a PDF. On an iPad, tap Print, then the share button, then **Save to Files**; on Android, choose
