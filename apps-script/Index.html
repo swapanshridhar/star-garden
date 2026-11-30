@@ -720,6 +720,17 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
 .wzadd[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-style: solid; border-color: var(--ink); }
 .wznav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; position: sticky; bottom: 0; background: var(--paper); padding: 12px 0 24px; margin-top: auto; border-top: 2px solid var(--line); }
 @media (max-width: 600px) { .wznav .btn.go { font-size: 20px; padding: 12px 18px; } .sheet.welcome h2 { font-size: 26px; } }
+/* the jar card, and printing: #printArea only shows on paper */
+.card.jarcard { background: var(--sun-soft); border-color: var(--sun); border-style: dashed; }
+.jarstars { font-size: 16px; letter-spacing: -2px; line-height: 1.2; max-width: 100%; word-break: break-all; }
+.lw.jarrow .item { background: var(--sun-soft); border-style: dashed; }
+#printArea { display: none; }
+@media print {
+  body.printing > *:not(#printArea) { display: none !important; }
+  body.printing { background: #fff !important; }
+  body.printing #printArea { display: block !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -773,6 +784,7 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
     <p id="celText">You found a new sticker.</p>
     <div class="row-btns">
       <button class="btn go" data-act="close">Go play! 🏃</button>
+      <button class="btn" data-act="print-last" id="celPrint" hidden>🖨️ Print the ticket</button>
     </div>
   </div>
 </div>
@@ -890,6 +902,7 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
+<div id="printArea"></div>
 
 <script>
 const PARTS = [
@@ -1124,6 +1137,8 @@ function normalize(raw) {
       // holidays: { "YYYY-MM-DD": 6 or 0 } = no school that day, and it follows Saturday's (6) or Sunday's (0) jobs
       holidays: Object.fromEntries(Object.entries(s.holidays && typeof s.holidays === "object" ? s.holidays : {}).filter(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && (v === 0 || v === 6))),
       holidayPlan: s.holidayPlan === 0 ? 0 : 6, // which weekend day a new holiday follows
+      // a real star jar beside the screen: each evening the children are asked to make it match (kid.jar.count)
+      jar: { on: false, ...(s.jar || {}) },
     },
     kids, updated: r.updated || 0,
   };
@@ -2066,9 +2081,10 @@ function redeemTeam() {
   return t;
 }
 function celebrateReward(r, team) {
+  $("#celPrint").hidden = !!team;
   $("#celSticker").innerHTML = picOf(r);
   $("#celTitle").textContent = `${r.label}! 🎉`;
-  $("#celText").textContent = team ? `Team work! Everyone's ${r.cost} stars did it together.` : `You saved ${r.cost} stars for this. Enjoy it!`;
+  $("#celText").textContent = team ? `Team work! Everyone's ${r.cost} stars did it together.` : `You saved ${r.cost} stars for this. Enjoy it!${jarOn() ? ` Tonight, take ${r.cost} stars out of your jar.` : ""}`;
   open("celebrate");
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
@@ -2109,7 +2125,7 @@ function renderJobs() {
   const M = mode(), d = dayRec(), el = $("#jobs");
   if (M.list) {
     el.className = "list";
-    el.innerHTML = tasks(part).map((t) => {
+    el.innerHTML = jarCardHtml(true) + tasks(part).map((t) => {
       const on = !!d.done[t.id];
       return `<div class="lw"><button class="item${on ? " done" : ""}" aria-pressed="${on}" data-act="toggle" data-id="${t.id}"><span class="box">${on ? "✓" : ""}</span><span class="emoji">${picOf(t)}</span><span class="label">${esc(t.label)}</span><span class="side">${chips(t, M, true)}</span></button>
         ${t.timer && !on ? `<button class="mini" data-act="timer" data-id="${t.id}" aria-label="${t.timer} minute timer">⏱</button>` : "<span></span>"}
@@ -2118,7 +2134,7 @@ function renderJobs() {
     return;
   }
   el.className = "grid";
-  el.innerHTML = tasks(part).map((t) => {
+  el.innerHTML = jarCardHtml(false) + tasks(part).map((t) => {
     const on = !!d.done[t.id], c = chips(t, M, false);
     return `<div class="cw"><button class="card${on ? " done" : ""}" aria-pressed="${on}" data-act="toggle" data-id="${t.id}"><span class="emoji">${picOf(t)}</span><span class="label">${esc(t.label)}</span>${c ? `<span class="chips">${c}</span>` : ""}<span class="stamp" aria-hidden="true">⭐</span><span class="tick" aria-hidden="true">✓</span></button>
       <button class="mini say" data-act="say" data-id="${t.id}" aria-label="Hear: ${esc(t.label)}">🔈</button>
@@ -2266,6 +2282,7 @@ function fmt(ms) { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}
 const OVERLAYS = ["celebrate", "timer", "book", "badges", "dayview", "shop", "gate", "parent", "welcome", "join", "who", "code"];
 function open(id) { OVERLAYS.forEach((o) => ($("#" + o).hidden = o !== id)); }
 function closeAll() {
+  if ($("#celPrint")) $("#celPrint").hidden = true;
   OVERLAYS.forEach((o) => ($("#" + o).hidden = true));
   closePicker(); wz = null;
   clearInterval(tmTimer); tmTimer = null; pendingConfirm = null; notice = ""; gateThen = null;
@@ -2365,7 +2382,7 @@ function renderParent() {
     </div>` : "";
   const sc = s.school;
   const n = tasks(parentTab).length;
-  const claims = (kid.claims || []).slice(-3).reverse().map((c) => `<li>${esc(c.label)} · ${c.stars} ⭐ · ${new Date(c.at).toLocaleDateString()}</li>`).join("");
+  const claims = (kid.claims || []).slice(-3).reverse().map((c) => `<li>${esc(c.label)} · ${c.stars} ⭐ · ${new Date(c.at).toLocaleDateString()} <button class="pbtn" style="padding:2px 8px" data-act="print-claim" data-at="${c.at}">🎟️ Print</button></li>`).join("");
   const perDay = allTasks().reduce((x, t) => x + (t.stars || 1), 0) + BONUS * 3;
   const cfg = sheetCfg(), join = joinLink();
   $("#pBody").innerHTML = `
@@ -2428,6 +2445,7 @@ function renderParent() {
           <input class="cost" data-f="rw-cost" data-id="${r.id}" type="number" min="1" max="1000" value="${r.cost}" aria-label="Stars needed">
           <div class="tb">
             <button data-act="rgive" data-id="${r.id}"${b >= r.cost ? "" : " disabled"}>🎁 Give</button>
+            <button data-act="print-ticket" data-id="${r.id}" aria-label="Print a ticket for ${esc(r.label)}">🎟️</button>
             <button data-act="rdel" data-id="${r.id}" aria-label="Remove">✕</button>
           </div>
           ${confirmBox("give:" + r.id, `Give "${esc(r.label)}" and take ${r.cost} stars from the jar?`, "rgive-yes", "Yes, give it")}
@@ -2439,6 +2457,24 @@ function renderParent() {
         <label class="field" style="max-width:160px">Each star is worth<input id="pPer" data-f="per" type="number" min="0" step="0.05" value="${kid.money.perStar}"></label>
         <p class="small" style="flex:1 1 200px">Jar is worth ${money(b)} now. Shown to your child from age 6.</p></div>` : ""}
       ${claims ? `<p class="small">Given lately:</p><ul class="small" style="margin:0;padding-left:18px">${claims}</ul>` : ""}
+    </section>
+    <section class="psec">
+      <h3>🫙 A real star jar (optional)</h3>
+      <label class="toggle"><input type="checkbox" data-f="jar-on"${s.jar.on ? " checked" : ""}> We keep a real star jar too</label>
+      <p class="small">Pom-poms, buttons or paper stars in a clear jar, one per child. Each evening the screen adds a job, "Put 7 stars in my jar", and after a reward, "Take 40 stars out of my jar". So the real jar always matches the screen, and stars become something to hold. Off: no jar jobs appear.</p>
+      ${s.jar.on ? state.kids.filter((k) => AGES[k.age].reward).map((k) => { const inJar = k.jar && Number.isFinite(k.jar.count) ? k.jar.count : bank(k), d = bank(k) - inJar; return `<div class="frow" style="align-items:flex-end">
+        <span class="small" style="flex:1 1 220px"><b>${esc(firstName(k))}</b>: the jar should have <b>${bank(k)}</b> ${bank(k) === 1 ? "star" : "stars"}${d ? ` (${d > 0 ? `${d} to put in` : `${-d} to take out`} at star jar time)` : ", and it matches"}.</span>
+        <label class="field" style="max-width:150px">In the jar now<input type="number" min="0" max="9999" data-f="jar-count" data-id="${k.id}" value="${inJar}"></label>
+        <button class="pbtn" data-act="jar-match" data-id="${k.id}">It matches now</button></div>`; }).join("") : ""}
+    </section>
+    <section class="psec">
+      <h3>🖨️ Print</h3>
+      <div class="frow">
+        <button class="pbtn" data-act="print-chart" data-v="this">This week's chart for ${esc(firstName())}</button>
+        <button class="pbtn" data-act="print-chart" data-v="next">Next week's</button>
+        ${state.kids.length > 1 ? `<button class="pbtn" data-act="print-chart" data-v="all">This week, every child</button>` : ""}
+      </div>
+      <p class="small">A chart for the fridge in ${esc(firstName())}'s colour: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files).</p>
     </section>
     <section class="psec">
       <h3>Bonus stars</h3>
@@ -2838,6 +2874,121 @@ function qrSVG(text) {
   return `<svg class="qr" viewBox="-4 -4 ${n + 8} ${n + 8}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 
+
+/* ---------- the real star jar ----------
+   With "We keep a real star jar too" on, each child's kid.jar.count is how many stars are in their real jar.
+   In the evening a card asks them to make it match the screen: put in the stars earned since, or take out the
+   stars a reward used. Tapping it done means the jar matches again. */
+const jarOn = (kid = K()) => state.settings.jar.on && AGES[kid.age].reward;
+function jarDiff(kid = K()) {
+  if (!jarOn(kid)) return 0;
+  const inJar = kid.jar && Number.isFinite(kid.jar.count) ? kid.jar.count : bank(kid);
+  return bank(kid) - inJar;
+}
+// the rewards given since the jar last matched, to say why stars come out
+const jarWhy = (kid = K()) => [...new Set((kid.claims || []).filter((c) => c.at > ((kid.jar && kid.jar.at) || 0)).map((c) => c.label))];
+function jarWords(n, kid = K()) {
+  const why = jarWhy(kid);
+  return n > 0 ? `Put ${n} ${n === 1 ? "star" : "stars"} in my jar` : `Take ${-n} ${n === -1 ? "star" : "stars"} out of my jar${why.length ? ` for ${why.join(" and ")}` : ""}`;
+}
+// counting aloud helps young children match the jar, up to twenty
+const countAloud = (n) => (n <= 20 ? ` Let's count: ${Array.from({ length: n }, (_, i) => i + 1).join(", ")}.` : "");
+function jarCardHtml(list) {
+  const n = part === "evening" ? jarDiff() : 0;
+  if (!n) return "";
+  const M = mode(), abs = Math.abs(n), pics = !M.numbers && abs <= 20 ? `<span class="jarstars">${"⭐".repeat(abs)}</span>` : "";
+  if (list) return `<div class="lw jarrow"><button class="item" data-act="jar-done"><span class="box"></span><span class="emoji">🫙</span><span class="label">${esc(jarWords(n))}</span></button><span></span><button class="mini" data-act="jar-say" aria-label="Hear it">🔈</button></div>`;
+  return `<div class="cw"><button class="card jarcard" data-act="jar-done"><span class="emoji">🫙</span><span class="label">${esc(jarWords(n))}</span>${pics}</button>
+    <button class="mini say" data-act="jar-say" aria-label="Hear it">🔈</button></div>`;
+}
+
+/* ---------- printing ----------
+   A weekly chart for the fridge and a ticket for each reward. Printed from this device's own print screen: a
+   printer, or Save as PDF (iPad: Print, then the share button, then Save to Files). The page is drawn into
+   #printArea, which only shows on paper. */
+function printDoc(html, landscape) {
+  const el = $("#printArea");
+  el.innerHTML = `<style>@page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 9mm; }</style>` + html;
+  document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); removeEventListener("afterprint", done); };
+  addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 60); // let photos in the page load first
+}
+const printPic = (x) => (x.photo ? `<img src="${x.photo}" alt="">` : esc(x.icon || x.avatar));
+function weekDates(next) {
+  const m = new Date(mondayKey() + "T12:00:00"); if (next) m.setDate(m.getDate() + 7);
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return keyOf(d); });
+}
+function chartHtml(kid, dates) {
+  const col = colorOf(kid), name = esc(firstName(kid)), nice = (k, o) => new Date(k + "T12:00:00").toLocaleDateString(undefined, o);
+  const head = `<tr><th></th>${dates.map((k) => `<th>${nice(k, { weekday: "short" })}<small>${nice(k, { day: "numeric" })}${holidayOf(k) != null ? " 🏖️" : ""}</small></th>`).join("")}</tr>`;
+  const rows = PARTS.map((p) => {
+    const jobs = (kid.parts[p.id] || []).filter((t) => !t.off);
+    if (!jobs.length) return "";
+    return `<tr class="ph"><td colspan="8">${p.icon} ${p.label}</td></tr>` + jobs.map((t) => {
+      const ds = daysOf(t);
+      return `<tr><td class="job"><span class="ppic">${printPic(t)}</span>${esc(t.label)}</td>${dates.map((k) => (!ds || ds.includes(planDay(k)) ? `<td><span class="pbox"></span></td>` : `<td class="no">–</td>`)).join("")}</tr>`;
+    }).join("");
+  }).join("");
+  const extra = `<tr class="ph"><td colspan="8">⭐ Stars</td></tr><tr><td class="job"><span class="ppic">⭐</span>Stars today</td>${dates.map(() => `<td><span class="pbox wide"></span></td>`).join("")}</tr>`
+    + (jarOn(kid) ? `<tr><td class="job"><span class="ppic">🫙</span>In my jar</td>${dates.map(() => `<td><span class="pbox"></span></td>`).join("")}</tr>` : "");
+  // rows shrink to fit, so a child's whole week is always one page
+  const nJobs = PARTS.reduce((n, p) => n + (kid.parts[p.id] || []).filter((t) => !t.off).length, 0) + (jarOn(kid) ? 2 : 1);
+  const nHeads = PARTS.filter((p) => (kid.parts[p.id] || []).some((t) => !t.off)).length + 1;
+  const rh = Math.max(5, Math.min(8.4, (146 - nHeads * 5.2) / nJobs));
+  return `<section class="pchart" style="--edge:${col[3]};--tint:${col[2]};--rh:${rh.toFixed(2)}mm">
+    <header><span class="pav">${printPic(kid)}</span><div><h1>${name}'s week</h1><p>${nice(dates[0], { day: "numeric", month: "long" })} to ${nice(dates[6], { day: "numeric", month: "long" })}</p></div><span class="brand">🌻 Star Garden</span></header>
+    <table>${head}${rows}${extra}</table>
+    <footer>Tick a box, or add a sticker, when a job is done.${jarOn(kid) ? " Every evening, put the day's stars in the jar; after a reward, take its stars out." : ""}</footer>
+  </section>`;
+}
+function printCharts(kids, next) {
+  const dates = weekDates(next);
+  printDoc(PRINT_CSS + kids.map((k) => chartHtml(k, dates)).join(""), true);
+}
+function ticketHtml(kid, r, when) {
+  const col = colorOf(kid);
+  return `<section class="pticket" style="--edge:${col[3]};--tint:${col[2]}">
+    <p class="kind">🎟️ Reward ticket</p>
+    <div class="pbig">${printPic(r)}</div>
+    <h1>${esc(r.label)}</h1>
+    <p class="for">for <b>${esc(firstName(kid))}</b> <span class="pav">${printPic(kid)}</span></p>
+    <p class="cost">Earned with ${r.cost ?? r.stars} ⭐ · ${new Date(when).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+    ${jarOn(kid) ? `<p class="pjarline">🫙 Take ${r.cost ?? r.stars} stars out of the jar tonight.</p>` : ""}
+    <p class="pnote">Give this ticket back when you have your reward!</p>
+  </section>`;
+}
+const PRINT_CSS = `<style>
+  #printArea { font-family: Nunito, system-ui, sans-serif; color: #26314A; }
+  .pchart { page-break-after: always; break-after: page; }
+  .pchart header { display: flex; align-items: center; gap: 10px; border-bottom: 3mm solid var(--edge); padding-bottom: 3mm; margin-bottom: 3mm; }
+  .pchart .pav { width: 16mm; height: 16mm; font-size: 30pt; line-height: 16mm; text-align: center; border-radius: 50%; background: var(--tint); overflow: hidden; display: inline-block; }
+  .pchart .pav img { width: 100%; height: 100%; object-fit: cover; }
+  .pchart h1 { font-family: Fredoka, sans-serif; font-size: 22pt; margin: 0; }
+  .pchart header p { margin: 0; font-size: 11pt; font-weight: 700; color: #5E6A86; }
+  .pchart .brand { margin-left: auto; font-weight: 800; color: #5E6A86; font-size: 10pt; }
+  .pchart table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .pchart th { font-size: 10pt; padding: 1mm; width: 11%; } .pchart th:first-child { width: 23%; }
+  .pchart th small { display: block; font-weight: 700; color: #5E6A86; }
+  .pchart td { border: 0.3mm solid #E2D6BE; text-align: center; height: var(--rh); padding: 0.2mm; }
+  .pchart td.job { text-align: left; font-weight: 800; font-size: 10pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pchart td.job .ppic { display: inline-block; width: 8mm; font-size: calc(var(--rh) * 0.7); vertical-align: middle; text-align: center; margin-right: 1.5mm; line-height: 1; }
+  .pchart td.job .ppic img { width: calc(var(--rh) * 0.85); height: calc(var(--rh) * 0.85); border-radius: 1.5mm; object-fit: cover; vertical-align: middle; }
+  .pchart tr.ph td { background: var(--tint); border-color: var(--edge); text-align: left; font-weight: 800; font-size: 9.5pt; height: 5.2mm; padding: 0 1.5mm; }
+  .pchart td.no { color: #C9BFAE; background: #F6F2EA; }
+  .pchart .pbox { display: inline-block; width: calc(var(--rh) * 0.74); height: calc(var(--rh) * 0.74); border: 0.5mm solid var(--edge); border-radius: 1.5mm; vertical-align: middle; }
+  .pchart .pbox.wide { width: 15mm; }
+  .pchart { break-inside: avoid; }
+  .pchart footer { margin-top: 2.5mm; font-size: 9.5pt; font-weight: 700; color: #5E6A86; }
+  .pticket { width: 140mm; margin: 8mm auto; border: 1.2mm dashed var(--edge); border-radius: 8mm; background: var(--tint); padding: 8mm; text-align: center; }
+  .pticket .kind { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 11pt; margin: 0; color: #5E6A86; }
+  .pticket .pbig { font-size: 64pt; line-height: 1.1; margin: 3mm 0; } .pticket .pbig img { width: 40mm; height: 40mm; border-radius: 6mm; object-fit: cover; }
+  .pticket h1 { font-family: Fredoka, sans-serif; font-size: 26pt; margin: 0; }
+  .pticket .for { font-size: 15pt; font-weight: 700; margin: 3mm 0 1mm; } .pticket .pav { font-size: 18pt; } .pticket .pav img { width: 9mm; height: 9mm; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+  .pticket .cost { font-size: 12pt; font-weight: 700; color: #5E6A86; margin: 1mm 0; }
+  .pticket .pjarline { font-size: 13pt; font-weight: 800; margin: 3mm 0 1mm; }
+  .pticket .pnote { font-size: 10pt; color: #5E6A86; margin: 2mm 0 0; }
+</style>`;
 
 /* ---------- whose turn: "Who's here?" and the secret picture ----------
    On a wall tablet with two or more children, a minute without a tap brings up big faces to choose from, so
@@ -3353,6 +3504,20 @@ document.addEventListener("click", async (e) => {
     case "tdown": moveTask(id, 1); break;
     case "tdel": kid.parts[parentTab] = rawTasks(parentTab).filter((t) => t.id !== id); save(); renderParent(); render(); break;
     case "tadd": rawTasks(parentTab).push({ id: uid(), icon: "⭐", label: "New job", ...(jobDay == null ? {} : { days: [jobDay] }) }); save(); renderParent(); render(); break;
+    case "jar-done": {
+      const n = jarDiff();
+      kid.jar = { count: bank(kid), at: Date.now() };
+      log("jar", n > 0 ? `Put ${n} in the jar` : `Took ${-n} out of the jar`);
+      save(); render(); chime();
+      say(n > 0 ? `Well done, ${spokenName()}! Your jar has ${bank(kid)} stars now.` : `Thank you, ${spokenName()}! Your jar matches again.`);
+      break;
+    }
+    case "jar-say": { const n = jarDiff(); if (n) say(jarWords(n).replace(/\bmy\b/g, "your") + "." + (n > 0 ? countAloud(n) : "")); break; }
+    case "jar-match": { const k = state.kids.find((x) => x.id === id); if (k) { k.jar = { count: bank(k), at: Date.now() }; save(); render(); renderParent(); } break; }
+    case "print-chart": printCharts(b.dataset.v === "all" ? state.kids : [kid], b.dataset.v === "next"); break;
+    case "print-ticket": { const r = kid.rewards.find((x) => x.id === id); if (r) printDoc(PRINT_CSS + ticketHtml(kid, r, Date.now())); break; }
+    case "print-claim": { const c = (kid.claims || []).find((x) => String(x.at) === b.dataset.at); if (c) printDoc(PRINT_CSS + ticketHtml(kid, { label: c.label, stars: c.stars, icon: (kid.rewards.find((r) => r.label === c.label) || { icon: "🎁" }).icon }, c.at)); break; }
+    case "print-last": { const c = (kid.claims || []).slice(-1)[0]; if (c) printDoc(PRINT_CSS + ticketHtml(kid, { label: c.label, stars: c.stars, icon: (kid.rewards.find((r) => r.label === c.label) || { icon: "🎁" }).icon }, c.at)); break; }
     case "hol-plan": {
       const v = Number(b.dataset.v), tk = todayKey();
       state.settings.holidayPlan = v;
@@ -3508,6 +3673,13 @@ document.addEventListener("input", (e) => {
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
   else if (f === "who") { s.wall.who = el.checked; save(); return; }
+  else if (f === "jar-on") {
+    s.jar.on = el.checked;
+    // the jar starts matching today's count; "In the jar now" changes it
+    if (el.checked) for (const k of state.kids) if (!k.jar || !Number.isFinite(k.jar.count)) k.jar = { count: bank(k), at: Date.now() };
+    save(); renderParent(); render(); return;
+  }
+  else if (f === "jar-count") { const k = state.kids.find((x) => x.id === el.dataset.id), n = parseInt(el.value, 10); if (k && n >= 0) k.jar = { count: n, at: (k.jar && k.jar.at) || Date.now() }; save(); render(); return; }
   else if (f === "hol-today") {
     if (el.checked) s.holidays[todayKey()] = s.holidayPlan; else delete s.holidays[todayKey()];
     save(); renderParent(); render(); renderToday(); return;
