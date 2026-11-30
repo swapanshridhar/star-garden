@@ -2617,6 +2617,7 @@ function renderParent() {
       ${s.wall.on && state.kids.length > 1 ? `<label class="toggle"><input type="checkbox" data-f="who"${s.wall.who !== false ? " checked" : ""}> Ask "Who's here?" after a minute without a tap</label>` : ""}
       <label class="toggle"><input type="checkbox" data-f="calm"${s.calm ? " checked" : ""}> Calm evenings: a dimmer screen, softer sounds and no confetti once the evening starts</label>
       <p class="small">Wall mode keeps the screen awake in the day, goes back to the main view after a minute without taps, and shows a calm sleep screen at night. Screens in the hour before bed can make sleep harder, so keep evenings calm, and keep the tablet out of bedrooms.</p>
+      ${s.wall.on ? `<label class="toggle"><input type="checkbox" data-f="full"${fullOn() ? " checked" : ""}> Full screen on this screen (it fills the screen at the next tap, and again after a reload)</label>` : ""}
       ${s.wall.on ? `<div class="frow">
         <label class="field" style="max-width:160px">Sleep screen from<input id="pSleep" data-f="sleep" type="time" value="${esc(s.wall.sleep)}"></label>
         <label class="field" style="max-width:160px">Wake up at<input id="pWake" data-f="wake" type="time" value="${esc(s.wall.wake)}"></label></div>
@@ -3780,6 +3781,7 @@ document.addEventListener("input", (e) => {
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
   else if (f === "calm") { s.calm = el.checked; save(); render(); return; }
+  else if (f === "full") { lsSet(LS + "-full", el.checked ? "1" : ""); if (el.checked) goFull(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); return; }
   else if (f === "choose") { s.choose = el.checked; save(); render(); return; }
   else if (f === "who") { s.wall.who = el.checked; save(); return; }
   else if (f === "tb-on") { s.takeback.on = el.checked; tbWhy = ""; save(); renderParent(); return; }
@@ -3913,6 +3915,11 @@ function flushUse() {
 const useOf = (d) => Object.values((d && d.use) || {}).reduce((n, v) => n + (+v || 0), 0); // seconds, all screens
 setInterval(flushUse, 60000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushUse(); });
+// full screen on a wall screen: a browser only allows it after a tap, so each tap re-enters it if it was lost
+// (after a reload, say). Kept per screen, since a phone shouldn't go full screen because the wall one does.
+const fullOn = () => lsGet(LS + "-full") === "1";
+function goFull() { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); }
+document.addEventListener("pointerdown", () => { if (fullOn() && state.settings.wall.on) goFull(); }, { capture: true });
 document.addEventListener("pointerdown", () => { noteUse(); lastTouch = Date.now(); if (state.settings.wall.on && !asleep()) keepAwake(true); }, { capture: true });
 document.addEventListener("visibilitychange", wallTick);
 

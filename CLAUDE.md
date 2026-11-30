@@ -102,6 +102,8 @@ Search `src/app.html` for these:
 - `noteUse()`/`flushUse()` count about how long a child spends on the screen (taps close together, never the
   Grown-up corner), into `day.use` per screen so screens don't overwrite each other; `useOf(day)` adds them up for
   the weekly review. `renderNext()` shows "Which one first?" at the start of a part when `settings.choose` is on.
+- Full screen on a wall screen is per screen (`fullOn()`, kept on the device, not in `state`): browsers only allow
+  it after a tap, so `goFull()` runs on each tap while it's on.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from
