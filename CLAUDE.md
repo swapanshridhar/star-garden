@@ -42,7 +42,8 @@ state = { v: 3, updated, settings, kids: [kid] }
 settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, times: { day, evening },
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
              weather: { on, place: { name, lat, lon } | null, unit }, setup }
-kid = { id, name, nick?, avatar, photo?, color?: PALETTE id, code?: secret-picture emoji, birthday?,
+kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, color?: PALETTE id,
+        code?: secret-picture emoji, birthday?,
         age: "tiny" | "little" | "growing" | "big",
         parts: { morning: [job], day: [job], evening: [job] },
         rewards: [{ id, icon, label, cost, photo? }], goal: rewardId, money: { symbol, perStar },
@@ -74,6 +75,10 @@ Search `src/app.html` for these:
 - Whose turn: `colorOf(kid)` gives a child's pastel (chosen, or by their place in the family); `render()` tints
   the page with it. `askWho()` is the "Who's here?" screen (wall tablet, two or more children, a minute idle,
   from `wallTick()`). `needCode()`/`askCode()` ask for a child's secret picture before a tick.
+- Spoken lines use `spokenName(kid)` (the "Say it like" spelling, else the first name); the screen uses
+  `firstName(kid)`. Never put `firstName()` in text passed to `say()`.
+- The Jobs editor's `jobDay` (null, or a weekday 0-6) shows one weekday's jobs; ✕/+ for that day edits the job's
+  `days`, and jobs made while a day is shown get `days: [that day]`.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from

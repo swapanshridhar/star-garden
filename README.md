@@ -42,8 +42,10 @@ children with their own colours, and a school morning.
   weekends, bedtime), plus your own.
 - **390 pictures** in 12 groups, searchable. A new job gets a picture from its name, or use a photo of your
   child's own things.
-- Jobs for school days, weekends or single days; clock times; timers; 2-star "try it" jobs; hide a job for the
-  holidays.
+- Jobs for school days, weekends or single days, and a view of one weekday at a time to add or take off jobs for
+  just that day; clock times; timers; 2-star "try it" jobs; hide a job for the holidays.
+- **Names said right:** type how a name sounds ("Ah-haan") and the voice says it that way; the screen still shows
+  the name as written.
 - **14 reward ideas** priced for each age, your own rewards, a shared family goal, and pocket money from age 6.
 - Bonus stars, a weekly review, the history as a spreadsheet, and backups.
 - A wall-tablet mode that keeps the screen awake by day and shows a sleep screen at night.
@@ -77,8 +79,8 @@ A child's birthday picks the stage; you can always choose another.
 |---|---|
 | ![Picture picker: suggestions for "Put my shoes away", groups, search, or a photo](docs/screenshots/picture-picker.png) | ![Reward shop with four rewards and the star cost of each](docs/screenshots/reward-shop.png) |
 | **Picture picker:** suggestions from the job's name, 12 groups, search, or your own photo. | **Reward shop:** children choose what to save for. |
-| ![Grown-up corner: jobs with times, timers, stars and days](docs/screenshots/grown-up-corner.png) | ![Sticker book](docs/screenshots/sticker-book.png) |
-| **Grown-up corner:** times, timers, stars and days for every job. | **Sticker book:** one sticker for each finished part of the day. |
+| ![Grown-up corner: Saturday's jobs, with one that isn't on Saturdays greyed](docs/screenshots/grown-up-corner.png) | ![Who's here? Each child's face in their own colour](docs/screenshots/whos-here.png) |
+| **Grown-up corner:** times, timers and stars for every job, and each weekday's jobs on their own. | **Who's here?** Each child taps their own face, in their own colour. |
 
 <p>
   <img src="docs/screenshots/phone-home.png" width="260" alt="Star Garden on a phone for a 3-year-old: one big picture job with I did it and Hear it buttons">

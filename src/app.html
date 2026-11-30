@@ -424,6 +424,10 @@ button.bed:active { transform: translateY(2px); }
 .wdays button.pre:last-of-type { margin-right: 8px; }
 .trow .tb button.show { width: auto; padding: 0 10px; }
 .trow.off > :not(.tb) { opacity: .45; }
+.trow.notday > :not(.tb) { opacity: .35; }
+.trow .tb button.dayx { width: auto; padding: 0 10px; white-space: nowrap; }
+.trow .tb button.dayx.add { background: var(--leaf-soft); border-color: var(--leaf); }
+.wdays.jdays { padding: 8px 10px; background: var(--paper); border-radius: 12px; }
 .trow.off .tb button.show { background: var(--sun-soft); border-color: var(--sun); }
 .lib { display: flex; flex-direction: column; gap: 12px; background: var(--paper); border-radius: 16px; padding: 12px; }
 .libcat { display: flex; flex-direction: column; gap: 6px; }
@@ -1106,6 +1110,8 @@ let state = normalize(null);
 let currentId = lsGet(LS + "-kid") || "k1"; // which child this screen shows: per device, not shared
 let part = partForHour();
 let parentTab = "morning";
+let jobDay = null; // the Jobs editor's day view: null = every day, else a weekday 0-6 (0 = Sunday)
+const FULLDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 let pendingConfirm = null, notice = "", libOpen = false, rwOpen = false, reviewBack = 0; // reviewBack: weeks before this one
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -1117,6 +1123,8 @@ function firstName(kid = K()) {
   // a child added in the set-up guide is "New child" until named; the screen still says "Little Star"
   return kid.nick || (!full || full === "Little Star" || full === "New child" ? "Little Star" : full.split(/\s+/)[0]);
 }
+// the name as the voice should say it: what a grown-up typed under "Say it like", else the name on screen
+const spokenName = (kid = K()) => (kid.sayAs && kid.sayAs.trim()) || firstName(kid);
 function isBirthday(kid = K()) { return !!kid.birthday && kid.birthday.slice(5) === todayKey().slice(5); }
 function ageOf(kid = K()) {
   if (!kid.birthday) return null;
@@ -2037,7 +2045,7 @@ function celebrateReward(r, team) {
   open("celebrate");
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
-  say(team ? `${r.label}! Team work, everyone!` : `${r.label}! You saved up for it. Well done, ${firstName()}!`);
+  say(team ? `${r.label}! Team work, everyone!` : `${r.label}! You saved up for it. Well done, ${spokenName()}!`);
 }
 function renderParts() {
   const d = dayRec().done, nowPart = partForHour();
@@ -2173,7 +2181,7 @@ function praiseFor(t, p, stars) {
   if (i === lastPraise) i = (i + 1) % PRAISE.length;
   lastPraise = i;
   const M = mode(), g = goalReward(), b = bank(), left = g ? g.cost - b : 0;
-  const bits = [PRAISE[i](firstName()), `${t.label}. Done!`];
+  const bits = [PRAISE[i](spokenName()), `${t.label}. Done!`];
   if (stars > 1) bits.push(`Wow, ${stars} stars!`);
   if (M.reward && g && left > 0 && left <= 3) bits.push(`Just ${left} more ${left === 1 ? "star" : "stars"} for ${g.label}!`);
   else if (M.reward && b > 0 && b % 5 === 0) bits.push(`That's ${b} stars!`);
@@ -2193,7 +2201,7 @@ function celebrateProgress(pr) {
   open("celebrate");
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
-  say(`Wow, ${firstName()}! ${progressNews(pr).replace(/\p{Extended_Pictographic}/gu, "")}`);
+  say(`Wow, ${spokenName()}! ${progressNews(pr).replace(/\p{Extended_Pictographic}/gu, "")}`);
 }
 function celebrate(p, st, pr = { badges: [] }) {
   const P = PARTS.find((x) => x.id === p);
@@ -2207,7 +2215,7 @@ function celebrate(p, st, pr = { badges: [] }) {
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
   const spoken = news ? ` ${news.replace(/\p{Extended_Pictographic}/gu, "")}` : "";
-  say(allDone ? `Super day, ${firstName()}! You did everything!${spoken} Now go and play.` : `${P.label} all done! You found a new sticker.${spoken} Now go and play!`);
+  say(allDone ? `Super day, ${spokenName()}! You did everything!${spoken} Now go and play.` : `${P.label} all done! You found a new sticker.${spoken} Now go and play!`);
 }
 let tmTimer = null, tmTask = null, tmEnd = 0, tmLen = 0;
 function startTimer(id) {
@@ -2273,8 +2281,9 @@ function renderParent() {
   const kid = K(), s = state.settings, M = mode(), b = bank();
   const rows = rawTasks(parentTab).map((t, i, arr) => {
     const ds = daysOf(t), pre = !t.days ? "all" : typeof t.days === "string" ? t.days : "";
+    const onDay = jobDay == null || !ds || ds.includes(jobDay);
     return `
-    <div class="trow${t.off ? " off" : ""}">
+    <div class="trow${t.off ? " off" : ""}${onDay ? "" : " notday"}">
       <button class="ico picbtn" id="ic-${t.id}" data-act="pk-open" data-k="job" data-part="${parentTab}" data-id="${t.id}" aria-label="Change the picture">${picOf(t)}</button>
       <input class="lbl" id="lb-${t.id}" data-f="label" data-id="${t.id}" value="${esc(t.label)}" maxlength="40" aria-label="Job name">
       <input class="tim" id="ti-${t.id}" data-f="time" data-id="${t.id}" type="time" value="${esc(t.time || "")}" aria-label="Clock time (shown from age 5)">
@@ -2286,6 +2295,7 @@ function renderParent() {
         <option value="2"${t.stars === 2 ? " selected" : ""}>⭐⭐ Try</option>
       </select>
       <div class="tb">
+        ${jobDay == null ? "" : onDay ? `<button class="dayx" data-act="jd" data-id="${t.id}" aria-label="Not on ${FULLDAYS[jobDay]}s">✕ ${DAYNAMES[jobDay]}</button>` : `<button class="dayx add" data-act="jd" data-id="${t.id}" aria-label="Add to ${FULLDAYS[jobDay]}s">+ ${DAYNAMES[jobDay]}</button>`}
         <button class="show" data-act="toff" data-id="${t.id}" aria-pressed="${!t.off}" aria-label="${t.off ? "Hidden. Show on screen" : "Shown. Hide from screen"}">${t.off ? "🙈 Off" : "👁 On"}</button>
         <button data-act="tup" data-id="${t.id}" aria-label="Move up"${i === 0 ? " disabled" : ""}>↑</button>
         <button data-act="tdown" data-id="${t.id}" aria-label="Move down"${i === arr.length - 1 ? " disabled" : ""}>↓</button>
@@ -2319,6 +2329,11 @@ function renderParent() {
         <label class="field" style="flex:2 1 200px">Full name<input id="pName" data-f="name" value="${esc(kid.name)}" maxlength="40" autocomplete="off"></label>
         <label class="field">Name on screen<input id="pNick" data-f="nick" value="${esc(kid.nick || "")}" placeholder="${esc(firstName({ name: kid.name }))}" maxlength="16" autocomplete="off"></label>
       </div>
+      <div class="frow" style="align-items:flex-end">
+        <label class="field" style="flex:2 1 220px">Say it like (if the voice gets the name wrong)<input data-f="sayas" value="${esc(kid.sayAs || "")}" placeholder="${esc(firstName(kid))}" maxlength="40" autocomplete="off"></label>
+        <button class="pbtn" data-act="say-name">🔈 Hear it</button>
+      </div>
+      <p class="small">Spell it the way it sounds, for example "Ah-haan" or "Shor-ya". The screen still shows the name as written above.</p>
       <p class="small">Tap a name above to change that child. Everything below is for ${esc(kid.name)}. ${state.kids.length > 1 ? "On the main screen each child taps their own face." : "Add a brother or sister and each gets their own jobs, stars and stickers."}</p>
     </section>
     <section class="psec">
@@ -2401,6 +2416,8 @@ function renderParent() {
     <section class="psec">
       <h3>Jobs</h3>
       <div class="ptabs" role="tablist">${PARTS.map((p) => `<button role="tab" data-act="ptab" data-part="${p.id}" aria-selected="${p.id === parentTab}">${p.icon} ${p.label} (${rawTasks(p.id).length})</button>`).join("")}</div>
+      <div class="wdays jdays"><span>Show the jobs for</span><button class="pre" data-act="jday" data-v="" aria-pressed="${jobDay == null}">Every day</button>${WEEK.map(([n, l]) => `<button data-act="jday" data-v="${n}" aria-pressed="${jobDay === n}" aria-label="${FULLDAYS[n]}">${l}</button>`).join("")}</div>
+      ${jobDay == null ? "" : `<p class="small">${FULLDAYS[jobDay]}s: the jobs that happen on ${FULLDAYS[jobDay]}s are shown, the others are greyed. <b>✕ ${DAYNAMES[jobDay]}</b> takes a job off ${FULLDAYS[jobDay]}s only (it stays on its other days); <b>+ ${DAYNAMES[jobDay]}</b> adds a greyed job. A job you make or pick from the list now is for ${FULLDAYS[jobDay]}s only.</p>`}
       ${rows || `<p class="small">No jobs here yet.</p>`}
       <div class="frow"><button class="pbtn primary" data-act="lib">${libOpen ? "Close the list" : "📋 Choose from the list"}</button><button class="pbtn" data-act="tadd">+ Make my own job</button></div>
       ${lib}
@@ -2784,7 +2801,7 @@ const needCode = (kid = K()) => !!kid.code && !(unlocked.kid === kid.id && Date.
 function askCode(then) {
   codeThen = then;
   renderCode(); open("code");
-  say(`${firstName()}, tap your secret picture.`);
+  say(`${spokenName()}, tap your secret picture.`);
 }
 function renderCode(shake) {
   const kid = K(), others = CODES.filter((c) => c !== kid.code).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -2896,7 +2913,7 @@ function finishWelcome() {
   state.settings.setup = true;
   setKid(state.kids[0].id);
   save(); closeAll(); render();
-  if (first) say(state.kids.length > 1 ? `Hi ${state.kids.map((k) => firstName(k)).join(" and ")}! Let's grow your gardens.` : `Hi ${firstName()}! Let's grow your garden.`);
+  if (first) say(state.kids.length > 1 ? `Hi ${state.kids.map((k) => spokenName(k)).join(" and ")}! Let's grow your gardens.` : `Hi ${spokenName()}! Let's grow your garden.`);
 }
 function startRewards(kid) {
   kid.rewards = SHOP.flatMap(([, l]) => l).filter((r) => START_SHOP.includes(r[1])).map((r) => rewardOf(kid.age, r));
@@ -2957,6 +2974,10 @@ function renderWelcome(top) {
       <div class="frow">
         <label class="field" style="flex:2 1 200px">Child's first name<input id="pName" data-f="name" value="${unnamed(kid) ? "" : esc(kid.name)}" placeholder="Little Star" maxlength="40" autocomplete="off"></label>
         <label class="field" style="max-width:190px">Birthday<input id="pBday" data-f="bday" type="date" value="${esc(kid.birthday || "")}" max="${todayKey()}"></label>
+      </div>
+      <div class="frow" style="align-items:flex-end">
+        <label class="field" style="flex:2 1 220px">Say it like (only if the voice gets the name wrong)<input data-f="sayas" value="${esc(kid.sayAs || "")}" placeholder="${unnamed(kid) ? "" : esc(firstName(kid))}" maxlength="40" autocomplete="off"></label>
+        <button class="pbtn" data-act="say-name">🔈 Hear it</button>
       </div>
       <p class="small">${a ? `${a.y} ${a.y === 1 ? "year" : "years"} old, so <b>${AGES[stageFor(a.y)].label} · ${AGES[stageFor(a.y)].name}</b> is picked below. Choose another stage if it suits ${name} better.` : "Add the birthday and the right stage below is picked for you. On the day, the screen says happy birthday."}</p>
       <h3>Picture on the screen</h3>
@@ -3074,7 +3095,7 @@ document.addEventListener("click", async (e) => {
     case "wz-connect": {
       if (!(await connectSheet())) break;
       // joined a family that's already set up: nothing left to do here
-      if (state.settings.setup || !isFresh()) { const n = state.kids.map((k) => firstName(k)).join(" and "); closeAll(); render(); say(`Hi ${n}!`); }
+      if (state.settings.setup || !isFresh()) { const n = state.kids.map((k) => spokenName(k)).join(" and "); closeAll(); render(); say(`Hi ${n}!`); }
       else wzGo("Children");
       break;
     }
@@ -3122,13 +3143,14 @@ document.addEventListener("click", async (e) => {
       if (K().code) unlocked = { kid: K().id, at: Date.now() };
       toggle(id, el); break;
     }
-    case "who-pick": setKid(id); unlocked = { kid: null, at: 0 }; closeAll(); render(); say(`Hi, ${firstName()}!`); break;
+    case "who-pick": setKid(id); unlocked = { kid: null, at: 0 }; closeAll(); render(); say(`Hi, ${spokenName()}!`); break;
     case "code-pick": {
       if (b.dataset.v === K().code) { unlocked = { kid: K().id, at: Date.now() }; const then = codeThen; codeThen = null; closeAll(); if (then) then(); }
       else { renderCode(true); say("That's not your picture. Try again!"); }
       break;
     }
     case "code-set": if (b.dataset.v) kid.code = b.dataset.v; else delete kid.code; unlocked = { kid: null, at: 0 }; save(); renderParent(); break;
+    case "say-name": say(`Hi ${spokenName()}! Great job, ${spokenName()}!`); break;
     case "kid-color": kid.color = b.dataset.v; save(); render(); renderParent(); break;
     case "undo": toggle(id); break;
     case "shop": openShop(); break;
@@ -3164,7 +3186,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "part": part = b.dataset.part; render(); say(PARTS.find((p) => p.id === part).label); break;
-    case "kid": setKid(id); unlocked = { kid: null, at: 0 }; render(); say(isBirthday() ? `Happy birthday, ${firstName()}!` : `Hi, ${firstName()}!`); if (isBirthday()) burst(innerWidth / 2, innerHeight / 3, 90); break;
+    case "kid": setKid(id); unlocked = { kid: null, at: 0 }; render(); say(isBirthday() ? `Happy birthday, ${spokenName()}!` : `Hi, ${spokenName()}!`); if (isBirthday()) burst(innerWidth / 2, innerHeight / 3, 90); break;
     case "mood": { const d = ensureDay(); d.mood = d.mood === b.dataset.v ? null : b.dataset.v; if (d.mood) log("mood", d.mood); const pr = checkProgress(); if (pr.badges.length || pr.level) setTimeout(() => celebrateProgress(pr), 1800); save(); renderMood(); render(); if (d.mood) say(`You feel ${MOODS.find((m) => m[0] === d.mood)[1]}. Thank you for telling me.`); break; }
     case "read": { const d = ensureDay(), v = Number(b.dataset.v), before = Math.floor(weekReading() / 10); d.read = Math.max(0, (d.read || 0) + v); log("reading", v > 0 ? `${v} min read` : `${-v} min taken off`, { action: `total ${d.read} min` }); save(); renderReading(); if (v > 0) { chime(); if (Math.floor(weekReading() / 10) > before) say("A new book on your shelf!"); } break; }
     case "jar": {
@@ -3241,7 +3263,19 @@ document.addEventListener("click", async (e) => {
     case "tup": moveTask(id, -1); break;
     case "tdown": moveTask(id, 1); break;
     case "tdel": kid.parts[parentTab] = rawTasks(parentTab).filter((t) => t.id !== id); save(); renderParent(); render(); break;
-    case "tadd": rawTasks(parentTab).push({ id: uid(), icon: "⭐", label: "New job" }); save(); renderParent(); render(); break;
+    case "tadd": rawTasks(parentTab).push({ id: uid(), icon: "⭐", label: "New job", ...(jobDay == null ? {} : { days: [jobDay] }) }); save(); renderParent(); render(); break;
+    case "jday": jobDay = b.dataset.v === "" ? null : Number(b.dataset.v); renderParent(); break;
+    case "jd": {
+      // one job, on or off the day being shown; its other days stay as they are
+      const t = rawTasks(parentTab).find((x) => x.id === id); if (!t || jobDay == null) break;
+      const on = new Set(daysOf(t) || [0, 1, 2, 3, 4, 5, 6]);
+      if (on.has(jobDay)) {
+        if (on.size === 1) { notice = `"${t.label}" only happens on ${FULLDAYS[jobDay]}s. To remove it altogether, use its ✕ button.`; renderParent(); break; }
+        on.delete(jobDay);
+      } else on.add(jobDay);
+      if (on.size === 7) delete t.days; else t.days = [...on].sort();
+      notice = ""; save(); renderParent(); render(); break;
+    }
     case "tday": {
       const t = rawTasks(parentTab).find((x) => x.id === id); if (!t) break;
       const n = Number(b.dataset.d), on = new Set(daysOf(t) || [0, 1, 2, 3, 4, 5, 6]);
@@ -3264,7 +3298,7 @@ document.addEventListener("click", async (e) => {
       const [icon, label, x] = LIB[b.dataset.c][1][b.dataset.i];
       const where = PARTS.find((p) => rawTasks(p.id).some((t) => t.label === label));
       if (where) kid.parts[where.id] = rawTasks(where.id).filter((t) => t.label !== label);
-      else rawTasks(parentTab).push({ id: uid(), icon, label, ...clone(x || {}) });
+      else rawTasks(parentTab).push({ id: uid(), icon, label, ...clone(x || {}), ...(jobDay == null ? {} : { days: [jobDay] }) });
       save(); renderParent(); render(); break;
     }
     case "school": {
@@ -3283,7 +3317,7 @@ document.addEventListener("click", async (e) => {
       else { kid.rewards.push(rewardOf(kid.age, item)); kid.rewards.sort((a, c) => a.cost - c.cost); if (!kid.goal) kid.goal = kid.rewards[0].id; }
       save(); renderParent(); render(); break;
     }
-    case "rate": state.settings.rate = Number(b.dataset.v); save(); renderParent(); say(`Hello ${firstName()}! Brush your teeth, then put your pajamas on.`); break;
+    case "rate": state.settings.rate = Number(b.dataset.v); save(); renderParent(); say(`Hello ${spokenName()}! Brush your teeth, then put your pajamas on.`); break;
     case "rev": { const v = Number(b.dataset.v); reviewBack = v === 0 ? 0 : Math.max(0, reviewBack + v); renderParent(); break; }
     case "team-give": pendingConfirm = "team-give"; renderParent(); break;
     case "team-give-yes": { const t = redeemTeam(); pendingConfirm = null; if (t) { notice = `Gave "${t.label}". The team jar starts again.`; fanfare(); } renderParent(); break; }
@@ -3349,6 +3383,7 @@ document.addEventListener("input", (e) => {
       .then(() => { save(); renderParent(); render(); });
     return;
   }
+  else if (f === "sayas") { if (el.value.trim()) kid.sayAs = el.value.trim(); else delete kid.sayAs; }
   else if (f === "bday") { if (el.value) kid.birthday = el.value; else delete kid.birthday; }
   else if (f === "sound") s.sound = el.checked;
   else if (f === "wx-on") { s.weather.on = el.checked; save(); renderParent(); loadWeather(true); return; }
