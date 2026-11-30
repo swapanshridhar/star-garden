@@ -1075,7 +1075,8 @@ function K() { return state.kids.find((k) => k.id === currentId) || state.kids[0
 // the name the screen and the voice use: the one set for the screen, else the first word of the full name
 function firstName(kid = K()) {
   const full = String(kid.name || "").trim();
-  return kid.nick || (!full || full === "Little Star" ? "Little Star" : full.split(/\s+/)[0]);
+  // a child added in the set-up guide is "New child" until named; the screen still says "Little Star"
+  return kid.nick || (!full || full === "Little Star" || full === "New child" ? "Little Star" : full.split(/\s+/)[0]);
 }
 function isBirthday(kid = K()) { return !!kid.birthday && kid.birthday.slice(5) === todayKey().slice(5); }
 function ageOf(kid = K()) {
