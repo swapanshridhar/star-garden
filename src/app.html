@@ -1752,7 +1752,11 @@ function render() {
   $("#reward").hidden = !M.reward;
   renderKids(); renderReward(); renderTeam(); renderLearn(); renderParts(); renderNext(); renderJobs(); renderMood(); renderReading(); renderGarden(); renderWeather();
 }
-const dayKind = (wd) => (isSchool(wd) ? "🏫 School day" : wd === 0 || wd === 6 ? "🎉 Weekend" : "🏡 Home day");
+// the badge under the name says weekday or weekend, which the calendar knows; whether there's school it can't
+// (holidays, sick days). The family's school days set the week's shape, so a Friday-Saturday weekend works too;
+// with none ticked, Saturday and Sunday are the weekend.
+const isWeekend = (wd) => (state.settings.school.length ? !isSchool(wd) : wd === 0 || wd === 6);
+const dayKind = (wd) => (isWeekend(wd) ? "🎉 Weekend" : "📅 Weekday");
 const clockText = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const longDate = (d) => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 // words a child uses for the time of day (not the routine's parts, which follow the family's times)
@@ -1780,7 +1784,7 @@ function renderToday() {
   const mon = new Date(now); mon.setDate(now.getDate() - ((wd + 6) % 7));
   $("#calWeek").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return `<i class="${i === (wd + 6) % 7 ? "on" : ""}">${d.toLocaleDateString(undefined, { weekday: "narrow" })}</i>`; }).join("");
   dt.textContent = dayKind(wd);
-  dt.className = "daytype" + (isSchool(wd) ? "" : " home");
+  dt.className = "daytype" + (isWeekend(wd) ? " home" : "");
   $("#today").setAttribute("aria-label", `${longDate(now)}. ${dt.textContent.slice(2).trim()}. Hear it`);
   $("#clockH").setAttribute("transform", `rotate(${(h % 12) * 30 + m / 2} 27 27)`);
   $("#clockM").setAttribute("transform", `rotate(${m * 6} 27 27)`);
@@ -3052,7 +3056,7 @@ document.addEventListener("click", async (e) => {
     case "getit": openGate({ redeem: id }); break;
     case "date": {
       const now = new Date(), wd = now.getDay();
-      say(`Today is ${longDate(now)}. ${isSchool(wd) ? "It's a school day." : wd === 0 || wd === 6 ? "It's the weekend!" : "It's a home day."}`);
+      say(`Today is ${longDate(now)}. ${isWeekend(wd) ? "It's the weekend!" : "It's a weekday."}`);
       break;
     }
     case "time": { const now = new Date(); say(`It's ${clockText(now)}. ${dayWord(now.getHours())[1]} time.`); break; }
