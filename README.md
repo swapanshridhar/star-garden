@@ -14,9 +14,16 @@
   American Academy of Pediatrics, the World Health Organization and decades of child-development research.</i>
 </p>
 
+<p align="center">
+  <a href="https://swapanshridhar.github.io/star-garden/app/"><b>▶&nbsp;Open&nbsp;Star&nbsp;Garden</b></a>
+  &nbsp;·&nbsp; free, in your browser, nothing to download &nbsp;·&nbsp;
+  <a href="#get-started">Get started</a>
+</p>
+
 Children tap a picture when they finish a job, hear it cheered aloud, earn stars and stickers, and grow a flower
-for every good day. You choose the jobs and the rewards. It runs on your own computer or your own Google Sheet,
-with no accounts, adverts or tracking.
+for every good day. You choose the jobs and the rewards. It runs in the browser on any tablet or phone, and
+installs like an app. To share it between screens, connect your own Google Sheet or a computer at home. No
+accounts, adverts or tracking.
 
 ### Built on research, not on hooks
 
@@ -38,7 +45,7 @@ the goal is a child who brushes their teeth without needing the app.
 **[▶ Watch the demo](https://swapanshridhar.github.io/star-garden/)** (about 3 minutes, with sound and captions): installing it, setting up two
 children with their own colours, a school morning, printouts and the real star jar.
 
-[Features](#features) · [Screenshots](#screenshots) · [On the wall](#on-the-wall) · [Install](#install) · [First run](#first-run) ·
+[Features](#features) · [Screenshots](#screenshots) · [On the wall](#on-the-wall) · [Get started](#get-started) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
 [Taking a star back](#taking-a-star-back-rarely-and-with-care) · [Built to help, not to hook](#built-to-help-not-to-hook) ·
 [Customise](#customise-it-with-claude-code) · [Privacy](#privacy-and-safety)
@@ -49,8 +56,9 @@ children with their own colours, a school morning, printouts and the real star j
   about 5, words appear under the pictures; at 6 and 7 it becomes a checklist they read for themselves.
 - **Grows with them.** Four age stages from 2 to 7 change how much reading, counting and clock-telling it asks for.
 - **For the whole family.** Any number of children, any number of screens, all in sync.
-- **Yours.** Your data stays on your computer or in your Google Drive. Nothing to sign up for.
-- **Ready in 3 minutes.** A built-in guide sets up each child, their jobs and their rewards.
+- **Yours.** Your data stays on your own screen, in your own Google Drive, or on your own computer. Nothing to
+  sign up for.
+- **Ready in 3 minutes.** Open the link, and a built-in guide sets up each child, their jobs and their rewards.
 
 ## Features
 
@@ -148,7 +156,7 @@ Star Garden works best on a screen the whole family walks past, in the room wher
 **This one is home-built:**
 - an ASUS BE24ECSBT, a 24-inch 1080p monitor with 10-point touch, on a VESA wall arm;
 - a Raspberry Pi 5 (16 GB) with an SSD, running an open-source Android build for the Pi;
-- Chrome, open at the family's home-server address.
+- Chrome, with Star Garden installed as an app.
 
 An old iPad or Android tablet on a wall mount does the same job for much less.
 
@@ -164,20 +172,54 @@ An old iPad or Android tablet on a wall mount does the same job for much less.
 - **Sound up.** For under-5s, the voice is half the point.
 - **Lock it to Star Garden:** screen pinning on Android, Guided Access on iPad, or a kiosk browser app.
 
-**Why there's no "Install app" button on some screens:** browsers only offer to install a web app from a secure
-(`https://`) address. On a plain `http://` home address, use *Add to Home screen* for a shortcut, or put the home
-server behind HTTPS: [HTTPS at home](docs/install.md#https-at-home) lists the easy ways.
+**Installing it on the wall screen:** open [Star Garden](https://swapanshridhar.github.io/star-garden/app/) and choose **Install** (Grown-up
+corner → Screen and sound has the button too). It opens full screen, with its own icon, even without the internet.
+A home server's plain `http://` address can't be installed (browsers only install from `https://`): use *Add to
+Home screen* there, or see [HTTPS at home](docs/install.md#https-at-home).
 
-## Install
+## Get started
 
-| Option | Best for | Data lives in | Sync between screens |
-|---|---|---|---|
-| **Docker** (recommended) | A home with an always-on computer: NAS, mini PC, Raspberry Pi | SQLite, on that computer | Yes, on home Wi-Fi |
-| **Python** | The same, without Docker | SQLite, on that computer | Yes, on home Wi-Fi |
-| **Google Sheet** | No computer to keep on | Your Google Drive | Yes, from anywhere |
-| **One device** | Trying it out | That browser | No |
+Three ways, easiest first. Start with the first: you can move to either of the others later without losing
+anything.
 
-**Docker**
+| | | Setup | Tablet and phones in sync | Your data is |
+|---|---|---|---|---|
+| **1** | **[Just open it](#1-just-open-it)** and install it like an app | None | One screen on its own | On that screen |
+| **2** | **[Add your phones](#2-add-your-phones-a-google-sheet)** with a Google Sheet | About 5 minutes | Yes, from anywhere | In your own Google Drive |
+| **3** | **[Keep it all at home](#3-keep-it-all-at-home-a-home-server)** on a home server | About 5 minutes, and a computer that stays on | Yes, on home Wi-Fi | On your own computer, with no Google |
+
+### 1. Just open it
+
+**[Open Star Garden →](https://swapanshridhar.github.io/star-garden/app/)** on the tablet (or a phone), then install it:
+
+- **Android tablet or phone (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app**.
+- **iPad or iPhone (Safari):** Share → **Add to Home Screen**.
+- **Computer (Chrome or Edge):** the install icon at the end of the address bar.
+
+It gets its own icon, opens full screen like an app, and works without the internet. The set-up guide starts by
+itself. Everything is kept on that screen: no account, and nothing is sent anywhere. Download a backup now and
+then (Grown-up corner → Saving and backup).
+
+### 2. Add your phones: a Google Sheet
+
+For the tablet **and** your phones to show the same children and stars, from anywhere. The data goes in a
+Google Sheet in your own Drive; Star Garden itself stays the copy you opened in step 1.
+
+1. Make a new Google Sheet ([sheets.new](https://sheets.new)) and choose **Extensions → Apps Script**.
+2. Replace what's there with [`apps-script/Code.gs`](apps-script/Code.gs) (copy it all), and save.
+3. Back in the Sheet, reload it, then choose **Star Garden → Set up this Sheet**, and allow it.
+4. In Apps Script: **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*.
+5. In the Sheet: **Star Garden → Connect a screen**, and open its link on the tablet. The tablet's children and
+   stars move into the Sheet.
+6. On each phone: Grown-up corner → Saving and backup, and scan the **Add another screen** QR code.
+
+The Sheet's **Log** and **Days** tabs show every tick in plain rows. The [install guide](docs/install.md#2-add-your-phones-a-google-sheet)
+has each step with what you'll see, including Google's "unverified app" screen.
+
+### 3. Keep it all at home: a home server
+
+For a home with an always-on computer (a NAS, a mini PC, a Raspberry Pi): the data stays in your house, it works
+when the internet is down, and nothing goes to Google.
 
 ```bash
 git clone https://github.com/swapanshridhar/star-garden.git
@@ -185,26 +227,18 @@ cd star-garden
 docker compose up -d --build
 ```
 
-Then open `http://<that computer's IP address>:8080` on the tablet. The set-up guide starts by itself.
+Then open `http://<that computer's IP address>:8080` on the tablet, and scan its QR code on each phone. No
+Docker? `python3 build.py` then `python3 server/server.py` (Python 3.9 or newer, nothing to install).
 
-**Python** (3.9 or newer, nothing else to install)
-
-```bash
-python3 build.py
-python3 server/server.py
-```
-
-**Google Sheet:** paste two files into the Sheet's Apps Script and deploy it as a web app, about 10 minutes.
-
-**[Full install guide →](docs/install.md)**: every option step by step, a wall tablet, updating, moving your
-data, and backups.
+**[Full install guide →](docs/install.md)**: every option step by step, with what to do if something doesn't
+work, a wall tablet, updating, moving your data, and backups.
 
 ## First run
 
 A new Star Garden explains itself, then walks you through:
 
-1. **Where it's saved.** Shown only when nothing is syncing yet. Keep it on this device, or connect a Google
-   Sheet or a home server (checked before you go on).
+1. **Where it's saved.** Shown only when nothing is syncing yet. Keep it on this screen (and install it), or
+   connect a Google Sheet or a home server (checked before you go on). You can connect one later, too.
 2. **Your children.** Name, birthday and a photo or an animal for each. **+ Add a child** for brothers and
    sisters.
 3. **Jobs.** Suggestions for each child's age, to keep, remove or add to.
@@ -445,12 +479,15 @@ requests you can paste in.
 
 ## Privacy and safety
 
-- Your data stays on your own computer or in your own Google Drive. There's no Star Garden account or cloud.
+- Your data stays on your own screen, in your own Google Drive, or on your own computer. There's no Star Garden
+  account or cloud. The copy at `swapanshridhar.github.io` is only the page: GitHub serves it like any web page,
+  and never sees your children's data.
 - The weather sends only your town's position, rounded to about 1 km, to [Open-Meteo](https://open-meteo.com),
   and only if the weather is on. The page also loads two fonts from Google Fonts.
 - The sum in front of the Grown-up corner is a **child lock, not security**.
 - Keep a home server on your home network; don't forward its port to the internet.
-- The "add another screen" QR code contains the connection key, so only share it with your family.
+- The "add another screen" QR code, and the Sheet's "Connect a screen" link, contain the connection key, so only
+  share them with your family.
 
 English only for now: the words and the read-aloud voice are English.
 

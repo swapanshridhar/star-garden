@@ -1,8 +1,11 @@
+/** @OnlyCurrentDoc */
+// (the line above: Google asks for this one Sheet only, not for all of your Drive)
+
 /**
  * Star Garden: keeps the data in this Google Sheet.
  *
- * Paste this file and Index.html into Extensions → Apps Script of a new Google Sheet,
- * run "setup" once, then deploy as a web app. See docs/install.md for both ways to deploy.
+ * Paste this file into Extensions → Apps Script of a new Google Sheet (and Index.html too, only if this
+ * Sheet should serve the page itself), run "setup" once, then deploy as a web app. See docs/install.md.
  *
  * Several screens share this one copy. A save names the version it started from (base); if another
  * screen saved after that, nothing is written and the newer copy goes back for the page to merge,
@@ -14,6 +17,8 @@
  *   Days   one row per child per day, rewritten on every save
  */
 const STATE = "State", LOG = "Log", DAYS = "Days", CHUNK = 45000;
+// the copy anyone can open and install; "Connect a screen" makes a link to it that connects to this Sheet
+const APP = "https://swapanshridhar.github.io/star-garden/app/";
 const HEADERS = {
   [LOG]: ["Time", "Child", "Date", "Part", "What", "Item", "Action", "Stars"],
   [DAYS]: ["Date", "Child", "Jobs done", "Jobs", "Stars", "Garden", "Mood", "Reading (min)", "Stickers"],
@@ -22,6 +27,7 @@ const HEADERS = {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Star Garden")
     .addItem("Set up this Sheet", "setup")
+    .addItem("Connect a screen", "connectScreen")
     .addItem("Show connection token", "showToken")
     .addToUi();
 }
@@ -29,7 +35,10 @@ function onOpen() {
 function setup() {
   [STATE, LOG, DAYS].forEach(sheet_);
   token_();
-  showToken();
+  const ui = SpreadsheetApp.getUi();
+  ui.alert("Star Garden is set up",
+    "Next: Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.\n\n" +
+    "Then choose Star Garden → Connect a screen, and open its link on the tablet.", ui.ButtonSet.OK);
 }
 
 function showToken() {
@@ -38,6 +47,28 @@ function showToken() {
     "You only need this if the page is hosted somewhere other than this Sheet's own web app " +
     "(GitHub Pages, a home server). Paste it into Grown-up corner → Saving and backup.\n\n" + token_(),
     ui.ButtonSet.OK);
+}
+
+/* A link that opens Star Garden and connects it to this Sheet: the web app address and the token, packed the
+   way the app's own "Add another screen" QR code packs them. The app always asks before connecting. */
+function connectScreen() {
+  const ui = SpreadsheetApp.getUi(), url = ScriptApp.getService().getUrl() || "";
+  if (!/\/exec$/.test(url)) {
+    ui.alert("Deploy it first",
+      "Choose Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. " +
+      "Then choose Star Garden → Connect a screen again.", ui.ButtonSet.OK);
+    return;
+  }
+  const packed = Utilities.base64EncodeWebSafe(JSON.stringify({ u: url, t: token_() })).replace(/=+$/, "");
+  const link = APP + "#connect=" + packed, safe = link.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const html = '<div style="font:15px/1.45 sans-serif;color:#26314A">' +
+    '<p><a href="' + safe + '" target="_blank" style="display:inline-block;background:#26314A;color:#fff;' +
+    'padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:bold">Open Star Garden, connected to this Sheet</a></p>' +
+    '<p>On the tablet or a phone, open this link (send it to yourself, or copy it):</p>' +
+    '<textarea readonly style="width:100%;height:70px" onclick="this.select()">' + safe + '</textarea>' +
+    '<p style="color:#5E6A86">Star Garden asks before it connects. Once one screen is connected, the others can scan ' +
+    'its QR code in Grown-up corner → Saving and backup. The link holds the key to your data: only share it with your family.</p></div>';
+  ui.showModalDialog(HtmlService.createHtmlOutput(html).setWidth(480).setHeight(330), "Connect a screen");
 }
 
 function token_() {
@@ -54,7 +85,14 @@ function token_() {
    Deploy → Web app, Execute as: Me, Who has access: Only myself.
    The page saves through google.script.run, so no token is needed. */
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile("Index")
+  let page;
+  try {
+    page = HtmlService.createHtmlOutputFromFile("Index");
+  } catch (err) { // only Code.gs was pasted: this Sheet saves for the copy hosted elsewhere
+    page = HtmlService.createHtmlOutput('<p style="font:16px sans-serif">This Sheet keeps Star Garden\'s data. ' +
+      'In the Sheet, choose <b>Star Garden → Connect a screen</b> to open Star Garden connected to it.</p>');
+  }
+  return page
     .setTitle("Star Garden")
     .addMetaTag("viewport", "width=device-width, initial-scale=1, viewport-fit=cover");
 }

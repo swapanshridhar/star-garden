@@ -1,21 +1,82 @@
 # Installing Star Garden
 
-Star Garden keeps its data in one of three places. Pick the one that suits your home:
+Three ways, easiest first. Start with the first: you can move to either of the others later without losing
+anything (the set-up guide and Grown-up corner → Saving and backup handle the move).
 
-| | Home server (Docker or Python) | Google Sheet | This device only |
+| | 1. Just open it | 2. Add your phones: a Google Sheet | 3. Keep it all at home: a home server |
 |---|---|---|---|
-| Where the data is | A SQLite file on your own computer | Your own Google Drive | This browser |
-| You need | An always-on computer on your Wi-Fi | A Google account | Nothing |
-| Setup time | About 5 minutes | About 10 minutes | None |
-| Tablet and phones in sync | Yes, on home Wi-Fi | Yes, from anywhere | No |
-| Works if the internet is down | Yes (no weather) | No | Yes |
-| History you can open in a spreadsheet | `days.csv` and `log.csv` | Log and Days tabs | No |
-| Backups | Copy the `data` folder | Google Drive's version history | Download backup |
+| Setup | None | About 5 minutes | About 5 minutes |
+| You need | A tablet or phone | A Google account | A computer that stays on (NAS, mini PC, Raspberry Pi) |
+| Tablet and phones in sync | No: each screen on its own | Yes, from anywhere | Yes, on home Wi-Fi |
+| Where the data is | In that screen's browser | Your own Google Drive | A SQLite file on your own computer |
+| Installs as an app | Yes | Yes | Only with [HTTPS at home](#https-at-home) |
+| Works if the internet is down | Yes | Shows the last copy; saves when it's back | Yes (no weather) |
+| History you can open in a spreadsheet | No | Log and Days tabs | `days.csv` and `log.csv` |
+| Backups | Download backup | Google Drive's version history | Copy the `data` folder |
 
-**The simplest rule:** open Star Garden from wherever it's saved. A home server serves the page itself, so any
-screen that opens its address is connected, with nothing to type. The same goes for the Google Sheet's web app.
+## 1. Just open it
 
-## Home server with Docker (recommended)
+Open **[Star Garden](https://swapanshridhar.github.io/star-garden/app/)** on the tablet or phone. The set-up guide starts by itself. Then install
+it, so it has its own icon and opens full screen:
+
+- **Android (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app** (older versions say
+  *Add to Home screen*). Grown-up corner → Screen and sound also has an **Install** button.
+- **iPad or iPhone (Safari):** Share → **Add to Home Screen**.
+- **Computer (Chrome or Edge):** the install icon at the end of the address bar.
+
+Installed, it opens even without the internet, and updates itself the next time it's online. Everything is kept in
+that screen's browser, and nothing is sent anywhere: GitHub only serves the page. Download a backup now and then
+from Grown-up corner → Saving and backup. A browser can clear a site's data if you clear your browsing data, so
+keep a recent backup.
+
+**Your own copy instead:** `python3 build.py` writes `dist/` (the page, its icons, `manifest.webmanifest` and
+`sw.js`). Put those files on any web host with an `https://` address.
+
+## 2. Add your phones: a Google Sheet
+
+The children and stars are kept in a Google Sheet in your own Drive, so the tablet and every phone show the same
+thing, from anywhere. You keep using the copy from step 1; the Sheet only stores the data.
+
+1. **Make a Sheet.** Open [sheets.new](https://sheets.new) and name it, for example, "Star Garden".
+2. **Add the script.** Choose **Extensions → Apps Script**. Delete what's in the editor, paste in all of
+   [`apps-script/Code.gs`](../apps-script/Code.gs) (on GitHub: the copy button at the top of the file), and press
+   **Save** (💾).
+3. **Set it up.** Go back to the Sheet's tab and reload it. A **Star Garden** menu appears after a few seconds.
+   Choose **Star Garden → Set up this Sheet**. Google asks you to allow it:
+   - **Continue**, then choose your account.
+   - "Google hasn't verified this app" is normal: it's your own script, not a published app. Choose
+     **Advanced → Go to … (unsafe)**.
+   - It asks only for this one Sheet, and to show its menu and windows. **Allow**.
+
+   It adds three tabs: **State** (the data; don't edit it), **Log** and **Days**.
+4. **Put it online.** Back in Apps Script: **Deploy → New deployment**. Next to *Select type*, click ⚙ →
+   **Web app**. Set *Execute as:* **Me** and *Who has access:* **Anyone**, then **Deploy** (allow it again if
+   asked). "Anyone" lets your screens reach it without signing in to Google; every request still needs the Sheet's
+   secret token, which only your link has.
+5. **Connect the tablet.** In the Sheet: **Star Garden → Connect a screen**. Open its link on the tablet (send it
+   to yourself, or copy it). Star Garden asks before it connects. If the Sheet is new, the tablet's children and
+   stars move into it.
+6. **Add the phones.** On the tablet: Grown-up corner → Saving and backup → **Add another screen**. Scan the QR
+   code with each phone's camera, open it, and install it there too.
+
+Screens check for each other's changes every minute, and straight away when they're opened.
+
+**Updating the script later:** paste the new `Code.gs` over the old one and save, then **Deploy → Manage
+deployments → ✏️ → Version: New version → Deploy**. The address stays the same, so the screens carry on.
+
+### The Sheet serving the page itself
+
+A second way, for screens that are signed in to your Google account: paste
+[`apps-script/Index.html`](../apps-script/Index.html) as well (**+ → HTML**, named exactly `Index`), deploy with
+*Who has access:* **Only myself**, and open the web app's address on each screen. No token is needed, but every
+screen must be signed in to the same Google account, and it can't be installed or used offline.
+
+## 3. Keep it all at home: a home server
+
+The data stays in your house, it works when the internet is down, and nothing goes to Google. Open the server's
+own address on every screen; it saves there by itself, with nothing to type.
+
+### With Docker
 
 On any always-on computer with Docker (a NAS, a mini PC, a Raspberry Pi, a Linux server):
 
@@ -36,7 +97,7 @@ Open `http://<that computer's IP address>:8080` on the tablet. The set-up guide 
 - Moving from another computer? Copy its `data` folder here first, then `sudo chown -R 10001:10001 data`.
 - It needs about 30 MB of memory and almost no CPU.
 
-## Home server with Python (no Docker)
+### With Python (no Docker)
 
 Python 3.9 or newer, nothing to install:
 
@@ -67,39 +128,18 @@ It prints the address to open on the tablet, such as `http://192.168.1.20:8080` 
 4. The history as a spreadsheet: `http://<server>:8080/days.csv?token=<token>` (or `log.csv`). The token is in
    `data/token.txt`.
 
-## Google Sheet
+## If something doesn't work
 
-1. Create a new Google Sheet, for example "Star Garden".
-2. Open **Extensions → Apps Script**.
-3. Replace the contents of `Code.gs` with `apps-script/Code.gs` from this repository.
-4. Add an HTML file named exactly `Index` (**+ → HTML**) and paste in `apps-script/Index.html`.
-5. In the function menu choose **setup** and press **Run**. Approve the permissions. Google warns that the app
-   isn't verified because it's your own script: choose Advanced → Go to project.
-6. **Deploy → New deployment → Web app.** Execute as: **Me**. Who has access: **Only myself**.
-7. Open the web app address on the tablet, signed in to the same Google account, and add it to the home screen.
-   Phones: the same address and the same Google account (the Grown-up corner shows it as a QR code).
-
-The Sheet gets three tabs: **State** (the app's data; don't edit it), **Log** (one row per tick, mood, reading
-and reward) and **Days** (one row per child per day).
-
-### The page hosted elsewhere, saving to the Sheet
-
-Use this if the tablet shouldn't be signed in to your Google account.
-
-1. Do steps 1–5 above, then deploy with Who has access: **Anyone**.
-2. Host `dist/index.html` (made by `python3 build.py`) on any web host.
-3. In the Sheet choose **Star Garden → Show connection token**.
-4. In Star Garden's set-up guide (or Grown-up corner → Saving and backup), paste the web app address and the
-   token and press **Connect**. It checks the connection before saving. Other screens can then scan the QR code.
-
-Anyone with both the address and the token can read and change the data, so keep the token private.
-
-## This device only
-
-To try it out: `python3 build.py`, then open `dist/index.html` in a browser, or host that one file anywhere.
-Everything is kept in that browser. Add it to the home screen (some browsers clear data from sites you haven't
-visited for a while), and download a backup now and then from the Grown-up corner. You can connect a Sheet or a
-home server later without losing anything.
+| What you see | What to do |
+|---|---|
+| No **Install** button | iPad and iPhone: Safari's Share → Add to Home Screen (other iPhone browsers can't install). Android: Chrome's ⋮ menu → Install app. A home server's `http://` address can't be installed: see [HTTPS at home](#https-at-home). |
+| No **Star Garden** menu in the Sheet | Reload the Sheet and wait a few seconds. Still nothing? Check that `Code.gs` was saved in Extensions → Apps Script. |
+| "Deploy it first" after Connect a screen | Do step 4 (Deploy → New deployment → Web app), then choose Connect a screen again. |
+| "Couldn't reach that address" | The deployment's *Who has access* must be **Anyone**. Pasting the address by hand? Use the one ending in `/exec` from Deploy → Manage deployments, not the editor's address. |
+| "The token was refused" | The link came from another Sheet, or a different copy of the script. Choose Star Garden → Connect a screen in this Sheet and use its link. |
+| A phone shows an empty Star Garden | It isn't connected yet. Scan the QR code from the tablet (Grown-up corner → Saving and backup), rather than opening the plain address. |
+| The hosted page can't reach a home server | A page on `https://` isn't allowed to reach a plain `http://` address. Open the home server's own address on that screen instead. |
+| Data gone after clearing the browser | On "just this screen", the data lives in the browser. Restore your last backup in Grown-up corner → Saving and backup, and consider a Sheet. |
 
 ## Moving data between copies
 
@@ -116,9 +156,9 @@ badge, reward and setting.
 - Full screen: Grown-up corner → Screen and sound → **Full screen on this screen** (shown once wall mode is on).
   Browsers only allow full screen after a tap, so the first tap fills the screen, and again after a reload. It's
   kept per screen, so phones aren't affected.
-- Installing it as an app: browsers offer **Install** only for a secure (`https://`) address. On a plain
-  `http://` home address you can still use **Add to Home screen**, which makes a shortcut that opens in the
-  browser. For a real app window, serve the home server over HTTPS: see [HTTPS at home](#https-at-home).
+- Installing it as an app: install the [copy anyone can open](https://swapanshridhar.github.io/star-garden/app/) (options 1 and 2). Browsers only
+  offer **Install** for a secure (`https://`) address, so a plain `http://` home address gets **Add to Home
+  screen**, a shortcut that opens in the browser. For a real app window there, see [HTTPS at home](#https-at-home).
 - A touch monitor with a small computer works as well as a tablet: for example a 24-inch touch monitor on a wall
   arm with a Raspberry Pi 5 running Android or a Linux kiosk browser. Mount the middle of the screen at about the
   child's eye level (around 90–110 cm for ages 3 to 5).
@@ -126,16 +166,17 @@ badge, reward and setting.
 
 ## HTTPS at home
 
-You only need this to **install Star Garden as an app** (its own window, no address bar, its own icon). Browsers
-offer "Install" only for a secure `https://` address with a certificate they trust. Everything else works on
-plain `http://`.
+Only for a **home server** (option 3), and only to **install Star Garden as an app** there (its own window, no
+address bar, its own icon). Browsers offer "Install" only for a secure `https://` address with a certificate they
+trust. Everything else works on plain `http://`. Options 1 and 2 are already `https://`.
 
 From easiest:
 
 1. **Skip it.** On a plain `http://` address, use the browser's *Add to Home screen* for a shortcut, then turn on
    Grown-up corner → Screen and sound → **Full screen on this screen**. On a wall screen, that looks almost the
    same as an installed app.
-2. **The Google Sheet option.** Its address is already `https://`, so it installs as an app as it is.
+2. **Use option 2 instead.** The copy anyone can open is already `https://` and installs as it is, with your data
+   in a Google Sheet rather than at home.
 3. **Tailscale** (free for families). Install Tailscale on the computer running Star Garden and on each tablet
    and phone. In the Tailscale admin console, turn on MagicDNS and HTTPS certificates, then on the computer run:
 
