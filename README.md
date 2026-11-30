@@ -51,6 +51,10 @@ children, and a school morning.
 
 **For families**
 - **Several children:** each has their own jobs, stars, stickers, rewards and history. Tap a face to switch.
+- **Whose turn is it?** Each child has a soft colour that tints the whole screen, with their photo and name.
+  On a wall tablet, a minute without a tap brings up "Who's here?" with each child's face.
+- **No ticking a sibling's jobs:** a child can have a secret picture (optional, from about age 5) to tap,
+  out of four, before ticking a job.
 - **Several screens:** the tablet and every phone show the same thing. Add a phone by scanning a QR code.
 - Changes made on two screens at the same moment are merged, not lost.
 
@@ -156,6 +160,16 @@ Everything can be changed later in the **Grown-up corner**: tap the 🔒 lock an
 Each child has their own jobs, stars, stickers, badges, rewards and history. With two or more, the main screen
 shows each child's face; tapping one switches to that child. Each screen remembers who used it last, so the
 tablet can stay on one child and a phone on another.
+
+So children don't tick each other's jobs:
+
+- **A colour each.** Pick a soft pastel for every child (in the set-up guide or Grown-up corner → About). The
+  whole screen takes that colour when it's their turn, so even a 2-year-old can tell it's theirs.
+- **"Who's here?"** On a wall tablet, after a minute without a tap, big faces appear and the tablet asks.
+  Each child starts by tapping their own. (Grown-up corner → Screen and sound turns it off.)
+- **Their name, said aloud:** "Great job, Ahaan!" with every tick.
+- **A secret picture** (optional, from about age 5): Grown-up corner → About. Before ticking a job, the child
+  taps their picture out of four. Once right, that screen stays theirs for five minutes after their last tick.
 
 With a home server or a Google Sheet, every screen shows the same thing. To add a phone: Grown-up corner →
 Saving and backup → **Add another screen**, then scan the QR code with the phone's camera.

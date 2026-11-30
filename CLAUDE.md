@@ -39,10 +39,11 @@ Shape, as `normalize()` produces it:
 
 ```
 state = { v: 3, updated, settings, kids: [kid] }
-settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake }, times: { day, evening },
+settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, times: { day, evening },
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
              weather: { on, place: { name, lat, lon } | null, unit }, setup }
-kid = { id, name, nick?, avatar, photo?, birthday?, age: "tiny" | "little" | "growing" | "big",
+kid = { id, name, nick?, avatar, photo?, color?: PALETTE id, code?: secret-picture emoji, birthday?,
+        age: "tiny" | "little" | "growing" | "big",
         parts: { morning: [job], day: [job], evening: [job] },
         rewards: [{ id, icon, label, cost, photo? }], goal: rewardId, money: { symbol, perStar },
         days: { "YYYY-MM-DD": { done: { jobId: true | { at, s } }, mood, got: { part: sticker }, read, extra, learn, weather } },
@@ -70,6 +71,9 @@ Search `src/app.html` for these:
 - Buttons use `data-act` and are handled in the one `click` listener; inputs use `data-f` and are handled in
   the `input` listener (and the `change` listener, for a birthday or a finished job name). Follow that pattern
   rather than adding listeners per element.
+- Whose turn: `colorOf(kid)` gives a child's pastel (chosen, or by their place in the family); `render()` tints
+  the page with it. `askWho()` is the "Who's here?" screen (wall tablet, two or more children, a minute idle,
+  from `wallTick()`). `needCode()`/`askCode()` ask for a child's secret picture before a tick.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from
