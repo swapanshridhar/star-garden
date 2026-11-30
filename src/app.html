@@ -251,6 +251,8 @@ body[data-age="big"] .next h2 { font-size: clamp(22px, 4vw, 30px); }
 /* chips + clock */
 .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .chip.try { background: var(--sun-soft); border-color: var(--sun); }
+.warnnote { background: #FFF6E0; border: 1px solid #F1D48A; border-radius: 12px; padding: 8px 12px; }
+.chip.learned { background: #E6F4EA; border-color: #8CCB9B; }
 .clk { width: 34px; height: 34px; flex: none; }
 .next .clk { width: 40px; height: 40px; }
 
@@ -382,6 +384,9 @@ button.bed:active { transform: translateY(2px); }
 .stk { aspect-ratio: 1; max-width: 100%; border-radius: 18px; background: var(--card); border: 2px solid var(--line); display: grid; place-items: center; font-size: 36px; position: relative; }
 .stk.no { background: var(--paper); border-style: dashed; }
 .stk.no span { filter: grayscale(1) brightness(0); opacity: .12; }
+.stk.next { border: 3px dashed var(--sun); background: var(--paper); }
+.stk.next span { opacity: .55; }
+.stk i { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font: 800 11px var(--body); font-style: normal; color: var(--ink-soft); }
 .stk b { position: absolute; bottom: 2px; right: 6px; font-size: 12px; font-weight: 800; color: var(--ink-soft); }
 .row-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
@@ -521,6 +526,8 @@ body[data-age="tiny"] .face { width: 84px; min-height: 84px; }
 body[data-age="tiny"] .face .e { font-size: 52px; }
 
 /* wall tablet: night screen */
+/* calm evenings: a warm dimming over everything, which never catches a tap */
+body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rgba(40, 24, 8, .2); pointer-events: none; z-index: 200; }
 .sleep { position: fixed; inset: 0; z-index: 70; background: #141A3A; color: #E9E7FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 .sleep .moon { font-size: 120px; line-height: 1; animation: bob 6s ease-in-out infinite; }
 .sleep h2 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 44px); margin: 0; }
@@ -770,7 +777,7 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
   <div class="sheet center" role="dialog" aria-modal="true" aria-labelledby="celTitle">
     <div class="sticker-pop" id="celSticker">🦖</div>
     <h2 id="celTitle">Morning done!</h2>
-    <p id="celText">You found a new sticker.</p>
+    <p id="celText">Here's your next sticker.</p>
     <div class="row-btns">
       <button class="btn go" data-act="close">Go play! 🏃</button>
       <button class="btn" data-act="print-last" id="celPrint" hidden>🖨️ Print the ticket</button>
@@ -957,14 +964,16 @@ const LEVELS = [[0, "🌰", "Seed"], [25, "🌱", "Sprout"], [75, "🌿", "Leafy
 const BADGES = [
   ["first", "⭐", "First star", "Do your first job", (x) => x.jobs >= 1],
   ["fullday", "🌻", "Super day", "Do every job in one day", (x) => x.full >= 1],
-  ["streak3", "🌷", "3 days growing", "Grow a flower 3 days in a row", (x) => x.best >= 3],
-  ["streak7", "🏡", "Garden week", "Grow a flower 7 days in a row", (x) => x.best >= 7],
+  // flowers counted in a week, not days in a row: a missed or ill day never takes anything away
+  ["streak3", "🌷", "3 flowers in a week", "Grow 3 flowers in one week", (x) => x.week >= 3],
+  ["streak7", "🏡", "Garden week", "Grow 5 flowers in one week", (x) => x.week >= 5],
   ["morning", "☀️", "Morning hero", "Finish the morning 5 times", (x) => x.parts.morning >= 5],
   ["evening", "🌙", "Bedtime star", "Finish the evening 5 times", (x) => x.parts.evening >= 5],
   ["teeth", "🪥", "Sparkly teeth", "Brush your teeth 20 times", (x) => x.teeth >= 20],
   ["books", "📚", "Bookworm", "Do 10 book or story jobs", (x) => x.books >= 10],
   ["helper", "🤝", "Super helper", "Do 10 tidy or helping jobs", (x) => x.helps >= 10],
   ["brave", "💪", "Brave try", "Do 5 two-star \"Try it\" jobs", (x) => x.tries >= 5],
+  ["habit", "🎓", "Habit learned", "Do a job so well it needs no stars", (x) => x.learned >= 1],
   ["feelings", "💛", "Feelings friend", "Say how you feel on 7 days", (x) => x.moods >= 7],
   ["kind", "💖", "Kind heart", "Get bonus stars on 3 days", (x) => x.bonusDays >= 3],
   ["stickers", "📒", "Sticker collector", "Find 10 different stickers", (x) => x.stickers >= 10],
@@ -974,7 +983,9 @@ const BADGES = [
 // learning corner (ages 4–6): one letter and one number a week, in order, plus a weather and days-of-the-week check
 const LETTERS = [["A", "🍎", "Apple"], ["B", "⚽", "Ball"], ["C", "🐱", "Cat"], ["D", "🐶", "Dog"], ["E", "🥚", "Egg"], ["F", "🐟", "Fish"], ["G", "🍇", "Grapes"], ["H", "🎩", "Hat"], ["I", "🍦", "Ice cream"], ["J", "🧃", "Juice"], ["K", "🪁", "Kite"], ["L", "🦁", "Lion"], ["M", "🌙", "Moon"], ["N", "👃", "Nose"], ["O", "🐙", "Octopus"], ["P", "🐧", "Penguin"], ["Q", "👑", "Queen"], ["R", "🌈", "Rainbow"], ["S", "☀️", "Sun"], ["T", "🐢", "Turtle"], ["U", "☂️", "Umbrella"], ["V", "🚐", "Van"], ["W", "🍉", "Watermelon"], ["X", "📦", "Box (ends in x)"], ["Y", "🪀", "Yo-yo"], ["Z", "🦓", "Zebra"]];
 const WEATHER = [["☀️", "sunny"], ["⛅", "cloudy"], ["🌧️", "rainy"], ["💨", "windy"], ["🥵", "hot"], ["🥶", "cold"]];
-const HUNT = 3, HUNT_STARS = 2; // things to find for the letter of the week, and the stars for finding them all
+// things to find for the letter of the week. Finding them gets a cheer, not stars: it's fun on its own, and paying
+// for it could turn it into a chore. (Older days may still hold stars from it, in d.learn.)
+const HUNT = 3;
 const START_SHOP = ["Extra bedtime story", "I choose dinner", "Trip to the park", "Family movie night"];
 const POOL = ["🦖","🦄","🐙","🦋","🐢","🦊","🐼","🐳","🦕","🐝","🐬","🦉","🐸","🦒","🐧","🐯","🐨","🦜","🐞","🦀","🐠","🦔","🐘","🦩","🚀","🚂","🚒","🛸","🚜","🌈","🍓","🍉","🍩","🧁","🎈","🪁","⚽","🎸","🏰","🌋"];
 // each child's colour: light pastels, so the screen says whose turn it is without shouting. [id, name, tint, edge]
@@ -1135,6 +1146,8 @@ function normalize(raw) {
       jar: { on: false, remind: false, ...(s.jar || {}) },
       // taking a star back for behaviour: off unless a grown-up turns it on; only from age 5, with a reason
       takeback: { on: false, ...(s.takeback || {}) },
+      // calm evenings: once the evening starts, a dimmer screen, softer sounds and no confetti (on unless turned off)
+      calm: s.calm !== false,
     },
     kids, updated: r.updated || 0,
   };
@@ -1187,7 +1200,10 @@ function dayRec(k = todayKey(), kid = K()) {
 function ensureDay(k = todayKey()) {
   return (K().days[k] ||= { done: {}, mood: null, got: {}, read: 0 });
 }
-const starsOf = (v) => (v && typeof v === "object" ? v.s || 1 : 1);
+const starsOf = (v) => (v && typeof v === "object" ? (typeof v.s === "number" ? v.s : 1) : 1);
+// a job that's become a habit ("learned") stays on the list and still counts for the day, but earns no stars:
+// stars help start a habit, and are meant to fade once it's there
+const jobStars = (t) => (t.learned ? 0 : t.stars || 1);
 function rawTasks(p) { return (K().parts[p] ||= []); }
 function tasksFor(kid, p, k = todayKey()) {
   const wd = planDay(k);
@@ -1231,8 +1247,8 @@ function levelOf(kid = K()) {
 function statsOf(kid = K()) {
   const byId = {};
   for (const p of PARTS) for (const t of kid.parts[p.id] || []) byId[t.id] = t;
-  const x = { stars: earned(kid), jobs: 0, full: 0, best: 0, parts: { morning: 0, day: 0, evening: 0 }, tries: 0, moods: 0, teeth: 0, books: 0, helps: 0, bonusDays: 0, stickers: Object.keys(kid.stickers || {}).length, rewards: (kid.claims || []).length };
-  let run = 0, prev = null;
+  const x = { stars: earned(kid), jobs: 0, full: 0, week: 0, learned: Object.values(byId).filter((t) => t.learned).length, parts: { morning: 0, day: 0, evening: 0 }, tries: 0, moods: 0, teeth: 0, books: 0, helps: 0, bonusDays: 0, stickers: Object.keys(kid.stickers || {}).length, rewards: (kid.claims || []).length };
+  const weeks = {};
   for (const k of Object.keys(kid.days).sort()) {
     const d = kid.days[k], sc = scoreFor(kid, k);
     for (const [id, v] of Object.entries(d.done || {})) {
@@ -1247,10 +1263,7 @@ function statsOf(kid = K()) {
     if (sc >= 1) x.full++;
     if (d.mood) x.moods++;
     if (d.extra > 0) x.bonusDays++;
-    const next = prev && (() => { const n = new Date(prev + "T12:00:00"); n.setDate(n.getDate() + 1); return keyOf(n); })();
-    run = sc >= 0.5 ? (prev && k === next && run ? run + 1 : 1) : 0;
-    if (sc >= 0.5) prev = k; else prev = null;
-    x.best = Math.max(x.best, run);
+    if (sc >= 0.5) { const w = mondayOf(k); weeks[w] = (weeks[w] || 0) + 1; x.week = Math.max(x.week, weeks[w]); }
   }
   return x;
 }
@@ -1783,15 +1796,18 @@ function tones(freqs, step = 0.09, len = 0.22) {
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = "triangle"; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t0 + i * step);
-      g.gain.exponentialRampToValueAtTime(0.25, t0 + i * step + 0.02);
+      g.gain.exponentialRampToValueAtTime(calmNow() ? 0.08 : 0.25, t0 + i * step + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * step + len);
       o.connect(g).connect(actx.destination);
       o.start(t0 + i * step); o.stop(t0 + i * step + len + 0.05);
     });
   } catch {}
 }
+// calm evenings: from when the evening starts by the clock, quieter sounds, no confetti and a dimmer screen,
+// so the routine helps a child wind down rather than wind up before bed
+const calmNow = () => state.settings.calm && partForHour() === "evening";
 const chime = () => tones([784, 1047, 1319]);
-const fanfare = () => tones([523, 659, 784, 1047, 1319], 0.12, 0.35);
+const fanfare = () => (calmNow() ? chime() : tones([523, 659, 784, 1047, 1319], 0.12, 0.35));
 const unchime = () => tones([523, 392], 0.1, 0.18);
 
 /* ---------- confetti ---------- */
@@ -1799,7 +1815,7 @@ const fx = $("#fx"), ctx = fx.getContext("2d");
 let bits = [], fxOn = false;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function burst(x, y, n = 28) {
-  if (reduced) return;
+  if (reduced || calmNow()) return;
   const cols = ["#FFB81F", "#4DB15A", "#F2604F", "#4F55B8", "#5BC0F8", "#FF8FC7"];
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 7;
@@ -1829,6 +1845,7 @@ function render() {
   const kid = K(), M = mode();
   document.body.dataset.part = part;
   document.body.dataset.age = kid.age;
+  document.body.classList.toggle("eveningcalm", calmNow());
   const col = colorOf(kid);
   document.body.style.setProperty("--kid-bg", col[2]); document.body.style.setProperty("--kid-edge", col[3]);
   $("#avEmoji").innerHTML = avHTML(kid);
@@ -2107,7 +2124,8 @@ function renderParts() {
 function chips(t, M, big) {
   const out = [];
   if (M.times && t.time) out.push(M.clock && big ? clockSVG(t.time) : `<span class="chip">🕐 ${fmtTime(t.time)}</span>`);
-  if ((t.stars || 1) > 1) out.push(`<span class="chip try">⭐⭐ Try it!</span>`);
+  if (t.learned) out.push(`<span class="chip learned">🎓 All by myself</span>`);
+  else if ((t.stars || 1) > 1) out.push(`<span class="chip try">⭐⭐ Try it!</span>`);
   return out.join("");
 }
 function renderNext() {
@@ -2122,7 +2140,7 @@ function renderNext() {
   }
   el.innerHTML = `<span class="big">${picOf(nxt)}</span><span class="eyebrow">Next up ${chips(nxt, M, true)}</span><h2>${esc(nxt.label)}</h2>
     <div class="acts">
-      <button class="btn go" data-act="toggle" data-id="${nxt.id}">I did it! ⭐</button>
+      <button class="btn go" data-act="toggle" data-id="${nxt.id}">I did it! ${nxt.learned ? "🎓" : "⭐"}</button>
       <button class="btn${M.list ? " sm" : ""}" data-act="say" data-id="${nxt.id}" aria-label="Hear it">🔈<span class="tw"> Hear it</span></button>
       ${nxt.timer ? `<button class="btn${M.list ? " sm" : ""}" data-act="timer" data-id="${nxt.id}">⏱ ${nxt.timer} min<span class="tw"> timer</span></button>` : ""}
     </div>`;
@@ -2142,7 +2160,7 @@ function renderJobs() {
   el.className = "grid";
   el.innerHTML = jarCardHtml(false) + tasks(part).map((t) => {
     const on = !!d.done[t.id], c = chips(t, M, false);
-    return `<div class="cw"><button class="card${on ? " done" : ""}" aria-pressed="${on}" data-act="toggle" data-id="${t.id}"><span class="emoji">${picOf(t)}</span><span class="label">${esc(t.label)}</span>${c ? `<span class="chips">${c}</span>` : ""}<span class="stamp" aria-hidden="true">⭐</span><span class="tick" aria-hidden="true">✓</span></button>
+    return `<div class="cw"><button class="card${on ? " done" : ""}" aria-pressed="${on}" data-act="toggle" data-id="${t.id}"><span class="emoji">${picOf(t)}</span><span class="label">${esc(t.label)}</span>${c ? `<span class="chips">${c}</span>` : ""}<span class="stamp" aria-hidden="true">${t.learned ? "🎓" : "⭐"}</span><span class="tick" aria-hidden="true">✓</span></button>
       <button class="mini say" data-act="say" data-id="${t.id}" aria-label="Hear: ${esc(t.label)}">🔈</button>
       ${t.timer && !on ? `<button class="mini tm" data-act="timer" data-id="${t.id}" aria-label="${t.timer} minute timer">⏱</button>` : ""}
       ${on ? `<button class="mini undo" data-act="undo" data-id="${t.id}" aria-label="Not done yet: ${esc(t.label)}">↩︎</button>` : ""}</div>`;
@@ -2172,12 +2190,8 @@ function renderReading() {
     <p class="small">${wk} minutes this week. Every 10 minutes adds a book to the shelf.</p>`;
 }
 function plantFor(score) { return score >= 1 ? "🌻" : score >= 0.5 ? "🌷" : score > 0 ? "🌱" : ""; }
-function streak() {
-  let n = 0; const d = new Date();
-  if (dayScore(keyOf(d)) < 0.5) d.setDate(d.getDate() - 1); // today still growing
-  while (dayScore(keyOf(d)) >= 0.5) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-}
+// the Monday of a date's week, as a day key
+function mondayOf(k) { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); }
 function renderGarden() {
   const M = mode(), now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
   const tk = todayKey();
@@ -2189,8 +2203,9 @@ function renderGarden() {
     // past days and today open a look-back view; days still to come can't be opened
     return fut ? `<div class="bed future">${inner}</div>` : `<button class="bed${k === tk ? " today" : ""}" data-act="day" data-k="${k}" aria-label="${esc(dayTitle(k))}">${inner}</button>`;
   }).join("");
-  const s = streak();
-  const note = s >= 2 ? (M.numbers ? `${s} days growing in a row 🌱` : "🌱".repeat(Math.min(s, 7))) : "Do half your jobs to grow a flower";
+  // flowers this week, never a run of days: a day off or an ill day doesn't knock anything down
+  let n = 0; for (let d = new Date(mon); keyOf(d) <= tk; d.setDate(d.getDate() + 1)) if (dayScore(keyOf(d)) >= 0.5) n++;
+  const note = n ? (M.numbers ? `${n} ${n === 1 ? "flower" : "flowers"} this week 🌷` : "🌷".repeat(n)) : "Do half your jobs to grow a flower";
   $("#garden").innerHTML = `<div class="head"><h3>My garden this week</h3><span class="streak">${note}</span></div><div class="beds">${beds}</div>`;
 }
 
@@ -2198,15 +2213,15 @@ function renderGarden() {
 function findTask(id) { for (const p of PARTS) { const t = rawTasks(p.id).find((x) => x.id === id); if (t) return { t, p: p.id }; } return null; }
 function toggle(id, el) {
   const hit = findTask(id); if (!hit) return;
-  const d = ensureDay(), stars = hit.t.stars || 1;
-  if (d.done[id]) { delete d.done[id]; unchime(); log("job", hit.t.label, { action: "undone", stars: -stars }); save(); render(); return; }
+  const d = ensureDay(), stars = jobStars(hit.t);
+  if (d.done[id]) { const was = starsOf(d.done[id]); delete d.done[id]; unchime(); log("job", hit.t.label, { action: "undone", stars: -was }); save(); render(); return; }
   d.done[id] = { at: Date.now(), s: stars };
   log("job", hit.t.label, { action: "done", stars });
   chime();
   if (el) burstAt(el, 18 + 10 * stars);
   const { done, total } = partDone(hit.p);
   if (done === total && !d.got[hit.p]) {
-    const st = pickSticker();
+    const st = nextSticker();
     d.got[hit.p] = st;
     K().stickers[st] = (K().stickers[st] || 0) + 1;
     log("sticker", st, { action: `${PARTS.find((x) => x.id === hit.p).label} done`, stars: BONUS });
@@ -2230,7 +2245,7 @@ function praiseFor(t, p, stars) {
   if (i === lastPraise) i = (i + 1) % PRAISE.length;
   lastPraise = i;
   const M = mode(), g = goalReward(), b = bank(), left = g ? g.cost - b : 0;
-  const bits = [PRAISE[i](spokenName()), `${t.label}. Done!`];
+  const bits = [PRAISE[i](spokenName()), t.learned ? `${t.label}. You do that all by yourself now!` : `${t.label}. Done!`];
   if (stars > 1) bits.push(`Wow, ${stars} stars!`);
   if (M.reward && g && left > 0 && left <= 3) bits.push(`Just ${left} more ${left === 1 ? "star" : "stars"} for ${g.label}!`);
   else if (M.reward && b > 0 && b % 5 === 0) bits.push(`That's ${b} stars!`);
@@ -2238,10 +2253,13 @@ function praiseFor(t, p, stars) {
   if (nxt) bits.push(`Next: ${nxt.label}.`);
   return bits.join(" ");
 }
-function pickSticker() {
-  const fresh = POOL.filter((s) => !K().stickers[s]);
-  const from = fresh.length ? fresh : POOL;
-  return from[Math.floor(Math.random() * from.length)];
+// the next sticker in the book's order, never a random one: something to look forward to, not a gamble.
+// Once the book is full, round again from the start.
+function nextSticker(kid = K()) {
+  const fresh = POOL.find((s) => !kid.stickers[s]);
+  if (fresh) return fresh;
+  const least = Math.min(...POOL.map((s) => kid.stickers[s] || 0));
+  return POOL.find((s) => (kid.stickers[s] || 0) === least);
 }
 function celebrateProgress(pr) {
   $("#celSticker").textContent = pr.level ? pr.level[1] : pr.badges[0].icon;
@@ -2262,12 +2280,12 @@ function celebrate(p, st, pr = { badges: [] }) {
   // with the jar reminder on: how many stars go in the jar, tonight or (after the evening) now
   const jn = state.settings.jar.remind ? jarDiff() : 0;
   const jarLine = jn > 0 ? (p === "evening" || allDone ? `Now put ${jn} ${jn === 1 ? "star" : "stars"} in your jar!` : `Tonight you'll put ${jn} ${jn === 1 ? "star" : "stars"} in your jar.`) : "";
-  $("#celText").textContent = (allDone ? `You found a new sticker, and your flower grew!${plus}` : `You found a new sticker!${plus}`) + (news ? ` ${news}` : "") + (jarLine ? ` 🫙 ${jarLine}` : "");
+  $("#celText").textContent = (allDone ? `Here's your next sticker, and your flower grew!${plus}` : `Here's your next sticker!${plus}`) + (news ? ` ${news}` : "") + (jarLine ? ` 🫙 ${jarLine}` : "");
   open("celebrate");
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
   const spoken = news ? ` ${news.replace(/\p{Extended_Pictographic}/gu, "")}` : "";
-  say(allDone ? `Super day, ${spokenName()}! You did everything!${spoken}${jarLine ? ` ${jarLine}` : ""} Now go and play.` : `${P.label} all done! You found a new sticker.${spoken}${jarLine ? ` ${jarLine}` : ""} Now go and play!`);
+  say(allDone ? `Super day, ${spokenName()}! You did everything!${spoken}${jarLine ? ` ${jarLine}` : ""} Now go and play.` : `${P.label} all done! Here's your next sticker.${spoken}${jarLine ? ` ${jarLine}` : ""} Now go and play!`);
 }
 let tmTimer = null, tmTask = null, tmEnd = 0, tmLen = 0;
 function startTimer(id) {
@@ -2298,14 +2316,15 @@ function closeAll() {
   wallTick();
 }
 function openBook() {
-  const owned = POOL.filter((s) => K().stickers[s]).length;
-  $("#bookCount").textContent = mode().numbers ? `${owned} of ${POOL.length} found` : "";
+  const owned = POOL.filter((s) => K().stickers[s]).length, nx = nextSticker();
+  $("#bookCount").textContent = mode().numbers ? `${owned} of ${POOL.length}` : "";
+  // the next one is shown, so a child knows what finishing a part of the day brings
   $("#bookGrid").innerHTML = POOL.map((s) => {
     const n = K().stickers[s] || 0;
-    return `<div class="stk${n ? "" : " no"}"><span>${s}</span>${n > 1 ? `<b>×${n}</b>` : ""}</div>`;
+    return `<div class="stk${n ? "" : s === nx ? " next" : " no"}"><span>${s}</span>${n > 1 ? `<b>×${n}</b>` : ""}${!n && s === nx ? "<i>Next</i>" : ""}</div>`;
   }).join("");
   open("book");
-  say(owned ? `You have ${owned} stickers!` : "Finish a part of your day to find a sticker!");
+  say(owned ? `You have ${owned} stickers! The next one is waiting.` : "Finish a part of your day to get your first sticker!");
 }
 // gateThen: what to do once the sum is right (null opens the grown-up corner)
 let gateAns = 0, gateThen = null;
@@ -2367,8 +2386,9 @@ function renderParent() {
         ${[0, 1, 2, 3, 5, 10, 15, 20].map((m) => `<option value="${m}"${(t.timer || 0) === m ? " selected" : ""}>${m ? `⏱ ${m} min` : "No timer"}</option>`).join("")}
       </select>
       <select class="str" id="st-${t.id}" data-f="stars" data-id="${t.id}" aria-label="Stars">
-        <option value="1"${(t.stars || 1) === 1 ? " selected" : ""}>⭐</option>
-        <option value="2"${t.stars === 2 ? " selected" : ""}>⭐⭐ Try</option>
+        <option value="1"${!t.learned && (t.stars || 1) === 1 ? " selected" : ""}>⭐</option>
+        <option value="2"${!t.learned && t.stars === 2 ? " selected" : ""}>⭐⭐ Try</option>
+        <option value="learned"${t.learned ? " selected" : ""}>🎓 Habit</option>
       </select>
       <div class="tb">
         ${jobDay == null ? "" : onDay ? `<button class="dayx" data-act="jd" data-id="${t.id}" aria-label="Not on ${FULLDAYS[jobDay]}s">✕ ${DAYNAMES[jobDay]}</button>` : `<button class="dayx add" data-act="jd" data-id="${t.id}" aria-label="Add to ${FULLDAYS[jobDay]}s">+ ${DAYNAMES[jobDay]}</button>`}
@@ -2392,7 +2412,7 @@ function renderParent() {
   const sc = s.school;
   const n = tasks(parentTab).length;
   const claims = (kid.claims || []).slice(-3).reverse().map((c) => `<li>${esc(c.label)} · ${c.stars} ⭐ · ${new Date(c.at).toLocaleDateString()} <button class="pbtn" style="padding:2px 8px" data-act="print-claim" data-at="${c.at}">🎟️ Print</button></li>`).join("");
-  const perDay = allTasks().reduce((x, t) => x + (t.stars || 1), 0) + BONUS * 3;
+  const perDay = allTasks().reduce((x, t) => x + jobStars(t), 0) + BONUS * 3;
   const cfg = sheetCfg(), join = joinLink();
   $("#pBody").innerHTML = `
     <div style="display:flex;flex-direction:column;gap:16px">
@@ -2459,6 +2479,7 @@ function renderParent() {
           </div>
           ${confirmBox("give:" + r.id, `Give "${esc(r.label)}" and take ${r.cost} stars from the jar?`, "rgive-yes", "Yes, give it")}
         </div>`).join("") || `<p class="small">No rewards yet.</p>`}
+      ${screenNote(kid)}
       <div class="frow"><button class="pbtn primary" data-act="rlib">${rwOpen ? "Close the ideas" : "💡 Choose from ideas"}</button><button class="pbtn" data-act="radd">+ Make my own reward</button></div>
       ${rwOpen ? `<div class="lib"><p class="small">Tap to add, tap a ticked one to remove. Prices are set for ${esc(M.label)}; change them above.</p>${SHOP.map(([cat, items], ci) => `<div class="libcat"><b>${cat}</b><div class="libitems">${items.map(([ic, lb, c], ii) => { const has = kid.rewards.some((r) => r.label === lb); return `<button class="libitem" data-act="rlibadd" data-c="${ci}" data-i="${ii}" aria-pressed="${has}">${has ? "✓ " : ""}${ic} ${esc(lb)} · ${priceFor(kid.age, c)}⭐</button>`; }).join("")}</div></div>`).join("")}</div>` : ""}
       ${M.money ? `<div class="frow">
@@ -2488,7 +2509,7 @@ function renderParent() {
     </section>
     <section class="psec">
       <h3>Bonus stars${s.takeback.on ? " and take-backs" : ""}</h3>
-      <p class="small">Caught ${esc(firstName())} being kind, brave or helpful? Say what for, then give the stars. They count for today and show in the Log.</p>
+      <p class="small">Caught ${esc(firstName())} being kind, brave or helpful? Say what for, then give the stars. They count for today and show in the Log. Keep them a surprise, never a promise: a reward promised for kindness can turn it into a deal, while a surprise and warm words don't.</p>
       <div class="frow">
         <label class="field" style="flex:2 1 220px">What for (optional)<input id="pWhy" maxlength="40" placeholder="Shared toys, helped a friend"></label>
         <button class="pbtn" data-act="bonus" data-v="1">+1 ⭐</button>
@@ -2530,7 +2551,7 @@ function renderParent() {
       <div class="frow"><button class="pbtn primary" data-act="lib">${libOpen ? "Close the list" : "📋 Choose from the list"}</button><button class="pbtn" data-act="tadd">+ Make my own job</button></div>
       ${lib}
       ${(kid.age === "little" || kid.age === "tiny") && n > (kid.age === "tiny" ? 3 : 5) ? `<p class="small">⚠️ ${n} jobs today in this part. At this age, ${kid.age === "tiny" ? "three" : "four or five"} is easier to finish.</p>` : ""}
-      <p class="small">Tap a picture to choose another, search for one, or use a photo of your child's own things. A new job gets a picture from its name. Clock times show from age 5, the clock face from age 6. "Try" jobs give 2 stars, for something new or a bit hard. 👁 On/Off hides a job without losing it (for holidays or when your child is ill).</p>
+      <p class="small">Tap a picture to choose another, search for one, or use a photo of your child's own things. A new job gets a picture from its name. Clock times show from age 5, the clock face from age 6. "Try" jobs give 2 stars, for something new or a bit hard. 🎓 Habit: once a job is done nearly every day, it can stop earning stars. It stays on the list and still counts for the day, and your child hears they do it all by themselves. 👁 On/Off hides a job without losing it (for holidays or when your child is ill).</p>
     </section>
     <section class="psec">
       <h3>Day and week</h3>
@@ -2546,7 +2567,7 @@ function renderParent() {
       <h3>Learning corner</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (ages 4–6)</label>
       ${s.learn.on ? (() => { const { L, N } = weekLearn(kid); return `
-      <p class="small">This week: letter <b>${L[0]}</b> (${esc(L[2])}) and number <b>${N}</b>. They move on every Monday, A to Z and ${kid.age === "growing" ? "11 to 20" : "1 to 10"}. Finding ${HUNT} things that start with the letter gives ${HUNT_STARS} stars. Help ${esc(firstName())} look around the house, then let them tap a "?" for each one found.</p>
+      <p class="small">This week: letter <b>${L[0]}</b> (${esc(L[2])}) and number <b>${N}</b>. They move on every Monday, A to Z and ${kid.age === "growing" ? "11 to 20" : "1 to 10"}. Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. Help ${esc(firstName())} look around the house, then let them tap a "?" for each one found.</p>
       <div class="frow">
         <label class="field" style="max-width:200px">Letter this week<select data-f="learn-letter">${LETTERS.map((x, i) => `<option value="${i}"${x === L ? " selected" : ""}>${x[0]} · ${esc(x[2])}</option>`).join("")}</select></label>
         <label class="field" style="max-width:160px">Number this week<select data-f="learn-number">${Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}"${i + 1 === N ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label>
@@ -2576,7 +2597,8 @@ function renderParent() {
       <div class="frow" style="align-items:center"><span class="small">Voice speed</span><div class="ptabs">${RATES.map(([r, l]) => `<button role="tab" data-act="rate" data-v="${r}" aria-selected="${voiceRate() === r}">${l}</button>`).join("")}</div></div>
       <label class="toggle"><input type="checkbox" id="pWall" data-f="wall"${s.wall.on ? " checked" : ""}> This is a wall-mounted screen</label>
       ${s.wall.on && state.kids.length > 1 ? `<label class="toggle"><input type="checkbox" data-f="who"${s.wall.who !== false ? " checked" : ""}> Ask "Who's here?" after a minute without a tap</label>` : ""}
-      <p class="small">Wall mode keeps the screen awake in the day, goes back to the main view after a minute without taps, and shows a calm sleep screen at night.</p>
+      <label class="toggle"><input type="checkbox" data-f="calm"${s.calm ? " checked" : ""}> Calm evenings: a dimmer screen, softer sounds and no confetti once the evening starts</label>
+      <p class="small">Wall mode keeps the screen awake in the day, goes back to the main view after a minute without taps, and shows a calm sleep screen at night. Screens in the hour before bed can make sleep harder, so keep evenings calm, and keep the tablet out of bedrooms.</p>
       ${s.wall.on ? `<div class="frow">
         <label class="field" style="max-width:160px">Sleep screen from<input id="pSleep" data-f="sleep" type="time" value="${esc(s.wall.sleep)}"></label>
         <label class="field" style="max-width:160px">Wake up at<input id="pWake" data-f="wake" type="time" value="${esc(s.wall.wake)}"></label></div>
@@ -2622,7 +2644,25 @@ function renderParent() {
     </section>
     </div>`;
 }
+// rewards that are screen time: they can make screens seem more precious, so the grown-up gets a gentle note
+const SCREENY = /\b(tablet|ipad|tv|telly|television|screens?|phone|youtube|video ?games?|computer|console|xbox|playstation|nintendo|minecraft|roblox|fortnite|cartoons?|game time)\b/i;
+function screenNote(kid) {
+  const r = kid.rewards.find((x) => SCREENY.test(x.label));
+  return r ? `<p class="small warnnote">📺 "${esc(r.label)}" is screen time. Children whose screen time is a reward tend to have more of it, and the screen starts to feel like the prize. Something to do together (the park, a game, baking, choosing dinner) works just as well.</p>` : "";
+}
 /* ---------- week review (grown-up corner) ---------- */
+// jobs done on nearly every day they were due for three weeks (today aside): stars help start a habit and are
+// meant to fade once it's there, so the review suggests letting these go on without stars
+function habitReady(kid) {
+  const keys = Array.from({ length: 21 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 21 + i); return keyOf(d); }), out = [];
+  for (const p of PARTS) for (const t of kid.parts[p.id] || []) {
+    if (t.learned || t.off) continue;
+    let due = 0, done = 0;
+    for (const k of keys) { if (dayRec(k, kid).done[t.id]) { done++; due++; } else if (tasksFor(kid, p.id, k).some((x) => x.id === t.id)) due++; }
+    if (due >= 12 && done / due >= 0.9) out.push({ t, done, due });
+  }
+  return out;
+}
 function weekKeys(back) {
   const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) - 7 * back);
   return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return keyOf(d); });
@@ -2669,7 +2709,8 @@ function reviewHtml(kid) {
   const low = recs.filter((r) => r.mood === "😢" || r.mood === "😠").length;
   if (low >= 2) notes.push(`Sad or cross on ${low} days. Worth a quiet chat about what felt hard.`);
   const taken = keys.flatMap((k) => (dayRec(k, kid).minus || []).map((m) => m.why));
-  if (taken.length) { const n = {}; taken.forEach((w) => (n[w] = (n[w] || 0) + 1)); notes.push(`Stars taken back: ${Object.entries(n).map(([w, c]) => `${esc(w)}${c > 1 ? ` ×${c}` : ""}`).join(", ")}. Worth a calm word about the one that came up most.`); }
+  if (taken.length) { const n = {}; taken.forEach((w) => (n[w] = (n[w] || 0) + 1)); const gross = stars + taken.length; notes.push(`Stars taken back: ${Object.entries(n).map(([w, c]) => `${esc(w)}${c > 1 ? ` ×${c}` : ""}`).join(", ")}. Worth a calm word about the one that came up most. ${gross} stars were earned and ${taken.length} taken back${taken.length * 5 > gross ? ": that's a lot of take-backs. Try noticing and praising what goes right more often, and taking back less." : "."}`); }
+  if (reviewBack === 0) for (const h of habitReady(kid)) notes.push(`🎓 "${esc(h.t.label)}" was done on ${h.done} of ${h.due} days in the last three weeks. It may be a habit now: it can stay on the list without stars. <button class="pbtn" data-act="habit" data-id="${h.t.id}">🎓 Habit learned</button>`);
   if (given.length) notes.push(`Rewards given: ${given.map((c) => esc(c.label)).join(", ")}.`);
   if (badges.length) notes.push(`New badges: ${badges.map(([, ic, nm]) => `${ic} ${nm}`).join(", ")}.`);
 
@@ -3160,7 +3201,7 @@ function wzKidTabs(withAdd) {
 function renderWelcome(top) {
   if (!wz || drag) return;
   const kid = K(), M = mode(), s = state.settings, steps = wzSteps(), st = Math.min(wz.step, steps.length - 1), step = steps[st], name = esc(firstName(kid));
-  const perDay = allTasks().reduce((x, t) => x + (t.stars || 1), 0) + BONUS * 3;
+  const perDay = allTasks().reduce((x, t) => x + jobStars(t), 0) + BONUS * 3;
   const dots = `<ol class="wzdots" aria-label="Step ${st} of ${steps.length - 1}">${steps.slice(1).map((w, i) => `<li class="${i + 1 < st ? "done" : i + 1 === st ? "on" : ""}">${i + 1}. ${w}</li>`).join("")}</ol>`;
   let body = "";
   if (step === "Welcome") body = `
@@ -3242,6 +3283,7 @@ function renderWelcome(top) {
         <input class="cost" data-f="rw-cost" data-id="${r.id}" type="number" min="1" max="1000" value="${r.cost}" aria-label="Stars needed"><span class="small eta">⭐${perDay ? ` · ${r.cost <= perDay ? "about a day" : `about ${Math.ceil(r.cost / perDay)} days`}` : ""}</span>
         <div class="tb"><button data-act="wz-goal" data-id="${r.id}" aria-pressed="${kid.goal === r.id}">${kid.goal === r.id ? "🎯 First goal" : "Make first goal"}</button><button data-act="rdel" data-id="${r.id}" aria-label="Remove">✕</button></div>
       </div>`).join("") || `<p class="small">No rewards yet. Pick some ideas below.</p>`}
+      ${screenNote(kid)}
       <div class="frow"><button class="pbtn" data-act="radd">+ Make my own reward</button></div>
       <p class="small">Ideas, priced for ${esc(M.label)}. Tap to add, tap a ticked one to remove:</p>
       <div class="lib">${SHOP.map(([cat, items], ci) => `<div class="libcat"><b>${cat}</b><div class="libitems">${items.map(([ic, lb, c], ii) => { const on = kid.rewards.some((r) => r.label === lb); return `<button class="libitem" data-act="rlibadd" data-c="${ci}" data-i="${ii}" aria-pressed="${on}">${on ? "✓ " : ""}${ic} ${esc(lb)} · ${priceFor(kid.age, c)}⭐</button>`; }).join("")}</div></div>`).join("")}</div>
@@ -3474,9 +3516,8 @@ document.addEventListener("click", async (e) => {
       kid.hunt.found++;
       log("learning", `Found something for ${L[0]}`, { action: `${kid.hunt.found} of ${HUNT}` });
       if (kid.hunt.found === HUNT) {
-        const d = ensureDay(); d.learn = (d.learn || 0) + HUNT_STARS;
         save(); render(); fanfare(); burstAt(b, 60);
-        say(`You found ${HUNT} things that start with ${L[0]}! ${HUNT_STARS} stars for you!`);
+        say(`You found ${HUNT} things that start with ${L[0]}! Good looking!`);
       } else { save(); renderLearn(); chime(); say(`Yes! That's ${kid.hunt.found}. Find ${HUNT - kid.hunt.found} more for ${L[0]}.`); }
       break;
     }
@@ -3555,6 +3596,7 @@ document.addEventListener("click", async (e) => {
       save(); renderParent(); render(); break;
     }
     case "hol-del": delete state.settings.holidays[b.dataset.v]; save(); renderParent(); render(); break;
+    case "habit": { const h = findTask(b.dataset.id); if (h && !h.t.learned) { h.t.learned = todayKey(); log("habit", `🎓 ${h.t.label}`, { action: "habit learned" }); save(); renderParent(); render(); } break; }
     case "jday": jobDay = b.dataset.v === "" ? null : Number(b.dataset.v); renderParent(); break;
     case "jd": {
       // one job, on or off the day being shown; its other days stay as they are
@@ -3712,6 +3754,7 @@ document.addEventListener("input", (e) => {
   else if (f === "team-label") s.team.label = el.value.trim() || "Family treat";
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
+  else if (f === "calm") { s.calm = el.checked; save(); render(); return; }
   else if (f === "who") { s.wall.who = el.checked; save(); return; }
   else if (f === "tb-on") { s.takeback.on = el.checked; tbWhy = ""; save(); renderParent(); return; }
   else if (f === "jar-on") {
@@ -3748,7 +3791,10 @@ document.addEventListener("input", (e) => {
     if (f === "label") t.label = el.value.trim() || "New job";
     if (f === "time") { if (el.value) t.time = el.value; else delete t.time; }
     if (f === "timer") { const n = parseInt(el.value, 10); if (n) t.timer = n; else delete t.timer; }
-    if (f === "stars") { const n = parseInt(el.value, 10); if (n > 1) t.stars = n; else delete t.stars; }
+    if (f === "stars") {
+      if (el.value === "learned") { if (!t.learned) { t.learned = todayKey(); log("habit", `🎓 ${t.label}`, { action: "habit learned" }); } }
+      else { if (t.learned) log("habit", `${t.label}`, { action: "stars again" }); delete t.learned; const n = parseInt(el.value, 10); if (n > 1) t.stars = n; else delete t.stars; }
+    }
   }
   save(); render();
 });
@@ -3756,6 +3802,7 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   const el = e.target, f = el.dataset && el.dataset.f;
   if (f === "bday" && wz && !$("#welcome").hidden) { const a = ageOf(); if (a) setStage(stageFor(a.y)); renderWelcome(); return; }
+  if (f === "rw-label" && SCREENY.test(el.value)) renderParent(); // shows the screen-time note
   if (f !== "label" && f !== "rw-label") return;
   const t = f === "label" ? rawTasks(parentTab).find((x) => x.id === el.dataset.id) : K().rewards.find((x) => x.id === el.dataset.id);
   if (!t || t.photo || t.icon !== (f === "label" ? "⭐" : "🎁")) return;
@@ -3831,7 +3878,7 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { renderToday(); loadWeather(); } });
 // the clock on the calendar page turns over with the minute
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderToday());
-(function minute() { renderToday(); setTimeout(minute, 60000 - (Date.now() % 60000) + 50); })();
+(function minute() { renderToday(); document.body.classList.toggle("eveningcalm", calmNow()); setTimeout(minute, 60000 - (Date.now() % 60000) + 50); })();
 // and the hands move every second, just after it turns, while the screen can be seen
 (function second() { if (document.visibilityState === "visible") clockHands(); setTimeout(second, 1000 - (Date.now() % 1000) + 20); })();
 document.addEventListener("keydown", (e) => {
