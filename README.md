@@ -66,7 +66,7 @@ A child's birthday picks the stage; you can always choose another.
 
 | | |
 |---|---|
-| ![Picture picker: suggestions for "Feed the fish", groups, search, or a photo](docs/screenshots/picture-picker.png) | ![Reward shop with four rewards and the star cost of each](docs/screenshots/reward-shop.png) |
+| ![Picture picker: suggestions for "Put my shoes away", groups, search, or a photo](docs/screenshots/picture-picker.png) | ![Reward shop with four rewards and the star cost of each](docs/screenshots/reward-shop.png) |
 | **Picture picker:** suggestions from the job's name, 12 groups, search, or your own photo. | **Reward shop:** children choose what to save for. |
 | ![Grown-up corner: jobs with times, timers, stars and days](docs/screenshots/grown-up-corner.png) | ![Sticker book](docs/screenshots/sticker-book.png) |
 | **Grown-up corner:** times, timers, stars and days for every job. | **Sticker book:** one sticker for each finished part of the day. |
@@ -136,8 +136,8 @@ Everything can be changed later in the **Grown-up corner**: tap the 🔒 lock an
 ## Your own jobs and pictures
 
 - **Pick from the list:** Grown-up corner → Jobs → **Choose from the list** has 56 ready-made jobs.
-- **Make your own:** **+ Make my own job** and type a name, such as "Feed the fish". It gets a matching picture
-  (🐟) by itself.
+- **Make your own:** **+ Make my own job** and type a name, such as "Put my shoes away". It gets a matching
+  picture (👟) by itself.
 - **Change any picture:** tap it to see suggestions for that job, browse 390 pictures in 12 groups (getting
   ready, food, home and tidy, school, play and sport, outdoors, animals, kindness, bedtime, treats and outings,
   people, things), search by word, or type any emoji.

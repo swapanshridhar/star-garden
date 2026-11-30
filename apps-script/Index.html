@@ -2905,7 +2905,7 @@ function renderWelcome(top) {
         <div class="wzjobs">${rawTasks(p.id).map((t) => `<span class="wzjob"><button class="wzpic" data-act="pk-open" data-k="job" data-part="${p.id}" data-id="${t.id}" aria-label="Change the picture for ${esc(t.label)}">${picOf(t)}</button><span class="l">${esc(t.label)}${t.days === "school" ? " · school days" : t.days === "home" ? " · weekends" : ""}${t.timer ? ` · ⏱ ${t.timer} min` : ""}</span><button class="x" data-act="wz-tdel" data-part="${p.id}" data-id="${t.id}" aria-label="Remove ${esc(t.label)}">✕</button></span>`).join("")}
           <button class="wzadd" data-act="wz-add" data-part="${p.id}" aria-expanded="${wz.addPart === p.id}">+ Add</button></div>
         ${wz.addPart === p.id ? `<div class="lib">
-          <div class="frow"><label class="field" style="flex:2 1 220px">Your own job for ${p.label.toLowerCase()}<input id="wzNew" maxlength="40" placeholder="Feed the fish" autocomplete="off" enterkeyhint="done"></label><button class="pbtn primary" data-act="wz-newadd" data-part="${p.id}">Add</button></div>
+          <div class="frow"><label class="field" style="flex:2 1 220px">Your own job for ${p.label.toLowerCase()}<input id="wzNew" maxlength="40" placeholder="Put my shoes away" autocomplete="off" enterkeyhint="done"></label><button class="pbtn primary" data-act="wz-newadd" data-part="${p.id}">Add</button></div>
           <p class="small">A picture is picked from the name; tap it afterwards to choose another or use a photo. Or tap an idea (tap a ticked one to remove it):</p>
           ${libChips()}</div>` : ""}
       </div>`).join("")}
