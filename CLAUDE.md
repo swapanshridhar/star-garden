@@ -43,14 +43,17 @@ settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake, who? }, 
              school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
              weather: { on, place: { name, lat, lon } | null, unit }, setup,
              holidays: { "YYYY-MM-DD": 6 | 0 }, holidayPlan: 6 | 0, jar: { on, remind }, takeback: { on },
-             calm (dimmer, quieter evenings; on unless turned off) }
+             calm (dimmer, quieter evenings; on unless turned off),
+             choose (the child picks which of the next two jobs comes first; on unless turned off) }
 kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, color?: PALETTE id,
         code?: secret-picture emoji, jar?: { count, at } (stars in the real jar, and when it last matched), birthday?,
         age: "tiny" | "little" | "growing" | "big",
         parts: { morning: [job], day: [job], evening: [job] },
         rewards: [{ id, icon, label, cost, photo? }], goal: rewardId, money: { symbol, perStar },
         days: { "YYYY-MM-DD": { done: { jobId: true | { at, s } }, mood, got: { part: sticker }, read, extra, learn, weather,
-                                minus?: [{ id, at, why }] (stars taken back, each with its reason) } },
+                                minus?: [{ id, at, why }] (stars taken back, each with its reason),
+                                pick?: { part: jobId } (the job the child chose to do first),
+                                use?: { screenId: seconds } (about how long on the screen, per screen) } },
         stickers, badges, claims, redeemed, archived }
 job = { id, icon, label, photo?, time?: "HH:MM", timer?: minutes, stars?: 2, days?: "school" | "home" | [0-6], off?,
         learned?: "YYYY-MM-DD" (a habit now: still on the list and counted for the day, but no stars) }
@@ -96,6 +99,9 @@ Search `src/app.html` for these:
 - Stickers come in the book's order (`nextSticker()`), and the garden counts flowers this week, never days in a
   row. Both are on purpose (see "Why it's built this way" in the README): don't add streaks, random rewards,
   or anything that pulls a child back to the screen.
+- `noteUse()`/`flushUse()` count about how long a child spends on the screen (taps close together, never the
+  Grown-up corner), into `day.use` per screen so screens don't overwrite each other; `useOf(day)` adds them up for
+  the weekly review. `renderNext()` shows "Which one first?" at the start of a part when `settings.choose` is on.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from

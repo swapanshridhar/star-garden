@@ -239,6 +239,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .next .eyebrow { font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .next h2 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 5vw, 40px); margin: 0; line-height: 1.05; text-wrap: balance; }
 .next .acts { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.next .choose { align-items: stretch; }
+.next .choose .btn { align-self: center; }
+.pickbtn { flex: 1 1 130px; min-height: 120px; border: 3px solid var(--part); border-radius: 24px; background: var(--card); box-shadow: 0 5px 0 var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
+.pickbtn .pe { font-size: 56px; line-height: 1; }
+.pickbtn .pe img { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; }
+.pickbtn .pl { font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.1; text-align: center; }
 body[data-age="big"] .next { padding: 14px 18px; }
 body[data-age="big"] .next .big { font-size: 56px; animation: none; }
 body[data-age="big"] .next h2 { font-size: clamp(22px, 4vw, 30px); }
@@ -1148,6 +1154,8 @@ function normalize(raw) {
       takeback: { on: false, ...(s.takeback || {}) },
       // calm evenings: once the evening starts, a dimmer screen, softer sounds and no confetti (on unless turned off)
       calm: s.calm !== false,
+      // at the start of each part of the day, the child picks which of the next two jobs comes first
+      choose: s.choose !== false,
     },
     kids, updated: r.updated || 0,
   };
@@ -2129,9 +2137,18 @@ function chips(t, M, big) {
   return out.join("");
 }
 function renderNext() {
-  const M = mode(), d = dayRec(), list = tasks(part), nxt = list.find((t) => !d.done[t.id]);
+  const M = mode(), d = dayRec(), list = tasks(part), pk = (d.pick || {})[part];
+  const undone = list.filter((t) => !d.done[t.id]), nxt = undone.find((t) => t.id === pk) || undone[0];
   const P = PARTS.find((p) => p.id === part);
   const el = $("#next");
+  // a small choice at the start of each part: which job first. Choosing for themselves helps a child own the
+  // routine, and it's a choice between real jobs, never about the screen
+  if (state.settings.choose && !pk && undone.length >= 2 && undone.length === list.length) {
+    el.innerHTML = `<span class="big">${P.icon}</span><span class="eyebrow">You choose</span><h2>Which one first?</h2>
+      <div class="acts choose">${undone.slice(0, 2).map((t) => `<button class="pickbtn" data-act="pick-first" data-id="${t.id}" aria-label="${esc(t.label)} first"><span class="pe">${picOf(t)}</span><span class="pl">${esc(t.label)}</span></button>`).join("")}
+        <button class="btn${M.list ? " sm" : ""}" data-act="say-choose" aria-label="Hear it">🔈<span class="tw"> Hear it</span></button></div>`;
+    return;
+  }
   if (!list.length) { el.innerHTML = `<span class="big">${P.icon}</span><span class="eyebrow">${P.label}</span><h2>Nothing to do here. Play time!</h2>`; return; }
   if (!nxt) {
     const allDone = PARTS.every((p) => { const x = partDone(p.id); return x.done === x.total; });
@@ -2551,6 +2568,7 @@ function renderParent() {
       <div class="frow"><button class="pbtn primary" data-act="lib">${libOpen ? "Close the list" : "📋 Choose from the list"}</button><button class="pbtn" data-act="tadd">+ Make my own job</button></div>
       ${lib}
       ${(kid.age === "little" || kid.age === "tiny") && n > (kid.age === "tiny" ? 3 : 5) ? `<p class="small">⚠️ ${n} jobs today in this part. At this age, ${kid.age === "tiny" ? "three" : "four or five"} is easier to finish.</p>` : ""}
+      <label class="toggle"><input type="checkbox" data-f="choose"${s.choose ? " checked" : ""}> At the start of each part of the day, ${esc(firstName())} chooses which of the next two jobs comes first</label>
       <p class="small">Tap a picture to choose another, search for one, or use a photo of your child's own things. A new job gets a picture from its name. Clock times show from age 5, the clock face from age 6. "Try" jobs give 2 stars, for something new or a bit hard. 🎓 Habit: once a job is done nearly every day, it can stop earning stars. It stays on the list and still counts for the day, and your child hears they do it all by themselves. 👁 On/Off hides a job without losing it (for holidays or when your child is ill).</p>
     </section>
     <section class="psec">
@@ -2690,6 +2708,8 @@ function reviewHtml(kid) {
   const doneAll = rows.reduce((n, r) => n + r.done, 0), dueAll = rows.reduce((n, r) => n + r.due, 0);
   const flowers = past.filter((k) => scoreFor(kid, k) >= 0.5).length, full = past.filter((k) => scoreFor(kid, k) >= 1).length;
   const read = recs.reduce((n, r) => n + (r.read || 0), 0);
+  const useMin = (r) => Math.round(useOf(r) / 60), usedDays = past.filter((k) => useOf(dayRec(k, kid)) > 0).length;
+  const useAll = Math.round(recs.reduce((n, r) => n + useOf(r), 0) / 60);
   const inWeek = (at) => { const k = keyOf(new Date(at)); return k >= keys[0] && k <= keys[6]; };
   const given = (kid.claims || []).filter((c) => inWeek(c.at));
   const badges = BADGES.filter(([id]) => kid.badges[id] >= keys[0] && kid.badges[id] <= keys[6]);
@@ -2711,6 +2731,7 @@ function reviewHtml(kid) {
   const taken = keys.flatMap((k) => (dayRec(k, kid).minus || []).map((m) => m.why));
   if (taken.length) { const n = {}; taken.forEach((w) => (n[w] = (n[w] || 0) + 1)); const gross = stars + taken.length; notes.push(`Stars taken back: ${Object.entries(n).map(([w, c]) => `${esc(w)}${c > 1 ? ` ×${c}` : ""}`).join(", ")}. Worth a calm word about the one that came up most. ${gross} stars were earned and ${taken.length} taken back${taken.length * 5 > gross ? ": that's a lot of take-backs. Try noticing and praising what goes right more often, and taking back less." : "."}`); }
   if (reviewBack === 0) for (const h of habitReady(kid)) notes.push(`🎓 "${esc(h.t.label)}" was done on ${h.done} of ${h.due} days in the last three weeks. It may be a habit now: it can stay on the list without stars. <button class="pbtn" data-act="habit" data-id="${h.t.id}">🎓 Habit learned</button>`);
+  if (usedDays && useAll / usedDays > 10) notes.push(`⏱ About ${Math.round(useAll / usedDays)} minutes a day on the screen. The jobs need only a minute or two; for more than that, try turning off "Learn with me", using the printed chart for a while, or doing the jobs together with the screen out of reach.`);
   if (given.length) notes.push(`Rewards given: ${given.map((c) => esc(c.label)).join(", ")}.`);
   if (badges.length) notes.push(`New badges: ${badges.map(([, ic, nm]) => `${ic} ${nm}`).join(", ")}.`);
 
@@ -2721,6 +2742,7 @@ function reviewHtml(kid) {
       <div><b>${dueAll ? Math.round((doneAll / dueAll) * 100) : 0}%</b><span>jobs done (${doneAll} of ${dueAll})</span></div>
       <div><b>${"🌻".repeat(full)}${"🌷".repeat(flowers - full) || (full ? "" : "–")}</b><span>flowers grown</span></div>
       ${read ? `<div><b>${read}</b><span>minutes read</span></div>` : ""}
+      ${usedDays ? `<div><b>${useAll < 1 ? "<1" : useAll}</b><span>minutes on the screen, about ${Math.max(1, Math.round(useAll / usedDays))} a day</span></div>` : ""}
     </div>
     ${notes.length ? `<ul class="revnotes">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : ""}
     <div class="wk"><table class="grid7">
@@ -2733,6 +2755,7 @@ function reviewHtml(kid) {
         <tr><td class="job">💛 Mood</td>${recs.map((r) => `<td class="c">${r.mood || ""}</td>`).join("")}<td></td></tr>
         ${recs.some((r) => r.weather) ? `<tr><td class="job">🌤️ Weather</td>${recs.map((r) => `<td class="c">${r.weather || ""}</td>`).join("")}<td></td></tr>` : ""}
         ${read ? `<tr><td class="job">📚 Reading</td>${recs.map((r) => `<td class="c">${r.read || ""}</td>`).join("")}<td class="tot">${read}</td></tr>` : ""}
+        ${usedDays ? `<tr><td class="job">⏱ Minutes on the screen</td>${recs.map((r) => `<td class="c">${useOf(r) ? (useMin(r) || "<1") : ""}</td>`).join("")}<td class="tot">${useAll}</td></tr>` : ""}
         <tr><td class="job">🎁 Bonus</td>${recs.map((r) => `<td class="c">${r.extra ? `+${r.extra}` : ""}</td>`).join("")}<td></td></tr>
       </tbody></table></div>
     <p class="small">✓ done · dot = missed · ○ due today. Blank means the job wasn't on that day. The full history is also in the ${store.kind === "sheet" || store.kind === "gas" ? remoteName() + "'s" : "backup's"} Days and Log${store.kind === "sheet" && remoteName() === "home server" ? " (days.csv and log.csv in the data folder)" : ""}.</p>`;
@@ -3596,6 +3619,8 @@ document.addEventListener("click", async (e) => {
       save(); renderParent(); render(); break;
     }
     case "hol-del": delete state.settings.holidays[b.dataset.v]; save(); renderParent(); render(); break;
+    case "pick-first": { const h = findTask(b.dataset.id); if (!h) break; const d = ensureDay(); d.pick = { ...(d.pick || {}), [part]: h.t.id }; save(); render(); chime(); say(`${h.t.label} first. Off you go!`); break; }
+    case "say-choose": { const two = tasks(part).filter((t) => !dayRec().done[t.id]).slice(0, 2); say(`Which one first? ${two.map((t) => t.label).join(", or ")}?`); break; }
     case "habit": { const h = findTask(b.dataset.id); if (h && !h.t.learned) { h.t.learned = todayKey(); log("habit", `🎓 ${h.t.label}`, { action: "habit learned" }); save(); renderParent(); render(); } break; }
     case "jday": jobDay = b.dataset.v === "" ? null : Number(b.dataset.v); renderParent(); break;
     case "jd": {
@@ -3755,6 +3780,7 @@ document.addEventListener("input", (e) => {
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
   else if (f === "calm") { s.calm = el.checked; save(); render(); return; }
+  else if (f === "choose") { s.choose = el.checked; save(); render(); return; }
   else if (f === "who") { s.wall.who = el.checked; save(); return; }
   else if (f === "tb-on") { s.takeback.on = el.checked; tbWhy = ""; save(); renderParent(); return; }
   else if (f === "jar-on") {
@@ -3864,7 +3890,30 @@ function closeKidOverlays() {
   ["celebrate", "timer", "book", "badges", "dayview", "shop", "code"].forEach((o) => ($("#" + o).hidden = true));
   clearInterval(tmTimer); tmTimer = null;
 }
-document.addEventListener("pointerdown", () => { lastTouch = Date.now(); if (state.settings.wall.on && !asleep()) keepAwake(true); }, { capture: true });
+/* About how long a child spends on the screen, for the weekly review. A tap counts the time since the one before
+   if that was under 20 seconds ago (they were looking at the screen), else a few seconds. The grown-up corner and
+   the sleep screen don't count. It's kept per screen, day.use[screen id] in seconds, so two screens never
+   overwrite each other's count. */
+const SCREEN_ID = (() => { let d = lsGet(LS + "-screen"); if (!d) { d = uid().slice(1); lsSet(LS + "-screen", d); } return d; })();
+let useLast = 0, useAdd = 0, useKid = null, useDay = null;
+function noteUse() {
+  if (["parent", "gate", "welcome", "join"].some((o) => !$("#" + o).hidden) || asleep()) return;
+  const now = Date.now(), gap = now - useLast;
+  if (useKid !== currentId || useDay !== todayKey()) { flushUse(); useKid = currentId; useDay = todayKey(); }
+  useAdd += gap < 20000 ? gap : 3000; useLast = now;
+}
+function flushUse() {
+  const kid = state.kids.find((k) => k.id === useKid), secs = Math.round(useAdd / 1000);
+  useAdd = 0;
+  if (!kid || secs < 1) return;
+  const d = (kid.days[useDay] ||= { done: {}, mood: null, got: {}, read: 0 });
+  d.use = { ...(d.use || {}), [SCREEN_ID]: ((d.use || {})[SCREEN_ID] || 0) + secs };
+  save();
+}
+const useOf = (d) => Object.values((d && d.use) || {}).reduce((n, v) => n + (+v || 0), 0); // seconds, all screens
+setInterval(flushUse, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushUse(); });
+document.addEventListener("pointerdown", () => { noteUse(); lastTouch = Date.now(); if (state.settings.wall.on && !asleep()) keepAwake(true); }, { capture: true });
 document.addEventListener("visibilitychange", wallTick);
 
 // follow the clock: move to the right part of the day and roll over at midnight
