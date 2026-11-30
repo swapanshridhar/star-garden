@@ -14,6 +14,7 @@ children with their own colours, and a school morning.
 
 [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
+[Taking a star back](#taking-a-star-back-rarely-and-with-care) ·
 [Customise](#customise-it-with-claude-code) · [Privacy](#privacy-and-safety)
 
 ## Why Star Garden
@@ -55,6 +56,7 @@ children with their own colours, and a school morning.
 - **Taking a star back, if you choose** (off unless you turn it on; ages 5 and up only): every take-back needs a
   reason, there are at most two a day, nothing is shown or said on the shared screen, and "Tried again" gives a
   star back. Praise for what goes right usually works better at this age, which is why it starts off.
+  [Use it rarely](#taking-a-star-back-rarely-and-with-care).
 - A wall-tablet mode that keeps the screen awake by day and shows a sleep screen at night.
 - Behind a quick sum, so children can't change things.
 
@@ -182,6 +184,25 @@ So children don't tick each other's jobs:
 
 With a home server or a Google Sheet, every screen shows the same thing. To add a phone: Grown-up corner →
 Saving and backup → **Add another screen**, then scan the QR code with the phone's camera.
+
+## Taking a star back: rarely, and with care
+
+> **Use it rarely, if at all.** For children this young, praise for what goes right works far better than losing
+> stars: a jar that can shrink starts to feel unsafe, and a child may simply stop caring about it. That's why
+> it's **off** unless a grown-up turns it on. Keep it for the rare day that really needs it.
+
+![Grown-up corner: bonus stars and take-backs, with a reason picked, one star taken back today, and Tried again](docs/screenshots/takeback.png)
+
+If you do turn it on (Grown-up corner → **Bonus stars** → *Allow taking a star back*):
+
+- **Ages 5 and up only.** Younger children can't link a lost star to what happened, so it isn't offered for them.
+- **Always with a reason:** pick one (Not listening, Unkind words, Hurting someone, Not sharing, Not staying in
+  bed, Breaking a rule) or type your own. No reason, no take-back.
+- **At most two a day**, and never below zero.
+- **Never on the shared screen.** It's not shown or said there; it appears in that child's day view and in your
+  weekly review, so it can be talked about calmly, one to one.
+- **A way back the same day:** *+1 ⭐ Tried again* gives the star back for putting it right.
+- **With the real jar on,** that evening's jar job takes the star out too, so the jar still matches.
 
 ## Off the screen: a real star jar and printouts
 
