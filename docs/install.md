@@ -113,4 +113,14 @@ badge, reward and setting.
 - If the screen still goes dark, set the tablet's auto-lock to Never. Not every browser lets a page keep the
   screen on.
 - Lock the tablet to Star Garden: Guided Access on iPad (Settings → Accessibility), or screen pinning on Android.
+- Full screen: Grown-up corner → Screen and sound → **Full screen on this screen** (shown once wall mode is on).
+  Browsers only allow full screen after a tap, so the first tap fills the screen, and again after a reload. It's
+  kept per screen, so phones aren't affected.
+- Installing it as an app: browsers offer **Install** only for a secure (`https://`) address. On a plain
+  `http://` home address you can still use **Add to Home screen**, which makes a shortcut that opens in the
+  browser. For a real app window, serve the home server over HTTPS, for example behind a reverse proxy such as
+  Caddy with a certificate for a local name.
+- A touch monitor with a small computer works as well as a tablet: for example a 24-inch touch monitor on a wall
+  arm with a Raspberry Pi 5 running Android or a Linux kiosk browser. Mount the middle of the screen at about the
+  child's eye level (around 90–110 cm for ages 3 to 5).
 - Landscape shows the day in columns; a phone in portrait shows one column.

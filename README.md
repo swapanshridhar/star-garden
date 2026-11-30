@@ -38,7 +38,7 @@ the goal is a child who brushes their teeth without needing the app.
 **[▶ Watch the demo](https://swapanshridhar.github.io/star-garden/)** (about 3 minutes, with sound and captions): installing it, setting up two
 children with their own colours, a school morning, printouts and the real star jar.
 
-[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [First run](#first-run) ·
+[Features](#features) · [Screenshots](#screenshots) · [On the wall](#on-the-wall) · [Install](#install) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
 [Taking a star back](#taking-a-star-back-rarely-and-with-care) · [Built to help, not to hook](#built-to-help-not-to-hook) ·
 [Customise](#customise-it-with-claude-code) · [Privacy](#privacy-and-safety)
@@ -93,7 +93,8 @@ children with their own colours, a school morning, printouts and the real star j
   reason, there are at most two a day, nothing is shown or said on the shared screen, and "Tried again" gives a
   star back. Praise for what goes right usually works better at this age, which is why it starts off.
   [Use it rarely](#taking-a-star-back-rarely-and-with-care).
-- A wall-tablet mode that keeps the screen awake by day and shows a sleep screen at night.
+- A wall-tablet mode that keeps the screen awake by day, can fill the whole screen, and shows a sleep screen at
+  night. [See it on a kitchen wall](#on-the-wall).
 - Behind a quick sum, so children can't change things.
 
 **For families**
@@ -133,6 +134,39 @@ A child's birthday picks the stage; you can always choose another.
   <img src="docs/screenshots/phone-home.png" width="260" alt="Star Garden on a phone for a 3-year-old: Which one first? Wash hands or Brush teeth">
   <img src="docs/screenshots/phone-welcome.png" width="260" alt="The welcome screen on a phone">
 </p>
+
+## On the wall
+
+<p align="center">
+  <img src="docs/screenshots/wall-kitchen.jpg" width="560" alt="Star Garden on a 24-inch touch screen mounted on a kitchen wall, at a child's height, showing Maya's morning">
+</p>
+<p align="center"><i>The maintainer's kitchen: a 24-inch touch screen on a wall arm, at a child's height.<br>
+(The screen shows the made-up demo family.)</i></p>
+
+Star Garden works best on a screen the whole family walks past, in the room where the routine happens.
+
+**This one is home-built:**
+- an ASUS BE24ECSBT, a 24-inch 1080p monitor with 10-point touch, on a VESA wall arm;
+- a Raspberry Pi 5 (16 GB) with an SSD, running an open-source Android build for the Pi;
+- Chrome, open at the family's home-server address.
+
+An old iPad or Android tablet on a wall mount does the same job for much less.
+
+**Tips for a wall screen**
+- **At their eye level.** For a 3- to 5-year-old, the middle of the screen at about 90–110 cm (3–3½ ft). A
+  height-adjustable arm can rise as they grow.
+- **In the kitchen or hallway, never a bedroom.** Calm evenings dim it after the evening starts, but screens in
+  bedrooms go with less sleep.
+- **Wall mode on:** Grown-up corner → Screen and sound → *This is a wall-mounted screen*. It stays awake by day,
+  goes back to the main view after a minute, asks "Who's here?", and sleeps at night.
+- **Full screen:** tick *Full screen on this screen* in the same place. Browsers only allow full screen after a
+  tap, so the first tap fills the screen, and again after any reload.
+- **Sound up.** For under-5s, the voice is half the point.
+- **Lock it to Star Garden:** screen pinning on Android, Guided Access on iPad, or a kiosk browser app.
+
+**Why there's no "Install app" button on some screens:** browsers only offer to install a web app from a secure
+(`https://`) address. On a plain `http://` home address, use *Add to Home screen* for a shortcut, or put the home
+server behind HTTPS. [The install guide](docs/install.md#wall-tablet) has more.
 
 ## Install
 
