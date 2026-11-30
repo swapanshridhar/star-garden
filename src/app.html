@@ -425,6 +425,13 @@ button.bed:active { transform: translateY(2px); }
 .trow .tb button.show { width: auto; padding: 0 10px; }
 .trow.off > :not(.tb) { opacity: .45; }
 .trow.notday > :not(.tb) { opacity: .35; }
+/* drag to reorder: hold the handle and move; touch-action none so the finger drags instead of scrolling */
+.grip { cursor: grab; touch-action: none; border: 0; background: transparent; color: var(--ink-soft); font-size: 22px; line-height: 1; width: 30px; height: 42px; padding: 0; flex: none; border-radius: 10px; }
+.grip:hover { background: var(--paper); }
+.wzjob .grip { width: 24px; height: 36px; font-size: 18px; }
+.dragging { opacity: .9; box-shadow: 0 10px 26px rgba(38, 49, 74, .22); background: var(--sun-soft) !important; position: relative; z-index: 3; }
+.dragging .grip { cursor: grabbing; }
+.sheet:has(.dragging) { user-select: none; -webkit-user-select: none; }
 .trow .tb button.dayx { width: auto; padding: 0 10px; white-space: nowrap; }
 .trow .tb button.dayx.add { background: var(--leaf-soft); border-color: var(--leaf); }
 .wdays.jdays { padding: 8px 10px; background: var(--paper); border-radius: 12px; }
@@ -2307,13 +2314,15 @@ function libChips() {
   return LIB.map(([cat, items], ci) => `<div class="libcat"><b>${cat}</b><div class="libitems">${items.map(([ic, lb], ii) => `<button class="libitem" data-act="libadd" data-c="${ci}" data-i="${ii}" aria-pressed="${have.has(lb)}">${have.has(lb) ? "✓ " : ""}${ic} ${esc(lb)}</button>`).join("")}</div></div>`).join("");
 }
 function renderParent() {
+  if (drag) return; // redrawn when the drag ends
   if (!$("#welcome").hidden) return renderWelcome(); // the set-up guide shows the same data, so it redraws instead
   const kid = K(), s = state.settings, M = mode(), b = bank();
   const rows = rawTasks(parentTab).map((t, i, arr) => {
     const ds = daysOf(t), pre = !t.days ? "all" : typeof t.days === "string" ? t.days : "";
     const onDay = jobDay == null || !ds || ds.includes(jobDay);
     return `
-    <div class="trow${t.off ? " off" : ""}${onDay ? "" : " notday"}">
+    <div class="trow${t.off ? " off" : ""}${onDay ? "" : " notday"}" data-drag="y" data-id="${t.id}" data-part="${parentTab}">
+      <button class="grip" aria-label="Drag to move ${esc(t.label)}" title="Drag to move">⠿</button>
       <button class="ico picbtn" id="ic-${t.id}" data-act="pk-open" data-k="job" data-part="${parentTab}" data-id="${t.id}" aria-label="Change the picture">${picOf(t)}</button>
       <input class="lbl" id="lb-${t.id}" data-f="label" data-id="${t.id}" value="${esc(t.label)}" maxlength="40" aria-label="Job name">
       <input class="tim" id="ti-${t.id}" data-f="time" data-id="${t.id}" type="time" value="${esc(t.time || "")}" aria-label="Clock time (shown from age 5)">
@@ -2964,7 +2973,7 @@ function wzKidTabs(withAdd) {
   return `<div class="wzkids" role="tablist">${state.kids.map((k) => `<button role="tab" data-act="wz-kidtab" data-id="${k.id}" aria-selected="${k.id === K().id}"><span class="a">${avHTML(k)}</span>${unnamed(k) ? "New child" : esc(firstName(k))}</button>`).join("")}${withAdd ? `<button class="wzaddkid" data-act="wz-kidadd">+ Add a child</button>` : ""}</div>`;
 }
 function renderWelcome(top) {
-  if (!wz) return;
+  if (!wz || drag) return;
   const kid = K(), M = mode(), s = state.settings, steps = wzSteps(), st = Math.min(wz.step, steps.length - 1), step = steps[st], name = esc(firstName(kid));
   const perDay = allTasks().reduce((x, t) => x + (t.stars || 1), 0) + BONUS * 3;
   const dots = `<ol class="wzdots" aria-label="Step ${st} of ${steps.length - 1}">${steps.slice(1).map((w, i) => `<li class="${i + 1 < st ? "done" : i + 1 === st ? "on" : ""}">${i + 1}. ${w}</li>`).join("")}</ol>`;
@@ -3029,7 +3038,7 @@ function renderWelcome(top) {
       <p>${sugg ? `These are suggestions for ${esc(M.label)} · ${esc(M.name)}. ` : ""}Tap a picture to change it (or use a photo), ✕ to remove a job, and + Add for more.${most ? ` At this age, about ${most === 3 ? "three" : "four or five"} jobs in each part is plenty.` : ""}</p>
       ${sugg ? "" : confirmBox("wzset", `Replace ${name}'s jobs with the suggested ${esc(M.label)} ones? Today's ticks for removed jobs still count.`, "wzset-yes", "Use suggested jobs") || `<div class="frow"><button class="pbtn" data-act="wz-suggest">Start again from the ${esc(M.label)} suggestions</button></div>`}
       ${PARTS.map((p) => `<div class="wzpart"><h3>${p.icon} ${p.label}</h3>
-        <div class="wzjobs">${rawTasks(p.id).map((t) => `<span class="wzjob"><button class="wzpic" data-act="pk-open" data-k="job" data-part="${p.id}" data-id="${t.id}" aria-label="Change the picture for ${esc(t.label)}">${picOf(t)}</button><span class="l">${esc(t.label)}${t.days === "school" ? " · school days" : t.days === "home" ? " · weekends" : ""}${t.timer ? ` · ⏱ ${t.timer} min` : ""}</span><button class="x" data-act="wz-tdel" data-part="${p.id}" data-id="${t.id}" aria-label="Remove ${esc(t.label)}">✕</button></span>`).join("")}
+        <div class="wzjobs">${rawTasks(p.id).map((t) => `<span class="wzjob" data-drag="x" data-id="${t.id}" data-part="${p.id}"><button class="grip" aria-label="Drag to move ${esc(t.label)}" title="Drag to move">⠿</button><button class="wzpic" data-act="pk-open" data-k="job" data-part="${p.id}" data-id="${t.id}" aria-label="Change the picture for ${esc(t.label)}">${picOf(t)}</button><span class="l">${esc(t.label)}${t.days === "school" ? " · school days" : t.days === "home" ? " · weekends" : ""}${t.timer ? ` · ⏱ ${t.timer} min` : ""}</span><button class="x" data-act="wz-tdel" data-part="${p.id}" data-id="${t.id}" aria-label="Remove ${esc(t.label)}">✕</button></span>`).join("")}
           <button class="wzadd" data-act="wz-add" data-part="${p.id}" aria-expanded="${wz.addPart === p.id}">+ Add</button></div>
         ${wz.addPart === p.id ? `<div class="lib">
           <div class="frow"><label class="field" style="flex:2 1 220px">Your own job for ${p.label.toLowerCase()}<input id="wzNew" maxlength="40" placeholder="Put my shoes away" autocomplete="off" enterkeyhint="done"></label><button class="pbtn primary" data-act="wz-newadd" data-part="${p.id}">Add</button></div>
@@ -3105,6 +3114,44 @@ function renderWelcome(top) {
   $("#wzBody").innerHTML = (st ? dots : "") + body + `<div class="wznav">${left}${right}</div>`;
   sheet.scrollTop = top ? 0 : y;
 }
+
+/* ---------- drag to reorder jobs ----------
+   Works with a finger or a mouse: hold the ⠿ handle and move. The job moves among the others as you go (rows by
+   height; the guide's wrapped chips by side, within a line); near the panel's edge it scrolls. Letting go saves
+   the new order, which is the order on the child's screen. */
+let drag = null;
+document.addEventListener("pointerdown", (e) => {
+  const grip = e.target.closest(".grip"), item = grip && grip.closest("[data-drag]");
+  if (!item) return;
+  e.preventDefault();
+  drag = { item, list: item.parentElement, part: item.dataset.part, axis: item.dataset.drag, scroller: item.closest(".sheet") };
+  item.classList.add("dragging");
+  try { grip.setPointerCapture(e.pointerId); } catch {}
+});
+document.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  e.preventDefault();
+  const sc = drag.scroller;
+  if (sc) { const r = sc.getBoundingClientRect(); if (e.clientY < r.top + 70) sc.scrollTop -= 14; else if (e.clientY > r.bottom - 70) sc.scrollTop += 14; }
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-drag]");
+  if (!over || over === drag.item || over.parentElement !== drag.list) return;
+  const r = over.getBoundingClientRect();
+  const after = drag.axis === "x" && e.clientY >= r.top && e.clientY <= r.bottom ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+  drag.list.insertBefore(drag.item, after ? over.nextElementSibling : over);
+}, { passive: false });
+function endDrag() {
+  if (!drag) return;
+  const { item, list, part } = drag;
+  drag = null;
+  item.classList.remove("dragging");
+  const ids = [...list.children].filter((x) => x.matches("[data-drag]")).map((x) => x.dataset.id);
+  const kid = K(), cur = rawTasks(part), byId = new Map(cur.map((t) => [t.id, t]));
+  const next = ids.map((i) => byId.get(i)).filter(Boolean).concat(cur.filter((t) => !ids.includes(t.id)));
+  if (next.some((t, i) => t !== cur[i])) { kid.parts[part] = next; if (wz) wz.fresh.delete(kid.id); save(); render(); }
+  renderParent();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
 
 /* ---------- events ---------- */
 document.addEventListener("click", async (e) => {
