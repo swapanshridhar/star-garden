@@ -265,6 +265,10 @@ body[data-age="big"] .next h2 { font-size: clamp(22px, 4vw, 30px); }
 .card.done { background: var(--leaf-soft); border-color: var(--leaf); box-shadow: 0 6px 0 var(--leaf); }
 .card.done .emoji { transform: rotate(-6deg); }
 .card.done .stamp { transform: scale(1) rotate(-12deg); }
+/* a done job also gets a big green tick, so "finished" reads at a glance, not only from the colour */
+.card .tick { position: absolute; bottom: 9px; left: 9px; width: 36px; height: 36px; border-radius: 50%; background: var(--leaf); color: #fff; font-size: 22px; font-weight: 900; line-height: 1; display: grid; place-items: center; box-shadow: 0 3px 0 #2F8A3B; transform: scale(0); transition: transform .3s cubic-bezier(.3,1.8,.5,1) .12s; }
+.card.done .tick { transform: scale(1); }
+body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; }
 .mini { position: absolute; width: 38px; height: 38px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); font-size: 17px; display: grid; place-items: center; }
 .mini.say { top: 8px; right: 8px; }
 .mini.tm { top: 8px; right: 52px; }
@@ -2033,7 +2037,7 @@ function renderJobs() {
   el.className = "grid";
   el.innerHTML = tasks(part).map((t) => {
     const on = !!d.done[t.id], c = chips(t, M, false);
-    return `<div class="cw"><button class="card${on ? " done" : ""}" aria-pressed="${on}" data-act="toggle" data-id="${t.id}"><span class="emoji">${picOf(t)}</span><span class="label">${esc(t.label)}</span>${c ? `<span class="chips">${c}</span>` : ""}<span class="stamp" aria-hidden="true">⭐</span></button>
+    return `<div class="cw"><button class="card${on ? " done" : ""}" aria-pressed="${on}" data-act="toggle" data-id="${t.id}"><span class="emoji">${picOf(t)}</span><span class="label">${esc(t.label)}</span>${c ? `<span class="chips">${c}</span>` : ""}<span class="stamp" aria-hidden="true">⭐</span><span class="tick" aria-hidden="true">✓</span></button>
       <button class="mini say" data-act="say" data-id="${t.id}" aria-label="Hear: ${esc(t.label)}">🔈</button>
       ${t.timer && !on ? `<button class="mini tm" data-act="timer" data-id="${t.id}" aria-label="${t.timer} minute timer">⏱</button>` : ""}
       ${on ? `<button class="mini undo" data-act="undo" data-id="${t.id}" aria-label="Not done yet: ${esc(t.label)}">↩︎</button>` : ""}</div>`;
