@@ -166,7 +166,7 @@ An old iPad or Android tablet on a wall mount does the same job for much less.
 
 **Why there's no "Install app" button on some screens:** browsers only offer to install a web app from a secure
 (`https://`) address. On a plain `http://` home address, use *Add to Home screen* for a shortcut, or put the home
-server behind HTTPS. [The install guide](docs/install.md#wall-tablet) has more.
+server behind HTTPS: [HTTPS at home](docs/install.md#https-at-home) lists the easy ways.
 
 ## Install
 
