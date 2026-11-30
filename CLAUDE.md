@@ -1,0 +1,117 @@
+# Star Garden: notes for Claude
+
+A routine screen for children aged 2 to 7. One page, no framework, no bundler, no packages. A grown-up
+may ask you to change it for their family; `CUSTOMIZING.md` lists the kind of thing they ask. Keep every change
+in the same shape as what is here.
+
+## Where things are
+
+- `src/app.html` is the whole app: CSS, markup and one `<script>`. **Edit only this** for anything on screen.
+- `python3 build.py` turns it into `dist/index.html` and `apps-script/Index.html`. Run it after every edit.
+  Never edit those two by hand; the next build overwrites them.
+- `server/server.py` is the home server, standard-library Python 3.9+ only (no pip). It serves `dist/` and
+  keeps the data in SQLite under `./data`.
+- `apps-script/Code.gs` keeps the data in a Google Sheet instead: `sg_load`/`sg_save` when the Sheet serves
+  the page, and `doPost` with the same `load` and `save` requests as the server when the page is hosted
+  elsewhere. Like the server, it refuses a save whose `base` is older than what it holds and sends back the
+  newer copy.
+- `README.md` is the front page for new families; `docs/install.md` has every install option in detail;
+  `docs/screenshots/` are taken from a made-up demo family, never real data. Keep them in step with what the app
+  does: if a change alters a feature, a count (jobs, pictures, rewards) or a screen, update them too.
+
+## The data (don't break it)
+
+Everyone's data is one JSON object, `state`, shared by every screen in the house. A family's real history is
+in it, so:
+
+- **Old data must always load.** `normalize()` and `normKid()` fill in defaults and upgrade older shapes.
+  A new field needs a default there. Never rename or remove a field, and never change what an existing value
+  means. Add a new field instead.
+- **Lists of things need an `id`.** Children, jobs and rewards are merged between screens item by item by
+  `id` (`merge3`). A new list of objects without ids would lose changes when two screens edit at once.
+- **Change data, then `save()`, then redraw:** `render()` for the child's screen, and `renderParent()` for the
+  Grown-up corner (it also redraws the set-up guide when that's open). `save()` stamps `state.updated`, keeps
+  a copy on the device and sends it on.
+- Keep it small. Photos are about 5 to 15 KB each; the Google Sheet splits the JSON across cells and the home
+  server refuses bodies over 8 MB.
+
+Shape, as `normalize()` produces it:
+
+```
+state = { v: 3, updated, settings, kids: [kid] }
+settings = { sound, rate, learn: { on, pick }, wall: { on, sleep, wake }, times: { day, evening },
+             school: [weekday 0-6], team: { on, icon, label, cost, base, used, photo? },
+             weather: { on, place: { name, lat, lon } | null, unit }, setup }
+kid = { id, name, nick?, avatar, photo?, birthday?, age: "tiny" | "little" | "growing" | "big",
+        parts: { morning: [job], day: [job], evening: [job] },
+        rewards: [{ id, icon, label, cost, photo? }], goal: rewardId, money: { symbol, perStar },
+        days: { "YYYY-MM-DD": { done: { jobId: true | { at, s } }, mood, got: { part: sticker }, read, extra, learn, weather } },
+        stickers, badges, claims, redeemed, archived }
+job = { id, icon, label, photo?, time?: "HH:MM", timer?: minutes, stars?: 2, days?: "school" | "home" | [0-6], off? }
+```
+
+Days older than 120 days are folded into `archived` by `prune()`.
+
+## How the app is organised
+
+Search `src/app.html` for these:
+
+- `AGES`: the four stages and what each turns on (`numbers`, `times`, `clock`, `list`, `reading`,
+  `money`, `reward`, `goal`). `stageFor()` maps an age in years to a stage.
+- `SETS`: the starting jobs for each stage. `LIB`: the job ideas in "Choose from the list". `SHOP`: reward
+  ideas, priced for age 4 and scaled by `priceFor()`. `TEAM_IDEAS`, `LEVELS`, `BADGES`, `POOL` (stickers),
+  `LETTERS`.
+- `PICS`: the picture picker's emoji, in groups, each with search words. Only use emoji from 2020 or earlier
+  (Emoji 13), so older tablets draw them. `searchPics()` and `bestPic()` match a job's name to a picture.
+- `picOf(x)`: always draw a job's or reward's picture with this. It shows the photo if there is one, else the
+  emoji. Every job and reward keeps an `icon` emoji even when it has a photo.
+- `render*()` functions draw the child's screen; `renderParent()` draws the Grown-up corner;
+  `renderWelcome()` draws the first-run set-up guide (shown when `isFresh()` and `!settings.setup`).
+- Buttons use `data-act` and are handled in the one `click` listener; inputs use `data-f` and are handled in
+  the `input` listener (and the `change` listener, for a birthday or a finished job name). Follow that pattern
+  rather than adding listeners per element.
+- `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
+- Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
+  or home server reached by address and token) or `device`. A save names the version it started from
+  (`base`); if another screen saved first, the home server (409) or the Sheet (`error: "conflict"`) sends back
+  its copy and the page merges (`merge3`).
+  `connectSheet()` connects and checks; `joinLink()` is the link shown as a QR code (`qrSVG()`) for adding
+  another screen; a `#connect=` link always asks before connecting (`renderJoin()`). `qrSVG()` is a small
+  built-in QR encoder (byte mode, level M), checked against a reference library. Keep it; don't load one.
+- The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.
+  Children, Jobs and Rewards are per child (`wzKidTabs()`); `wz.fresh` holds the children whose jobs are
+  still the suggestions, so changing their age stage swaps them.
+- Data stays with the family: there is no cloud account option, on purpose. Don't add one.
+
+## Rules for changes
+
+- **Children first.** Under 5, nothing should need reading or numbers: pictures, the voice and one job at a
+  time. Check `mode()` flags rather than the stage name. Words on the child's screen are short, kind and
+  concrete ("Brush teeth", not "Complete dental hygiene").
+- **Grown-up text** is plain English: say what something does and what happens next. No jargon.
+- **No new outside services, trackers or analytics.** The page talks only to its own store, Open-Meteo (if the
+  weather is on) and Google Fonts. No external scripts. No new Python packages.
+- Keep it one file. Don't split `app.html` or add a bundler.
+- Comments say why, not what. Match the style around them.
+- It must work at three sizes: a landscape tablet (1180×820), a portrait tablet (820×1180) and a phone
+  (375×812), with no sideways scrolling, and with fingers (buttons 44px or bigger for children).
+
+## Checking a change
+
+```bash
+python3 build.py
+python3 server/server.py --port 8790 --data /tmp/sg-test
+```
+
+Open `http://localhost:8790` and try the change at the three sizes above. Use a **new port** (a new address)
+for a clean test: the browser keeps each address's data, and a page with saved data copies it into an empty
+server. To check that old data still loads, paste a backup (Grown-up corner → Saving and backup) into the test
+copy, or point `--data` at a copy of a real `data` folder, never the real one.
+
+For the first-run guide, use a new port with an empty `--data` folder. A screen joining a family that's
+already set up must never see it.
+
+## Licence
+
+AGPL-3.0. Keep the licence and copyright lines as they are. A change someone runs as a service for other
+people has to be offered to those people as source code.

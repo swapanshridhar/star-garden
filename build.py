@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Builds the self-hosted copies of Star Garden from src/app.html.
+
+src/app.html is the page body.
+This wraps it in a full HTML document for:
+  dist/index.html        any static host, or server/server.py (with dist/icons and dist/manifest.webmanifest
+                         for the browser-tab and home-screen icon)
+  apps-script/Index.html Google Apps Script (served by the Sheet's own web app)
+"""
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+APP = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+
+HEAD = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FFF9EE">
+{icons}
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+{config}
+</head>
+<body>
+"""
+TAIL = "\n</body>\n</html>\n"
+
+# Static copies read their sync address and token from here (server/server.py fills it in);
+# it can also be set from the grown-up corner on each device.
+CONFIG = '<script>window.STAR_GARDEN_CONFIG = {/*CONFIG*/};</script>'
+
+# browser tab, iPad/iPhone home screen ("Add to Home Screen") and Android/Chrome install
+ICONS = """<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Star Garden">"""
+
+MANIFEST = {
+    "name": "Star Garden",
+    "short_name": "Star Garden",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#FFF9EE",
+    "theme_color": "#FFF9EE",
+    "icons": [
+        {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"},
+    ],
+}
+
+outputs = {
+    ROOT / "dist" / "index.html": HEAD.replace("{config}", CONFIG).replace("{icons}", ICONS),
+    # Apps Script can't serve icon files, so its copy goes without
+    ROOT / "apps-script" / "Index.html": HEAD.replace("{config}\n", "").replace("{icons}\n", ""),
+}
+for path, head in outputs.items():
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(head + APP + TAIL, encoding="utf-8")
+    print(f"wrote {path.relative_to(ROOT)}")
+
+shutil.copytree(ROOT / "src" / "icons", ROOT / "dist" / "icons", dirs_exist_ok=True)
+(ROOT / "dist" / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
+print("wrote dist/icons, dist/manifest.webmanifest")
