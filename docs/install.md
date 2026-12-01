@@ -142,6 +142,7 @@ It prints the address to open on the tablet, such as `http://192.168.1.20:8080` 
 | What you see | What to do |
 |---|---|
 | No **Install** button | iPad and iPhone: Share → Add to Home Screen, under View More on iOS 26 (Safari, Chrome and other browsers since iOS 16.4). Android: Chrome's ⋮ menu → Install app. A home server's `http://` address can't be installed: see [HTTPS at home](#https-at-home). |
+| Set up by mistake, or want a clean slate after trying it | Grown-up corner → Saving and backup → **Start over on this screen** (download a backup first if you might want anything back). It erases that screen's children, jobs and stars, then the set-up guide starts again. On an iPad or iPhone, deleting the Home Screen icon also erases its copy; and something set up in the browser instead of from the icon is a separate copy, cleared from Settings → Apps → Safari → Advanced → Website Data. To just change a name, job or reward, use **Open the set-up guide** instead. |
 | No **Star Garden** menu in the Sheet | Reload the Sheet and wait a few seconds. Still nothing? Check that `Code.gs` was saved in Extensions → Apps Script. |
 | "Deploy it first" after Connect a screen | Do step 4 (Deploy → New deployment → Web app), then choose Connect a screen again. |
 | "Couldn't reach that address" | The deployment's *Who has access* must be **Anyone**. Pasting the address by hand? Use the one ending in `/exec` from Deploy → Manage deployments, not the editor's address. |

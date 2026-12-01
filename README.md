@@ -221,7 +221,8 @@ That page shows three steps for the device and browser you're on:
 
 It gets its own icon, opens full screen like an app, and works without the internet. The set-up guide starts by
 itself. Everything is kept on that screen: no account, and nothing is sent anywhere. Download a backup now and
-then (Grown-up corner → Saving and backup).
+then (Grown-up corner → Saving and backup). Set up by mistake, or want a clean slate after trying it out? Grown-up corner →
+Saving and backup → **Start over on this screen**.
 
 ### 2. Add your phones: a Google Sheet
 
