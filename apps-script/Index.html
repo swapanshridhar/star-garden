@@ -719,6 +719,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .wzdots li.done { background: var(--leaf-soft); border-color: var(--leaf); color: var(--ink); }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+.wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
 .wzprivate { background: #E6F4EA; border: 2px solid #8CCB9B; border-radius: 16px; padding: 10px 14px; margin: 10px 0; font-weight: 700; color: var(--ink); }
 .wzsteps { list-style: none; counter-reset: wzs; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .wzsteps li { counter-increment: wzs; position: relative; padding: 12px 14px 12px 56px; background: #fff; border: 2px solid var(--line); border-radius: 16px; font-size: 18px; font-weight: 700; line-height: 1.35; }
@@ -2691,6 +2692,10 @@ function renderParent() {
 // A clean slate for one screen: after trying Star Garden out, or after setting it up by mistake (on an iPhone, in the
 // browser instead of from the Home Screen icon). Only for a screen saving on its own: on a shared Sheet or home
 // server it would erase every screen's children and stars, so it says how to step this screen out first.
+// The set-up guide's lists are a starting point, not a test: said at the top so a grown-up can press Next.
+function laterNote(what) {
+  return `<p class="wzlater">✏️ <b>Nothing here is final.</b> The suggestions are ready to use as they are. Add, remove or change ${what} any time later in the <b>Grown-up corner</b> (the 🔒 at the top of the screen).</p>`;
+}
 function startOverHtml() {
   const why = `<p class="small"><b>When to use it:</b> to wipe this screen clean, for example after trying Star Garden out, or if it was set up by mistake (on an iPhone or iPad, in the browser instead of from the Home Screen icon). <b>Not</b> to change a name, a job or a reward: use 🧭 Open the set-up guide, or the tabs above, and everything else stays.</p>`;
   if (store.kind !== "device") return `<h3>Start over</h3>${why}<p class="small">This screen shares its children and stars with your other screens through your ${remoteName()}, so starting over here would erase them on every screen. ${store.kind === "sheet" && lsGet(LS + "-sheet-url") ? "To start just this screen afresh, press <b>Disconnect</b> above first; then Start over appears here." : "To start all your screens over, download a backup first, then ask whoever set up your " + remoteName() + " to clear its Star Garden data."}</p>`;
@@ -3336,6 +3341,7 @@ function renderWelcome(top) {
   } else if (step === "Jobs") {
     const most = kid.age === "tiny" ? 3 : kid.age === "little" ? 5 : 0, sugg = wz.fresh.has(kid.id);
     body = `<h2 id="wzTitle">${state.kids.length > 1 ? "Jobs" : `${name}'s jobs`}</h2>
+      ${laterNote("jobs")}
       ${wzKidTabs(false)}
       <p>${sugg ? `These are suggestions for ${esc(M.label)} · ${esc(M.name)}. ` : ""}Tap a picture to change it (or use a photo), ✕ to remove a job, and + Add for more.${most ? ` At this age, about ${most === 3 ? "three" : "four or five"} jobs in each part is plenty.` : ""}</p>
       ${sugg ? "" : confirmBox("wzset", `Replace ${name}'s jobs with the suggested ${esc(M.label)} ones? Today's ticks for removed jobs still count.`, "wzset-yes", "Use suggested jobs") || `<div class="frow"><button class="pbtn" data-act="wz-suggest">Start again from the ${esc(M.label)} suggestions</button></div>`}
@@ -3351,6 +3357,7 @@ function renderWelcome(top) {
   } else if (step === "Rewards") {
     const g = kid.rewards.find((r) => r.id === kid.goal);
     body = `<h2 id="wzTitle">What the stars buy</h2>
+      ${laterNote("rewards")}
       ${wzKidTabs(false)}
       <p>${M.reward ? `Each job earns a star, and finishing a part of the day gives ${BONUS} more, so a full day is about ${perDay} stars for ${name}. They pick a reward to save for; when the jar has enough, a grown-up answers a sum to give it.` : `At ${esc(M.label)} every job gets an instant cheer and there's no star jar yet; it starts at the next stage. You can set the rewards now or later.`}</p>
       ${kid.rewards.map((r) => `<div class="rrow">
@@ -3459,6 +3466,17 @@ document.addEventListener("pointerup", endDrag);
 document.addEventListener("pointercancel", endDrag);
 
 /* ---------- events ---------- */
+// An iPhone or iPad mutes a web page's speech when the ringer is on silent, as it does a game's sounds, though not a
+// video's. The voice is how a young child hears what to do, so on the first tap Star Garden asks for playback audio
+// like a video (the Audio Session API where there is one, and a twentieth of a second of silence played), so it
+// speaks in Silent mode too; the volume buttons still set how loud. Sound off in Screen and sound stays silent.
+let audioAsked = false;
+document.addEventListener("click", () => {
+  if (audioAsked || !appleTouch()) return;
+  audioAsked = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+  try { const a = new Audio("data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"); a.setAttribute("playsinline", ""); a.play().catch(() => {}); } catch {}
+}, true);
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]");
   if (!b || b.disabled) return;
@@ -3546,7 +3564,7 @@ document.addEventListener("click", async (e) => {
       say(`Hi ${spokenName()}! Great job, ${spokenName()}!`);
       setTimeout(() => {
         if (spokeAt >= asked || !b.isConnected || (row.nextElementSibling && row.nextElementSibling.classList.contains("sayhint"))) return;
-        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${!state.settings.sound ? "Sound is off: turn it on in Screen and sound." : !("speechSynthesis" in window) ? "This browser can't read aloud; try Chrome or Safari." : appleTouch() ? "Check the iPhone or iPad isn't on silent (the switch or Control Centre) and turn the volume up, then tap Hear it again." : /Android/.test(navigator.userAgent) ? "Turn up the media volume (press a volume button and drag the media slider), then tap Hear it again." : "Turn the volume up, then tap Hear it again."}</p>`);
+        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${!state.settings.sound ? "Sound is off: turn it on in Screen and sound." : !("speechSynthesis" in window) ? "This browser can't read aloud; try Chrome or Safari." : appleTouch() ? "Turn the volume up with the buttons on the side, then tap Hear it again." : /Android/.test(navigator.userAgent) ? "Turn up the media volume (press a volume button and drag the media slider), then tap Hear it again." : "Turn the volume up, then tap Hear it again."}</p>`);
       }, 2500);
       break;
     }

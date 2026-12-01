@@ -110,7 +110,9 @@ Search `src/app.html` for these:
 - Full screen on a wall screen is per screen (`fullOn()`, kept on the device, not in `state`): browsers only allow
   it after a tap, so `goFull()` runs on each tap while it's on.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown. Speech needs no
-  permission, but an iPhone on silent says nothing; "Hear it" says so if speech hasn't started (`spokeAt`). Don't
+  permission. An iPhone mutes a page's speech in Silent mode, so the first tap asks for playback audio (`audioAsked`:
+  `navigator.audioSession.type = "playback"` and a moment of silence played), as a video gets; "Hear it" still says
+  what to check if speech hasn't started (`spokeAt`). Don't
   call `speechSynthesis.cancel()` unless something is speaking: Safari can drop the next utterance.
 - iPhone date wheels send `change` on every turn: never redraw the sheet holding a focused date input (the
   set-up guide waits for `blur`), or the picker closes mid-choice.
@@ -138,6 +140,7 @@ Search `src/app.html` for these:
   "Start fresh" for an empty server. On a shared Sheet or home server it only explains, since it would erase every screen.
 - `homeFirst()`: on an iPad or iPhone not yet on the Home Screen, the guide's first screen is the adding itself
   (`appleSteps()`), with `privateNote()`; "Set it up here instead" sets `wz.here`.
+- `laterNote()` heads the guide's Jobs and Rewards steps: nothing there is final, change it later in the Grown-up corner.
 - The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.
   Children, Jobs and Rewards are per child (`wzKidTabs()`); `wz.fresh` holds the children whose jobs are
   still the suggestions, so changing their age stage swaps them.
