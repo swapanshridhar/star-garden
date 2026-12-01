@@ -42,8 +42,9 @@ the goal is a child who brushes their teeth without needing the app.
 
 [![Watch the demo: install, set up two children, and a school morning](docs/screenshots/demo-video.png)](https://swapanshridhar.github.io/star-garden/)
 
-**[▶ Watch the demo](https://swapanshridhar.github.io/star-garden/)** (about 3 minutes, with sound and captions): installing it, setting up two
-children with their own colours, a school morning, printouts and the real star jar.
+**[▶ Set up in a minute](https://swapanshridhar.github.io/star-garden/#get-started)** (a 1-minute video) ·
+**[▶ The full tour](https://swapanshridhar.github.io/star-garden/#tour)** (about 3 minutes, with sound and captions): setting up two children with
+their own colours, a school morning, printouts and the real star jar.
 
 [Features](#features) · [Screenshots](#screenshots) · [On the wall](#on-the-wall) · [Get started](#get-started) · [First run](#first-run) ·
 [Your own jobs](#your-own-jobs-and-pictures) · [Off the screen](#off-the-screen-a-real-star-jar-and-printouts) ·
@@ -179,6 +180,8 @@ Home screen* there, or see [HTTPS at home](docs/install.md#https-at-home).
 
 ## Get started
 
+[![Watch: Star Garden set up in about a minute. Free, no sign-up, no ads](docs/screenshots/get-started-video.png)](https://swapanshridhar.github.io/star-garden/#get-started)
+
 Three ways, easiest first. Start with the first: you can move to either of the others later without losing
 anything.
 
@@ -195,6 +198,11 @@ anything.
 - **Android tablet or phone (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app**.
 - **iPad or iPhone (Safari):** Share → **Add to Home Screen**.
 - **Computer (Chrome or Edge):** the install icon at the end of the address bar.
+
+| | |
+|---|---|
+| ![The set-up guide's first step: Just this screen, with Install and Keep it on this screen; or Share it with your phones](docs/screenshots/setup-saving.png) | ![Grown-up corner, Screen and sound: Install Star Garden on this screen](docs/screenshots/install-button.png) |
+| **First run:** keep it on this screen and **Install**, or share it with your phones. | **Any time later:** Grown-up corner → Screen and sound → **Install**. |
 
 It gets its own icon, opens full screen like an app, and works without the internet. The set-up guide starts by
 itself. Everything is kept on that screen: no account, and nothing is sent anywhere. Download a backup now and
