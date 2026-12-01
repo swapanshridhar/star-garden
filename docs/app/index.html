@@ -2690,8 +2690,20 @@ function renderParent() {
         <button class="pbtn" data-act="bk-restore">Restore pasted backup</button>
       </div>
       ${confirmBox("restore", "Replace everything on this screen with the pasted backup?", "bk-restore-yes", "Restore", true)}
+      ${startOverHtml()}
     </section>
     </div>`;
+}
+// A clean slate for one screen: after trying Star Garden out, or after setting it up by mistake (on an iPhone, in the
+// browser instead of from the Home Screen icon). Only for a screen saving on its own: on a shared Sheet or home
+// server it would erase every screen's children and stars, so it says how to step this screen out first.
+function startOverHtml() {
+  const why = `<p class="small"><b>When to use it:</b> to wipe this screen clean, for example after trying Star Garden out, or if it was set up by mistake (on an iPhone or iPad, in the browser instead of from the Home Screen icon). <b>Not</b> to change a name, a job or a reward: use 🧭 Open the set-up guide, or the tabs above, and everything else stays.</p>`;
+  if (store.kind !== "device") return `<h3>Start over</h3>${why}<p class="small">This screen shares its children and stars with your other screens through your ${remoteName()}, so starting over here would erase them on every screen. ${store.kind === "sheet" && lsGet(LS + "-sheet-url") ? "To start just this screen afresh, press <b>Disconnect</b> above first; then Start over appears here." : "To start all your screens over, download a backup first, then ask whoever set up your " + remoteName() + " to clear its Star Garden data."}</p>`;
+  return `<h3>Start over</h3>${why}
+    <p class="small">It erases every child, job, reward, sticker and star on this screen, then the set-up guide starts from the beginning. Download a backup first if you might want anything back.</p>
+    ${confirmBox("startover", "Erase everything on this screen and start again? This can't be undone.", "startover-yes", "Erase and start over", true)
+      || `<div class="frow"><button class="pbtn" data-act="bk-download">Download a backup first</button><button class="pbtn danger" data-act="startover">Start over on this screen</button></div>`}`;
 }
 // rewards that are screen time: they can make screens seem more precious, so the grown-up gets a gentle note
 const SCREENY = /\b(tablet|ipad|tv|telly|television|screens?|phone|youtube|video ?games?|computer|console|xbox|playstation|nintendo|minecraft|roblox|fortnite|cartoons?|game time)\b/i;
@@ -3489,6 +3501,11 @@ document.addEventListener("click", async (e) => {
     }
     case "join-no": joinOffer = null; notice = ""; closeAll(); wzChecked = false; maybeWelcome(); break;
     case "empty-fresh": state = normalize(null); setBase(null); pendingLog = []; persistLog(); cacheLocal(); closeAll(); render(); wzChecked = false; maybeWelcome(); break;
+    case "startover": pendingConfirm = "startover"; renderParent(); break;
+    case "startover-yes":
+      // as "Start fresh" does for an empty server: a new, empty Star Garden, then the set-up guide from the start
+      pendingConfirm = null; state = normalize(null); setBase(null); pendingLog = []; persistLog(); setKid(state.kids[0].id);
+      cacheLocal(); closeAll(); render(); wzChecked = false; maybeWelcome(); break;
     case "empty-keep": closeAll(); state.updated = Date.now(); cacheLocal(); dirty = true; flush(); break;
     case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); ev.userChoice.then((c) => { if (c.outcome === "accepted") { justInstalled = true; keepData(); } else installEvt = ev; renderParent(); if (!$("#welcome").hidden) renderWelcome(); }).catch(() => {}); } break;
     case "join-copy": {

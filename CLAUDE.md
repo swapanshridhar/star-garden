@@ -134,6 +134,10 @@ Search `src/app.html` for these:
 - `smooth(fn)` runs a screen change inside a View Transition (a short cross-fade) where the browser has one, and
   plainly elsewhere or with reduced motion: used for the set-up guide's steps and closing. Keep `say()` outside it
   (the callback runs after an iPhone's tap permission has passed), and don't use it for a child's taps.
+- `startOverHtml()` (Saving and backup) erases one screen saving on its own and reopens the set-up guide, like
+  "Start fresh" for an empty server. On a shared Sheet or home server it only explains, since it would erase every screen.
+- `homeFirst()`: on an iPad or iPhone not yet on the Home Screen, the guide's first screen is the adding itself
+  (`appleSteps()`), with `privateNote()`; "Set it up here instead" sets `wz.here`.
 - The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.
   Children, Jobs and Rewards are per child (`wzKidTabs()`); `wz.fresh` holds the children whose jobs are
   still the suggestions, so changing their age stage swaps them.
