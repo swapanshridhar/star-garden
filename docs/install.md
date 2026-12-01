@@ -22,7 +22,7 @@ code on it from another screen). It shows these steps for the device and browser
 [Star Garden](https://swapanshridhar.github.io/star-garden/app/). To send the steps to someone, send them the
 same link.
 
-- **iPad or iPhone:** Share → **Add to Home Screen** → **Add**, then open it from the new icon and set it up
+- **iPad or iPhone:** Share → **Add to Home Screen** (under *View More* on iOS 26) → **Add**, then open it from the new icon and set it up
   there. In Safari, Share may be inside •••; in Chrome it's at the top right; in other browsers, in the menu. Do
   this first: on Apple devices the Home Screen copy keeps its own data, apart from the browser's, so anything set
   up in the browser stays behind. The set-up guide says so too.
@@ -141,7 +141,7 @@ It prints the address to open on the tablet, such as `http://192.168.1.20:8080` 
 
 | What you see | What to do |
 |---|---|
-| No **Install** button | iPad and iPhone: Safari's Share → Add to Home Screen (other iPhone browsers can't install). Android: Chrome's ⋮ menu → Install app. A home server's `http://` address can't be installed: see [HTTPS at home](#https-at-home). |
+| No **Install** button | iPad and iPhone: Share → Add to Home Screen, under View More on iOS 26 (Safari, Chrome and other browsers since iOS 16.4). Android: Chrome's ⋮ menu → Install app. A home server's `http://` address can't be installed: see [HTTPS at home](#https-at-home). |
 | No **Star Garden** menu in the Sheet | Reload the Sheet and wait a few seconds. Still nothing? Check that `Code.gs` was saved in Extensions → Apps Script. |
 | "Deploy it first" after Connect a screen | Do step 4 (Deploy → New deployment → Web app), then choose Connect a screen again. |
 | "Couldn't reach that address" | The deployment's *Who has access* must be **Anyone**. Pasting the address by hand? Use the one ending in `/exec` from Deploy → Manage deployments, not the editor's address. |

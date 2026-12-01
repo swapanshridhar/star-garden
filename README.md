@@ -204,7 +204,7 @@ That page shows three steps for the device and browser you're on:
 
 1. **Open it.**
 2. **Put it on the home screen**, before setting anything up:
-   - **iPad or iPhone:** Share → **Add to Home Screen** → **Add**. In Safari, Share may be inside •••; in Chrome
+   - **iPad or iPhone:** Share → **Add to Home Screen** (under *View More* on iOS 26) → **Add**. In Safari, Share may be inside •••; in Chrome
      it's at the top right. (The icon keeps its own copy, apart from the browser's, so set it up from the icon.)
    - **Android:** tap **Install** when Star Garden offers it, or ⋮ → **Add to Home screen**. In Samsung
      Internet: ☰ → **Add page to** → **Home screen**.
