@@ -717,6 +717,12 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .wzdots li { font-size: 13px; font-weight: 800; color: var(--ink-soft); background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 3px 10px; }
 .wzdots li.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .wzdots li.done { background: var(--leaf-soft); border-color: var(--leaf); color: var(--ink); }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+.wzprivate { background: #E6F4EA; border: 2px solid #8CCB9B; border-radius: 16px; padding: 10px 14px; margin: 10px 0; font-weight: 700; color: var(--ink); }
+.wzsteps { list-style: none; counter-reset: wzs; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.wzsteps li { counter-increment: wzs; position: relative; padding: 12px 14px 12px 56px; background: #fff; border: 2px solid var(--line); border-radius: 16px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.wzsteps li::before { content: counter(wzs); position: absolute; left: 12px; top: 10px; width: 32px; height: 32px; border-radius: 50%; background: var(--sun); color: var(--ink); font: 700 18px/32px Fredoka, sans-serif; text-align: center; }
 .wzhero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
 .wzfirst { background: #FFF1C9; border: 2px solid #FFB81F; border-radius: 16px; padding: 12px 16px; margin: 6px 0 12px; }
 .wzfirst p { margin: 4px 0 0; }
@@ -3217,11 +3223,18 @@ function startWelcome(stepName, first) {
   wzGo(stepName);
 }
 function wzGo(name) { wz.step = Math.max(0, wzSteps().indexOf(name)); pendingConfirm = null; notice = ""; renderWelcome(true); }
+// The set-up guide's steps, and its closing, cross-fade where the browser can (View Transitions), instead of
+// jumping; elsewhere, and for anyone who asks for less motion, they change at once as before. Speech stays outside
+// the callback, which runs a moment later, after an iPhone's tap permission has passed.
+function smooth(fn) {
+  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) { try { document.startViewTransition(fn); return; } catch {} }
+  fn();
+}
 function finishWelcome() {
   const first = wz && wz.first;
   state.settings.setup = true;
   setKid(state.kids[0].id);
-  save(); closeAll(); render();
+  save(); smooth(() => { closeAll(); render(); });
   if (first) say(state.kids.length > 1 ? `Hi ${state.kids.map((k) => spokenName(k)).join(" and ")}! Let's grow your gardens.` : `Hi ${spokenName()}! Let's grow your garden.`);
 }
 function startRewards(kid) {
@@ -3247,10 +3260,17 @@ function renderWelcome(top) {
   const perDay = allTasks().reduce((x, t) => x + jobStars(t), 0) + BONUS * 3;
   const dots = `<ol class="wzdots" aria-label="Step ${st} of ${steps.length - 1}">${steps.slice(1).map((w, i) => `<li class="${i + 1 < st ? "done" : i + 1 === st ? "on" : ""}">${i + 1}. ${w}</li>`).join("")}</ol>`;
   let body = "";
-  if (step === "Welcome") body = `
+  if (step === "Welcome" && homeFirst()) body = `
+    <div class="wzhero"><span class="wzlogo">📲</span><h2 id="wzTitle">First, add Star Garden to your Home Screen</h2>
+      <p>Then it opens like an app: full screen, with its own icon. It takes about ten seconds.</p></div>
+    ${privateNote()}
+    <ol class="wzsteps">${appleSteps().map((x) => `<li>${x}</li>`).join("")}</ol>
+    <p class="small">Set it up from the new icon, not here: the icon keeps its own copy, so anything set up in the browser stays behind.</p>`;
+  else if (step === "Welcome") body = `
     ${installFirst()}
     <div class="wzhero"><span class="wzlogo">🌻</span><h2 id="wzTitle">Welcome to Star Garden</h2>
       <p>A picture checklist that helps young children, about 2 to 7, through their morning, day and bedtime. Made for a tablet on the wall, and works on any phone.</p></div>
+    ${privateNote()}
     <ul class="wzhow">
       <li><span>☀️</span><div><b>Three parts of the day</b>Morning, daytime and evening each have a few picture jobs. Your child taps a picture when it's done, and the screen reads it aloud.</div></li>
       <li><span>⭐</span><div><b>Stars, stickers and a garden</b>Each job earns a star. Finishing a part of the day finds a sticker, and a good day grows a flower.</div></li>
@@ -3375,10 +3395,12 @@ function renderWelcome(top) {
       </ul>
       ${join ? `<div class="joinbox">${qrSVG(join)}<div><b>📱 Open it on your phone too</b><p class="small">Scan this with the phone's camera to open the same Star Garden there.${store.kind === "gas" ? " Sign in to the same Google account on the phone." : ""} It's also in the Grown-up corner → Saving and backup.</p></div></div>` : ""}`;
   }
-  const left = st === 0 ? `<button class="pbtn" data-act="wz-skip">Skip for now</button>`
+  const left = st === 0 && homeFirst() ? `<button class="pbtn" data-act="wz-here">Set it up here instead</button>`
+    : st === 0 ? `<button class="pbtn" data-act="wz-skip">Skip for now</button>`
     : step === "Children" && !wz.first ? `<button class="pbtn" data-act="wz-close">Close</button>`
     : `<button class="pbtn" data-act="wz-back">← Back</button>`;
-  const right = st === 0 ? `<button class="btn go" data-act="wz-next">Let's set up →</button>`
+  const right = st === 0 && homeFirst() ? ""
+    : st === 0 ? `<button class="btn go" data-act="wz-next">Let's set up →</button>`
     : st === steps.length - 1 ? `<button class="btn go" data-act="wz-done">${wz.first ? "Start Star Garden 🌻" : "Done"}</button>`
     : step === "Saving" ? "" : `<button class="btn go" data-act="wz-next">Next →</button>`;
   const sheet = $("#welcome .sheet"), y = sheet.scrollTop;
@@ -3439,8 +3461,8 @@ document.addEventListener("click", async (e) => {
     case "pk-own": { const v = ($("#pkOwn").value || "").trim(); if (v) setPic(v); break; }
     case "pk-photo": $("#pkFile").click(); break;
     case "pk-nophoto": { const t = pkTarget(); if (t) { delete t.photo; save(); render(); renderParent(); renderPicker(); } break; }
-    case "wz-next": wz.step = Math.min(wzSteps().length - 1, wz.step + 1); pendingConfirm = null; notice = ""; renderWelcome(true); break;
-    case "wz-back": wz.step = Math.max(0, wz.step - 1); pendingConfirm = null; notice = ""; renderWelcome(true); break;
+    case "wz-next": wz.step = Math.min(wzSteps().length - 1, wz.step + 1); pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
+    case "wz-back": wz.step = Math.max(0, wz.step - 1); pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
     case "wz-connect": {
       if (!(await connectSheet())) break;
       // joined a family that's already set up: nothing left to do here
@@ -3469,8 +3491,9 @@ document.addEventListener("click", async (e) => {
       catch { notice = `The link: ${link}`; }
       renderParent(); break;
     }
-    case "wz-skip": state.settings.setup = true; save(); closeAll(); break;
-    case "wz-close": closeAll(); break;
+    case "wz-skip": state.settings.setup = true; save(); smooth(closeAll); break;
+    case "wz-here": wz.here = true; smooth(() => renderWelcome(true)); break;
+    case "wz-close": smooth(closeAll); break;
     case "wz-done": finishWelcome(); break;
     case "wz-again": startWelcome("Children", false); break;
     case "wz-age": setStage(b.dataset.v); renderWelcome(); break;
@@ -4029,8 +4052,25 @@ const macSafari = () => !appleTouch() && /Macintosh/.test(navigator.userAgent) &
 const desktopFirefox = () => /Firefox\//.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent);
 // On an iPad or iPhone the Home Screen copy keeps its own data, apart from Safari's, so a family that sets up in
 // Safari and then adds the icon would find the icon's copy empty. So the guide asks for the icon first.
+// On an iPad or iPhone the Home Screen copy keeps its own data, so until it's added (or a grown-up chooses to stay
+// in the browser), the guide's first screen is the adding itself, as numbered steps, not a note beside "Let's set up".
+const homeFirst = () => !!wz && !wz.here && appleTouch() && !installed() && store.kind === "device";
+const devName = () => /iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad" : "iPhone";
+function appleSteps() {
+  const ua = navigator.userAgent;
+  const share = /CriOS/.test(ua) ? "Tap <b>Share</b> ⬆️ at the top right (or in the ••• menu)."
+    : /FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|YaBrowser|Brave/.test(ua) ? "Find <b>Share</b> in this browser's menu (or open this page in Safari)."
+    : `Tap <b>Share</b> ⬆️${devName() === "iPhone" ? " (it may be under <b>•••</b> at the bottom)" : ""}.`;
+  return [share, "Tap <b>Add to Home Screen</b>. Don't see it? Tap <b>View More</b>.", "Tap <b>Add</b>.", "Open <b>Star Garden</b> from its new icon on your Home Screen, and set it up there."];
+}
+// what a family needs to trust it with their children's names and photos, said up front
+function privateNote() {
+  if (store.kind !== "device") return "";
+  return `<div class="wzprivate">🔒 <b>Private by design.</b> Everything you set up stays on this ${appleTouch() ? devName() : "device"}. Nothing is sent to Star Garden or anyone else: no account, no ads, no tracking.</div>`;
+}
 function installFirst() {
   if (installed() || store.kind !== "device") return "";
+  if (appleTouch() && wz && wz.here) return `<div class="wzfirst"><b>📲 Setting it up in the browser</b><p>That works, but if you add it to your Home Screen later, the icon starts empty: it keeps its own copy.</p></div>`;
   if (appleTouch()) { const how = appleAdd(); return `<div class="wzfirst"><b>📲 First, put it on your Home Screen</b><p>${how[0].toUpperCase() + how.slice(1)}. Then open Star Garden from its new icon and set it up there. The icon keeps its own copy, so anything set up here in the browser won't carry over.</p></div>`; }
   if (installEvt) return `<div class="wzfirst"><b>📲 Install it first, and it opens like an app</b>${installRow()}</div>`;
   if (macSafari()) return `<div class="wzfirst"><b>📲 To install it, do it first</b><p>Choose <b>File</b> → <b>Add to Dock</b>, then open Star Garden from the Dock and set it up there: it keeps its own copy, apart from Safari's. Or just carry on here.</p></div>`;
