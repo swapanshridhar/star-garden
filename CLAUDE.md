@@ -109,7 +109,11 @@ Search `src/app.html` for these:
   the weekly review. `renderNext()` shows "Which one first?" at the start of a part when `settings.choose` is on.
 - Full screen on a wall screen is per screen (`fullOn()`, kept on the device, not in `state`): browsers only allow
   it after a tap, so `goFull()` runs on each tap while it's on.
-- `say()` reads text aloud. Anything a child needs to understand should be said as well as shown.
+- `say()` reads text aloud. Anything a child needs to understand should be said as well as shown. Speech needs no
+  permission, but an iPhone on silent says nothing; "Hear it" says so if speech hasn't started (`spokeAt`). Don't
+  call `speechSynthesis.cancel()` unless something is speaking: Safari can drop the next utterance.
+- iPhone date wheels send `change` on every turn: never redraw the sheet holding a focused date input (the
+  set-up guide waits for `blur`), or the picker closes mid-choice.
 - Saving: `store.kind` is `gas` (served by the Google Sheet's web app), `sheet` (the home server, or a Sheet
   or home server reached by address and token) or `device`. A save names the version it started from
   (`base`); if another screen saved first, the home server (409) or the Sheet (`error: "conflict"`) sends back
