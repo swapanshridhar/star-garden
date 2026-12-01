@@ -131,6 +131,9 @@ Search `src/app.html` for these:
   as the start page does.
 - Install options are offered easiest first everywhere (README, docs/install.md, the set-up guide, Saving and
   backup): just this screen, then a Google Sheet, then a home server. Keep that order.
+- `smooth(fn)` runs a screen change inside a View Transition (a short cross-fade) where the browser has one, and
+  plainly elsewhere or with reduced motion: used for the set-up guide's steps and closing. Keep `say()` outside it
+  (the callback runs after an iPhone's tap permission has passed), and don't use it for a child's taps.
 - The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.
   Children, Jobs and Rewards are per child (`wzKidTabs()`); `wz.fresh` holds the children whose jobs are
   still the suggestions, so changing their age stage swaps them.
