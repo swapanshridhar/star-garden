@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Put Star Garden on your tablet</title>
 <meta name="description" content="Three steps to put Star Garden, a free picture routine chart for children, on a tablet or phone. Nothing to download, no account.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Star Garden">
+<meta property="og:title" content="Put Star Garden on your tablet">
+<meta property="og:description" content="A free picture chart for children's routines. Three steps, no download, no account, no ads.">
+<meta property="og:url" content="https://swapanshridhar.github.io/star-garden/start/">
+<meta property="og:image" content="https://swapanshridhar.github.io/star-garden/demo/get-started-poster.jpg">
+<meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../demo/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
 <!-- The page to send someone who isn't technical: three steps for one tablet or phone, the right ones for their
@@ -20,6 +28,7 @@
   p, li { font-size: 19px; font-weight: 700; color: var(--soft); line-height: 1.45; margin: 0; }
   b { color: var(--ink); }
   .tabs { display: flex; gap: 8px; }
+  .tabs { flex-wrap: wrap; }
   .tabs button { flex: 1; font: 800 17px Nunito, sans-serif; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 12px 10px; cursor: pointer; }
   .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -48,11 +57,12 @@
   <p>A free picture chart that helps young children through their morning, day and bedtime. About two minutes, nothing to download, no account.</p>
 
   <p class="note" id="inapp" hidden>This page opened inside another app. Open it in <b id="inappBrowser">your browser</b> first: tap <b>⋯</b> or the compass at the top or bottom, then <b>Open in Safari</b> or <b>Open in browser</b>.</p>
-  <div class="note qrbox" id="desk" hidden><img src="qr.svg" alt="QR code for this page" width="150" height="150"><p>You're on a computer. Open this page <b>on the tablet or phone</b> the children will use: point its camera at this code, or type <b>swapanshridhar.github.io/star-garden/start</b>.</p></div>
+  <div class="note qrbox" id="desk" hidden><img src="qr.svg" alt="QR code for this page" width="150" height="150"><p><b>For a tablet or phone,</b> point its camera at this code to open these steps there. To use Star Garden on this computer instead, follow the <b>Computer</b> steps below.</p></div>
 
   <div class="tabs" role="group" aria-label="Which device?">
     <button type="button" data-os="apple" aria-pressed="false">iPad / iPhone</button>
-    <button type="button" data-os="android" aria-pressed="false">Android</button>
+    <button type="button" data-os="android" aria-pressed="false">Android phone / tablet</button>
+    <button type="button" data-os="computer" aria-pressed="false">Computer</button>
   </div>
 
   <ol data-os="apple">
@@ -77,7 +87,19 @@
     <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the home screen and open it. Set it up: your child's name and age, then pick the jobs.</p></li>
   </ol>
 
-  <p class="note done"><b>That's it.</b> It opens full screen like an app, even without the internet. The stars and settings stay on that tablet. If you delete the icon, they go with it.</p>
+  <ol data-os="computer" hidden>
+    <li data-n="1"><h2>Open it</h2><p>On the laptop or computer, click the button below. It works in any browser as it is.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="2"><h2>Install it (if you like)</h2><p>It then gets its own window and icon. Do this before setting anything up.</p>
+      <div class="ways">
+        <p data-b="chrome"><b>In Chrome:</b> click <b>Install</b> when Star Garden offers it, or the install icon at the right end of the address bar. Or <span class="key">⋮</span> → <b>Cast, save and share</b> → <b>Install page as app</b>.</p>
+        <p data-b="edge"><b>In Edge:</b> click <b>Install</b> when Star Garden offers it, or <span class="key">•••</span> → <b>Apps</b> → <b>Install this site as an app</b>.</p>
+        <p data-b="safari"><b>In Safari on a Mac:</b> <b>File</b> → <b>Add to Dock</b>.</p>
+        <p data-b="firefox"><b>In Firefox:</b> it can't install it, but it works in a tab: bookmark the page. To install it, open the link in Chrome or Edge.</p>
+      </div></li>
+    <li data-n="3"><h2>Open it and set it up</h2><p>Open <b>Star Garden</b> from the Dock, the Start menu or the desktop (or your bookmark), then set it up: your child's name and age, then pick the jobs.</p></li>
+  </ol>
+
+  <p class="note done"><b>That's it.</b> It opens full screen like an app, even without the internet. The stars and settings stay on that tablet (or computer). If you delete the icon, they go with it.</p>
 
   <div class="qrbox" id="share"><img src="qr.svg" alt="QR code for this page" width="120" height="120"><p><b>Another tablet too?</b> Point its camera at this code to open these steps there.</p></div>
 
@@ -91,14 +113,17 @@
     document.querySelectorAll("[data-os]").forEach((el) => el.tagName === "BUTTON" ? el.setAttribute("aria-pressed", el.dataset.os === os) : (el.hidden = el.dataset.os !== os));
   };
   document.querySelectorAll("button[data-os]").forEach((b) => b.addEventListener("click", () => show(b.dataset.os)));
-  show(android ? "android" : "apple");
+  const computer = !apple && !android && !matchMedia("(pointer: coarse)").matches;
+  show(android ? "android" : computer ? "computer" : "apple");
   // Which browser this is, so the steps can name its own buttons. iPhone browsers all say "Safari" in their name,
   // so the others are told apart by their own marks (CriOS is Chrome).
   const browser = apple ? (/CriOS/.test(ua) ? "chrome" : /FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|YaBrowser|Brave/.test(ua) ? "other" : "safari")
     : android ? (/SamsungBrowser/.test(ua) ? "samsung" : /Firefox|EdgA|OPR\/|DuckDuckGo|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|; wv\)/.test(ua) ? "other" : /Chrome\//.test(ua) ? "chrome" : "other")
+    : computer ? (/Edg\//.test(ua) ? "edge" : /Firefox\//.test(ua) ? "firefox" : /Chrome\//.test(ua) ? "chrome" : /Safari\//.test(ua) && /Macintosh/.test(ua) ? "safari" : "chrome")
     : null;
-  // On the device itself, show just that browser's steps (the others a tap away); on a computer, show them all.
-  if (browser) document.querySelectorAll(`ol[data-os="${apple ? "apple" : "android"}"] .ways`).forEach((w) => {
+  // Show just this browser's steps, the others a tap away. On a phone or tablet viewing the computer steps (or the
+  // other way round), all of them show.
+  if (browser) document.querySelectorAll(`ol[data-os="${apple ? "apple" : android ? "android" : "computer"}"] .ways`).forEach((w) => {
     const mine = w.querySelector(`[data-b="${browser}"]`);
     if (!mine) return;
     mine.classList.add("mine"); w.prepend(mine);
@@ -113,7 +138,7 @@
   if (/Instagram|FBAN|FBAV|LinkedInApp|Line\/|Snapchat|TikTok|musical_ly/.test(ua)) {
     document.getElementById("inapp").hidden = false;
     document.getElementById("inappBrowser").textContent = apple ? "Safari" : "Chrome";
-  } else if (!apple && !android && !matchMedia("(pointer: coarse)").matches) {
+  } else if (computer) {
     // on a computer the code goes to the top, where it's the first thing to do
     document.getElementById("desk").hidden = false; document.getElementById("share").hidden = true;
   }

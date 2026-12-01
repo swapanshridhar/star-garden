@@ -3974,7 +3974,9 @@ function installHint() {
   if (installEvt) return "Install it, and it opens full screen with its own icon, like an app.";
   if (appleTouch()) return `To install it: ${appleAdd()}.`;
   if (/Android/.test(navigator.userAgent)) { const how = androidAdd(); return `To install it: ${how}.`; }
-  return "Add it to the home screen from the browser's menu.";
+  if (macSafari()) return "To install it: File → <b>Add to Dock</b>.";
+  if (desktopFirefox()) return "Firefox can't install it as an app, but it works here: bookmark this page. To install it, open it in Chrome or Edge.";
+  return "Install it from the browser's menu, if it offers that.";
 }
 // How to add it to the Home Screen in this iPhone or iPad browser (every one of them can, since iOS 16.4; Chrome's
 // Share is at the top right, the others keep it in their menu).
@@ -3991,12 +3993,16 @@ function androidAdd() {
   if (/Chrome\//.test(ua) && !/EdgA|OPR\/|YaBrowser|; wv\)/.test(ua)) return "tap ⋮ at the top right, then <b>Add to Home screen</b> or <b>Install app</b>";
   return "look in the browser's menu for <b>Install</b> or <b>Add to Home screen</b>";
 }
+// Safari on a Mac installs through File → Add to Dock, and that copy keeps its own data too; Firefox can't install.
+const macSafari = () => !appleTouch() && /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg\/|Firefox/.test(navigator.userAgent);
+const desktopFirefox = () => /Firefox\//.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent);
 // On an iPad or iPhone the Home Screen copy keeps its own data, apart from Safari's, so a family that sets up in
 // Safari and then adds the icon would find the icon's copy empty. So the guide asks for the icon first.
 function installFirst() {
   if (installed() || store.kind !== "device") return "";
   if (appleTouch()) { const how = appleAdd(); return `<div class="wzfirst"><b>📲 First, put it on your Home Screen</b><p>${how[0].toUpperCase() + how.slice(1)}. Then open Star Garden from its new icon and set it up there. The icon keeps its own copy, so anything set up here in the browser won't carry over.</p></div>`; }
   if (installEvt) return `<div class="wzfirst"><b>📲 Install it first, and it opens like an app</b>${installRow()}</div>`;
+  if (macSafari()) return `<div class="wzfirst"><b>📲 To install it, do it first</b><p>Choose <b>File</b> → <b>Add to Dock</b>, then open Star Garden from the Dock and set it up there: it keeps its own copy, apart from Safari's. Or just carry on here.</p></div>`;
   if (/Android/.test(navigator.userAgent)) { const how = androidAdd(); return `<div class="wzfirst"><b>📲 Put it on your home screen</b><p>${how[0].toUpperCase() + how.slice(1)}. It then opens like an app, with its own icon.</p></div>`; }
   return "";
 }
