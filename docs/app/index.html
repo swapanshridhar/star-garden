@@ -4019,7 +4019,7 @@ function installHint() {
 // Share is at the top right, the others keep it in their menu).
 function appleAdd() {
   const ua = navigator.userAgent;
-  if (/CriOS/.test(ua)) return "tap Share ⬆️ at the top right, then <b>Add to Home Screen</b> (under <b>View More</b> if you don't see it), then <b>Add</b>";
+  if (/CriOS/.test(ua)) return "tap Share ⬆️ at the top right (or in the ••• menu), then <b>Add to Home Screen</b> (under <b>View More</b> if you don't see it), then <b>Add</b>";
   if (/FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|YaBrowser|Brave/.test(ua)) return "find Share in this browser's menu, then <b>Add to Home Screen</b> (under <b>View More</b> if you don't see it), then <b>Add</b> (or open this page in Safari)";
   return "tap Share ⬆️ (on an iPhone it may be under •••), then <b>Add to Home Screen</b> (under <b>View More</b> if you don't see it), then <b>Add</b>";
 }

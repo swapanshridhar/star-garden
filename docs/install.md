@@ -23,7 +23,7 @@ code on it from another screen). It shows these steps for the device and browser
 same link.
 
 - **iPad or iPhone:** Share → **Add to Home Screen** (under *View More* on iOS 26) → **Add**, then open it from the new icon and set it up
-  there. In Safari, Share may be inside •••; in Chrome it's at the top right; in other browsers, in the menu. Do
+  there. In Safari, Share may be inside •••; in Chrome it's at the top right (or in its ••• menu); in other browsers, in the menu. Do
   this first: on Apple devices the Home Screen copy keeps its own data, apart from the browser's, so anything set
   up in the browser stays behind. The set-up guide says so too.
 - **Android (Chrome):** tap **Install** when Star Garden offers it, or ⋮ menu → **Add to Home screen** (or
