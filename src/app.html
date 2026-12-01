@@ -414,6 +414,9 @@ button.bed:active { transform: translateY(2px); }
 .avs button { width: 46px; height: 46px; font-size: 26px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); }
 .avs button[aria-pressed="true"] { border-color: var(--ink); background: var(--sun-soft); }
 .avs .avup { padding: 2px; overflow: hidden; }
+.photorow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 2px; }
+.pbtn.photobtn { background: var(--sun-soft); border: 2px dashed var(--ink); font-weight: 800; padding: 12px 18px; }
+.avsel { width: 52px; height: 52px; border-radius: 14px; overflow: hidden; border: 2px solid var(--ink); display: inline-flex; }
 .avs .avup .avimg { border-radius: 10px; }
 .ptabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .ptabs button { border: 2px solid var(--line); background: var(--paper); border-radius: 12px; padding: 8px 12px; font-weight: 800; }
@@ -1786,14 +1789,18 @@ function bestVoice() {
   voicePick = vs.sort((a, b) => rank(a) - rank(b))[0];
   return voicePick;
 }
+let spokeAt = 0;
 function say(text) {
   if (!state.settings.sound || !text) return;
   if (!("speechSynthesis" in window)) return;
   try {
-    speechSynthesis.cancel();
+    // Safari can drop an utterance spoken straight after cancel(), so cancel only when something is speaking
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    if (speechSynthesis.paused) speechSynthesis.resume();
     const u = new SpeechSynthesisUtterance(text), v = bestVoice();
     if (v) { u.voice = v; u.lang = v.lang; }
     u.rate = speechRate(); u.pitch = 1.05;
+    u.onstart = () => { spokeAt = Date.now(); };
     speechSynthesis.speak(u);
   } catch {}
 }
@@ -2474,13 +2481,11 @@ function renderParent() {
         const st = stageFor(a.y);
         return `${a.y} ${a.y === 1 ? "year" : "years"}${a.m ? `, ${a.m} ${a.m === 1 ? "month" : "months"}` : ""} old.${st !== kid.age ? ` The ${AGES[st].label} stage might fit now; pick it above if you agree.` : ""} On the birthday the screen says "Happy birthday" and celebrates.`;
       })()}</p>
-      <div class="avs"><button class="avup" data-act="photo-pick" aria-pressed="${!!kid.photo}" aria-label="${kid.photo ? "Change the photo" : "Use a photo"}">${kid.photo ? avHTML(kid) : "📷"}</button>${AVATARS.map((a) => `<button data-act="avatar" data-v="${a}" aria-pressed="${!kid.photo && kid.avatar === a}">${a}</button>`).join("")}</div>
+      ${avatarChoice(kid)}
       <input type="file" id="pPhoto" data-f="photo" accept="image/*" hidden>
       <div class="frow" style="align-items:center"><span class="small">Colour</span><div class="swatches">${PALETTE.map(([cid, cname, bg, edge]) => `<button class="sw" data-act="kid-color" data-v="${cid}" aria-pressed="${colorOf(kid)[0] === cid}" aria-label="${cname}" title="${cname}" style="background:${bg};border-color:${edge}"></button>`).join("")}</div></div>
       <div class="codes"><span class="small">Secret picture</span><button class="off" data-act="code-set" data-v="" aria-pressed="${!kid.code}">Off</button>${CODES.map((c) => `<button data-act="code-set" data-v="${c}" aria-pressed="${kid.code === c}">${c}</button>`).join("")}</div>
       <p class="small">${kid.code ? `Before ticking a job, ${esc(firstName(kid))} taps ${kid.code} out of four pictures, so a brother or sister can't tick it for them. Show ${esc(firstName(kid))} this picture now. It's asked again after ${CODE_MINUTES} minutes without a tick, or when another child takes a turn.` : `Optional, best from about age 5: a picture ${esc(firstName(kid))} taps before ticking a job, so a brother or sister can't tick it for them.`}</p>
-      ${kid.photo ? `<div class="frow"><button class="pbtn" data-act="photo-pick">Change photo</button><button class="pbtn" data-act="photo-del">Remove photo</button></div>`
-        : `<p class="small">📷 Tap the camera to use a photo of ${esc(firstName(kid))} instead of an animal. It's made small and saved with the rest of Star Garden, so every screen shows it.</p>`}
       ${state.kids.length > 1 ? (confirmBox("kid-del", `Remove ${esc(kid.name)} and all their stars, stickers and history? This can't be undone.`, "kid-del-yes", "Remove", true) || `<div class="frow"><button class="pbtn danger" data-act="kid-del">Remove ${esc(kid.name)}</button></div>`) : ""}
     </section>
     <section class="psec">
@@ -3275,9 +3280,9 @@ function renderWelcome(top) {
       </div>
       <p class="small">${a ? `${a.y} ${a.y === 1 ? "year" : "years"} old, so <b>${AGES[stageFor(a.y)].label} · ${AGES[stageFor(a.y)].name}</b> is picked below. Choose another stage if it suits ${name} better.` : "Add the birthday and the right stage below is picked for you. On the day, the screen says happy birthday."}</p>
       <h3>Picture on the screen</h3>
-      <div class="avs"><button class="avup" data-act="photo-pick" aria-pressed="${!!kid.photo}" aria-label="${kid.photo ? "Change the photo" : "Use a photo"}">${kid.photo ? avHTML(kid) : "📷"}</button>${AVATARS.map((v) => `<button data-act="avatar" data-v="${v}" aria-pressed="${!kid.photo && kid.avatar === v}">${v}</button>`).join("")}</div>
+      ${avatarChoice(kid)}
       <input type="file" id="pPhoto" data-f="photo" accept="image/*" hidden>
-      <p class="small">📷 A photo, or an animal. With more than one child, this is the face they tap to switch to their own jobs.</p>
+      <p class="small">With more than one child, this is the face they tap to switch to their own jobs.</p>
       <h3>Colour</h3>
       <div class="swatches">${PALETTE.map(([cid, cname, bg, edge]) => `<button class="sw" data-act="kid-color" data-v="${cid}" aria-pressed="${colorOf(kid)[0] === cid}" aria-label="${cname}" title="${cname}" style="background:${bg};border-color:${edge}"></button>`).join("")}</div>
       <p class="small">The screen turns this soft colour when it's ${name}'s turn, so children see at a glance whose jobs are showing.</p>
@@ -3484,7 +3489,16 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "code-set": if (b.dataset.v) kid.code = b.dataset.v; else delete kid.code; unlocked = { kid: null, at: 0 }; save(); renderParent(); break;
-    case "say-name": say(`Hi ${spokenName()}! Great job, ${spokenName()}!`); break;
+    case "say-name": {
+      // speech needs no permission, but an iPhone on silent, or with the volume down, says nothing; say so
+      const asked = Date.now(), row = b.parentElement;
+      say(`Hi ${spokenName()}! Great job, ${spokenName()}!`);
+      setTimeout(() => {
+        if (spokeAt >= asked || !b.isConnected || (row.nextElementSibling && row.nextElementSibling.classList.contains("sayhint"))) return;
+        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${!state.settings.sound ? "Sound is off: turn it on in Screen and sound." : !("speechSynthesis" in window) ? "This browser can't read aloud; try Chrome or Safari." : appleTouch() ? "Check the iPhone or iPad isn't on silent (the switch or Control Centre) and turn the volume up, then tap Hear it again." : "Turn the volume up, then tap Hear it again."}</p>`);
+      }, 2500);
+      break;
+    }
     case "kid-color": kid.color = b.dataset.v; save(); render(); renderParent(); break;
     case "undo": toggle(id); break;
     case "shop": openShop(); break;
@@ -3834,7 +3848,13 @@ document.addEventListener("input", (e) => {
 // a new job or reward named by a grown-up gets a picture from its name, until someone picks one
 document.addEventListener("change", (e) => {
   const el = e.target, f = el.dataset && el.dataset.f;
-  if (f === "bday" && wz && !$("#welcome").hidden) { const a = ageOf(); if (a) setStage(stageFor(a.y)); renderWelcome(); return; }
+  if (f === "bday" && wz && !$("#welcome").hidden) {
+    // iPhone's date wheels send a change on every turn, and redrawing the guide would close them mid-choice,
+    // so the guide catches up when the picker closes
+    const done = () => { const a = ageOf(); if (a) setStage(stageFor(a.y)); renderWelcome(); };
+    if (document.activeElement === el) el.addEventListener("blur", done, { once: true }); else done();
+    return;
+  }
   if (f === "rw-label" && SCREENY.test(el.value)) renderParent(); // shows the screen-time note
   if (f !== "label" && f !== "rw-label") return;
   const t = f === "label" ? rawTasks(parentTab).find((x) => x.id === el.dataset.id) : K().rewards.find((x) => x.id === el.dataset.id);
@@ -3957,6 +3977,17 @@ const installed = () => matchMedia("(display-mode: standalone)").matches || navi
 const appleTouch = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 // ask the browser not to clear this screen's data when space runs low (granted quietly to installed apps)
 const keepData = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch {} };
+// A child's picture: a photo, offered as its own button so it isn't mistaken for one more animal, or an animal.
+function avatarChoice(kid) {
+  const who = unnamed(kid) ? "your child" : esc(firstName(kid));
+  const animals = AVATARS.map((a) => `<button data-act="avatar" data-v="${a}" aria-pressed="${!kid.photo && kid.avatar === a}">${a}</button>`).join("");
+  return kid.photo
+    ? `<div class="photorow"><span class="avsel">${avHTML(kid)}</span><button class="pbtn" data-act="photo-pick">📷 Change photo</button><button class="pbtn" data-act="photo-del">Remove photo</button></div>
+       <p class="small">Or go back to an animal:</p><div class="avs">${animals}</div>`
+    : `<div class="photorow"><button class="pbtn photobtn" data-act="photo-pick">📷 Use a photo of ${who}</button></div>
+       <p class="small">Or pick an animal:</p><div class="avs">${animals}</div>
+       <p class="small">A photo is made small and saved with the rest of Star Garden, so every screen shows it.</p>`;
+}
 function installHint() {
   if (installed()) return "It's installed on this screen.";
   if (justInstalled) return "Installed: open it from the home screen next time.";
