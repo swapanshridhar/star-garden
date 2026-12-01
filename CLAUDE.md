@@ -123,6 +123,8 @@ Search `src/app.html` for these:
   `installFirst()` heads the set-up guide's Welcome step until it's installed: on Apple devices the Home Screen copy
   keeps its own data apart from Safari's, so the icon must come before set-up. `docs/start/` is the three-step
   page to send someone for one tablet or phone; keep its steps in step with `installHint()`.
+  `appleAdd()`/`androidAdd()` word the home-screen steps for the browser in use (Safari, Chrome, Samsung Internet, others),
+  as the start page does.
 - Install options are offered easiest first everywhere (README, docs/install.md, the set-up guide, Saving and
   backup): just this screen, then a Google Sheet, then a home server. Keep that order.
 - The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.

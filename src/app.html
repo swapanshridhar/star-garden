@@ -3961,15 +3961,33 @@ function installHint() {
   if (installed()) return "It's installed on this screen.";
   if (justInstalled) return "Installed: open it from the home screen next time.";
   if (installEvt) return "Install it, and it opens full screen with its own icon, like an app.";
-  if (appleTouch()) return "To install it: tap Share, then <b>Add to Home Screen</b>.";
+  if (appleTouch()) return `To install it: ${appleAdd()}.`;
+  if (/Android/.test(navigator.userAgent)) { const how = androidAdd(); return `To install it: ${how}.`; }
   return "Add it to the home screen from the browser's menu.";
+}
+// How to add it to the Home Screen in this iPhone or iPad browser (every one of them can, since iOS 16.4; Chrome's
+// Share is at the top right, the others keep it in their menu).
+function appleAdd() {
+  const ua = navigator.userAgent;
+  if (/CriOS/.test(ua)) return "tap Share ⬆️ at the top right, then <b>Add to Home Screen</b>, then <b>Add</b>";
+  if (/FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|YaBrowser|Brave/.test(ua)) return "find Share in this browser's menu, then <b>Add to Home Screen</b>, then <b>Add</b> (or open this page in Safari)";
+  return "tap Share ⬆️ (on an iPhone it may be under •••), then <b>Add to Home Screen</b>, then <b>Add</b>";
+}
+// The same on Android when the browser hasn't offered its own Install (yet: Chrome offers it a moment after loading).
+function androidAdd() {
+  const ua = navigator.userAgent;
+  if (/SamsungBrowser/.test(ua)) return "tap the install icon ⬇ in the address bar, or ☰ → <b>Add page to</b> → <b>Home screen</b>";
+  if (/Chrome\//.test(ua) && !/EdgA|OPR\/|YaBrowser|; wv\)/.test(ua)) return "tap ⋮ at the top right, then <b>Add to Home screen</b> or <b>Install app</b>";
+  return "look in the browser's menu for <b>Install</b> or <b>Add to Home screen</b>";
 }
 // On an iPad or iPhone the Home Screen copy keeps its own data, apart from Safari's, so a family that sets up in
 // Safari and then adds the icon would find the icon's copy empty. So the guide asks for the icon first.
 function installFirst() {
   if (installed() || store.kind !== "device") return "";
-  if (appleTouch()) return `<div class="wzfirst"><b>📲 First, put it on your Home Screen</b><p>Tap Share <span aria-hidden="true">⬆️</span> (on an iPhone it may be under •••), then <b>Add to Home Screen</b>, then <b>Add</b>. Then open Star Garden from its new icon and set it up there. The icon keeps its own copy, so anything set up here in Safari won't carry over.</p></div>`;
-  return installEvt ? `<div class="wzfirst"><b>📲 Install it first, and it opens like an app</b>${installRow()}</div>` : "";
+  if (appleTouch()) { const how = appleAdd(); return `<div class="wzfirst"><b>📲 First, put it on your Home Screen</b><p>${how[0].toUpperCase() + how.slice(1)}. Then open Star Garden from its new icon and set it up there. The icon keeps its own copy, so anything set up here in the browser won't carry over.</p></div>`; }
+  if (installEvt) return `<div class="wzfirst"><b>📲 Install it first, and it opens like an app</b>${installRow()}</div>`;
+  if (/Android/.test(navigator.userAgent)) { const how = androidAdd(); return `<div class="wzfirst"><b>📲 Put it on your home screen</b><p>${how[0].toUpperCase() + how.slice(1)}. It then opens like an app, with its own icon.</p></div>`; }
+  return "";
 }
 function installRow() {
   if (installed()) return "";

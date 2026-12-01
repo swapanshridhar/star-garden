@@ -29,6 +29,9 @@
   .go { display: inline-block; margin-top: 10px; font: 700 20px Fredoka, sans-serif; color: var(--paper); background: var(--ink); text-decoration: none; border-radius: 999px; padding: 13px 24px; }
   .key { display: inline-block; font: 800 16px Nunito, sans-serif; color: var(--ink); background: #F3EEE3; border: 1px solid var(--line); border-radius: 8px; padding: 0 7px; white-space: nowrap; }
   .key svg { width: 15px; height: 15px; vertical-align: -2px; }
+  .ways { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .ways p.mine { background: #FFF6E0; border-radius: 12px; padding: 8px 10px; margin: 0 -10px; }
+  .others { font: 800 16px Nunito, sans-serif; color: var(--ink); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; text-align: left; }
   .note { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 18px; padding: 12px 16px; }
   .done { background: #E6F4EA; border-color: #8CCB9B; }
   [hidden] { display: none !important; }
@@ -53,14 +56,24 @@
   </div>
 
   <ol data-os="apple">
-    <li data-n="1"><h2>Open it in Safari</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
-    <li data-n="2"><h2>Add it to your Home Screen</h2><p>Before setting anything up: tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> (on an iPhone it may be inside <span class="key">•••</span>), then <b>Add to Home Screen</b> (scroll down if you don't see it), then <b>Add</b>.</p></li>
-    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the Home Screen and open it. Set it up <b>there</b>: your child's name and age, then pick the jobs. Anything set up in Safari instead won't carry over to the icon.</p></li>
+    <li data-n="1"><h2>Open it</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="2"><h2>Add it to your Home Screen</h2><p>Do this before setting anything up.</p>
+      <div class="ways">
+        <p data-b="safari"><b>In Safari:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> (on an iPhone it may be inside <span class="key">•••</span>), then <b>Add to Home Screen</b> (scroll down if you don't see it), then <b>Add</b>.</p>
+        <p data-b="chrome"><b>In Chrome:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> at the top right, then <b>Add to Home Screen</b>, then <b>Add</b>.</p>
+        <p data-b="other"><b>In another browser:</b> look in its menu for <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span>, then <b>Add to Home Screen</b>. Can't find it? Open the link in Safari instead.</p>
+      </div></li>
+    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the Home Screen and open it. Set it up <b>there</b>: your child's name and age, then pick the jobs. Anything set up in the browser instead won't carry over to the icon.</p></li>
   </ol>
 
   <ol data-os="android" hidden>
-    <li data-n="1"><h2>Open it in Chrome</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
-    <li data-n="2"><h2>Install it</h2><p>Tap <b>Install</b> when Star Garden offers it. If you don't see it: tap <span class="key">⋮</span> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</p></li>
+    <li data-n="1"><h2>Open it</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="2"><h2>Install it</h2>
+      <div class="ways">
+        <p data-b="chrome"><b>In Chrome:</b> tap <b>Install</b> when Star Garden offers it. Don't see it? Tap <span class="key">⋮</span> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</p>
+        <p data-b="samsung"><b>In Samsung Internet:</b> tap <b>Install</b> when Star Garden offers it, or the install icon <span class="key">⬇</span> in the address bar. Don't see either? Tap <span class="key">☰</span> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.</p>
+        <p data-b="other"><b>In another browser:</b> look in its menu for <b>Install</b> or <b>Add to Home screen</b>. Can't find it? Open the link in Chrome instead.</p>
+      </div></li>
     <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the home screen and open it. Set it up: your child's name and age, then pick the jobs.</p></li>
   </ol>
 
@@ -79,6 +92,23 @@
   };
   document.querySelectorAll("button[data-os]").forEach((b) => b.addEventListener("click", () => show(b.dataset.os)));
   show(android ? "android" : "apple");
+  // Which browser this is, so the steps can name its own buttons. iPhone browsers all say "Safari" in their name,
+  // so the others are told apart by their own marks (CriOS is Chrome).
+  const browser = apple ? (/CriOS/.test(ua) ? "chrome" : /FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|YaBrowser|Brave/.test(ua) ? "other" : "safari")
+    : android ? (/SamsungBrowser/.test(ua) ? "samsung" : /Firefox|EdgA|OPR\/|DuckDuckGo|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|; wv\)/.test(ua) ? "other" : /Chrome\//.test(ua) ? "chrome" : "other")
+    : null;
+  // On the device itself, show just that browser's steps (the others a tap away); on a computer, show them all.
+  if (browser) document.querySelectorAll(`ol[data-os="${apple ? "apple" : "android"}"] .ways`).forEach((w) => {
+    const mine = w.querySelector(`[data-b="${browser}"]`);
+    if (!mine) return;
+    mine.classList.add("mine"); w.prepend(mine);
+    const rest = [...w.querySelectorAll("p:not(.mine)")];
+    rest.forEach((p) => (p.hidden = true));
+    const more = document.createElement("button");
+    more.type = "button"; more.className = "others"; more.textContent = "Using a different browser?";
+    more.onclick = () => { rest.forEach((p) => (p.hidden = false)); more.remove(); };
+    w.append(more);
+  });
   // Apps such as Instagram, Facebook and LinkedIn open links in their own viewer, which can't add to the Home Screen.
   if (/Instagram|FBAN|FBAV|LinkedInApp|Line\/|Snapchat|TikTok|musical_ly/.test(ua)) {
     document.getElementById("inapp").hidden = false;
