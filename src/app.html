@@ -2632,8 +2632,8 @@ function renderParent() {
         ["home", "🏠", "Home server", "SQLite plus CSV files on your own computer. Home Wi-Fi only, and no Google."],
       ].map(([k, ic, nm, d]) => { const on = k === "home" ? store.kind === "sheet" && remoteName() === "home server" : k === "gas" ? store.kind === "gas" || (store.kind === "sheet" && remoteName() === "Google Sheet") : store.kind === k; return `<div class="store${on ? " on" : ""}"><b>${on ? "✓ " : ""}${ic} ${nm}</b><span>${d}</span></div>`; }).join("")}</div>
       ${storageLinks() ? `<div class="frow">${storageLinks()}</div>` : ""}
-      ${store.kind === "gas" || (store.kind === "sheet" && remoteName() === "Google Sheet") ? "" : `<details class="howto"${store.kind === "sheet" ? " open" : ""}>
-        <summary>📊 Share it with your phones through a Google Sheet</summary>
+      ${store.kind === "gas" || (store.kind === "sheet" && remoteName() === "Google Sheet") ? "" : `<details class="howto"${store.kind === "device" ? " open" : ""}>
+        <summary>📊 ${store.kind === "device" ? "Share it with your phones through a Google Sheet" : "Moving to a Google Sheet instead"}</summary>
         <ol>
           <li>Set up a Sheet in your own Google Drive: about 5 minutes (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>). Nothing here changes while you do.</li>
           <li>In the Sheet, choose <b>Star Garden → Connect a screen</b> and open its link on this screen. Or paste the Sheet's web app address and token below and press <b>Connect</b>.</li>
@@ -3443,7 +3443,7 @@ document.addEventListener("click", async (e) => {
     case "join-no": joinOffer = null; notice = ""; closeAll(); wzChecked = false; maybeWelcome(); break;
     case "empty-fresh": state = normalize(null); setBase(null); pendingLog = []; persistLog(); cacheLocal(); closeAll(); render(); wzChecked = false; maybeWelcome(); break;
     case "empty-keep": closeAll(); state.updated = Date.now(); cacheLocal(); dirty = true; flush(); break;
-    case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); ev.userChoice.then((c) => { if (c.outcome === "accepted") keepData(); else installEvt = ev; renderParent(); if (!$("#welcome").hidden) renderWelcome(); }).catch(() => {}); } break;
+    case "install": if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); ev.userChoice.then((c) => { if (c.outcome === "accepted") { justInstalled = true; keepData(); } else installEvt = ev; renderParent(); if (!$("#welcome").hidden) renderWelcome(); }).catch(() => {}); } break;
     case "join-copy": {
       const link = joinLink();
       try { await navigator.clipboard.writeText(link); notice = "Link copied. Send it to the phone, for example in a message to yourself."; }
@@ -3949,24 +3949,26 @@ document.addEventListener("keydown", (e) => {
 // Chrome and Edge offer an install prompt on an https:// page (GitHub Pages, or a home server behind HTTPS);
 // Safari on iPad and iPhone has Share → Add to Home Screen instead. Installed, it opens full screen with its
 // own icon, and the offline helper (sw.js) lets it open without the internet.
-let installEvt = null;
+let installEvt = null, justInstalled = false;
 const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const appleTouch = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 // ask the browser not to clear this screen's data when space runs low (granted quietly to installed apps)
 const keepData = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch {} };
 function installHint() {
   if (installed()) return "It's installed on this screen.";
+  if (justInstalled) return "Installed: open it from the home screen next time.";
   if (installEvt) return "Install it, and it opens full screen with its own icon, like an app.";
   if (appleTouch()) return "To install it: tap Share, then <b>Add to Home Screen</b>.";
   return "Add it to the home screen from the browser's menu.";
 }
 function installRow() {
   if (installed()) return "";
+  if (justInstalled) return `<p class="small">📲 Installed: open Star Garden from the home screen next time.</p>`;
   return installEvt ? `<div class="frow"><button class="pbtn primary" data-act="install">📲 Install Star Garden on this screen</button></div><p class="small">It gets its own icon and opens full screen, like an app, even without the internet. Its data stays where it is now.</p>`
     : `<p class="small">📲 ${installHint()}${location.protocol === "http:" && !/^(localhost|127\.|\[::1\])/.test(location.hostname) ? " Browsers only offer a full install on https:// addresses (see “HTTPS at home” in the install guide)." : ""}</p>`;
 }
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; if (!$("#parent").hidden) renderParent(); if (!$("#welcome").hidden) renderWelcome(); });
-addEventListener("appinstalled", () => { installEvt = null; keepData(); });
+addEventListener("appinstalled", () => { installEvt = null; justInstalled = true; keepData(); if (!$("#parent").hidden) renderParent(); if (!$("#welcome").hidden) renderWelcome(); });
 if ("serviceWorker" in navigator && isSecureContext && !/googleusercontent\.com$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (installed()) keepData();
 
