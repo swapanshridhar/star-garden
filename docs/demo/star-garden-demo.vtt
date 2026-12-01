@@ -1,222 +1,164 @@
 WEBVTT
 
-1
-00:00:00.350 --> 00:00:01.155
+00:00:00.350 --> 00:00:01.116
 Hi, I'm Swapan.
 
-2
-00:00:01.155 --> 00:00:04.618
+00:00:01.116 --> 00:00:04.411
 This is Star Garden: a picture routine chart for young children,
 
-3
-00:00:04.618 --> 00:00:07.918
+00:00:04.411 --> 00:00:07.552
 made for a tablet on the wall, and the phones in your pocket.
 
-4
-00:00:09.169 --> 00:00:12.672
+00:00:08.803 --> 00:00:12.093
 Children tap a picture when they finish a job, hear it cheered,
 
-5
-00:00:12.672 --> 00:00:16.120
+00:00:12.093 --> 00:00:15.330
 earn stars and stickers, and grow a flower for every good day.
 
-6
-00:00:16.120 --> 00:00:20.624
-It's free and open source, it runs on your own computer or your own Google Sheet,
+00:00:15.330 --> 00:00:18.312
+It's free and open source, it runs right in your browser,
 
-7
-00:00:20.624 --> 00:00:22.960
+00:00:18.312 --> 00:00:20.510
 and there are no accounts and no tracking.
 
-8
-00:00:24.211 --> 00:00:27.646
-Installing it takes three commands: clone the repository,
+00:00:21.761 --> 00:00:25.110
+Getting started takes one tap: open Star Garden in your browser,
 
-9
-00:00:27.646 --> 00:00:29.152
-and start it with Docker.
+00:00:25.110 --> 00:00:26.576
+and install it, like an app.
 
-10
-00:00:29.152 --> 00:00:32.843
-Your family's data stays in a small database on that computer.
+00:00:26.576 --> 00:00:29.713
+To share it with your phones, connect your own Google Sheet,
 
-11
-00:00:32.843 --> 00:00:33.438
-No Docker?
+00:00:29.713 --> 00:00:31.753
+or keep everything at home with Docker.
 
-12
-00:00:33.438 --> 00:00:36.712
-It also runs with plain Python, or from a Google Sheet.
-
-13
-00:00:37.963 --> 00:00:41.819
+00:00:33.003 --> 00:00:36.859
 Open the address on your tablet, and Star Garden explains how it works,
 
-14
-00:00:41.819 --> 00:00:44.371
+00:00:36.859 --> 00:00:39.411
 then sets everything up with you, step by step.
 
-15
-00:00:45.622 --> 00:00:47.978
+00:00:40.662 --> 00:00:43.018
 Add each child with a name and a birthday.
 
-16
-00:00:47.978 --> 00:00:51.512
+00:00:43.018 --> 00:00:46.552
 The birthday picks the right stage, anywhere from two to seven.
 
-17
-00:00:51.512 --> 00:00:55.551
+00:00:46.552 --> 00:00:50.591
 Pick a soft colour for each child, so the screen shows whose turn it is.
 
-18
-00:00:55.551 --> 00:00:57.626
+00:00:50.591 --> 00:00:52.666
 Add a brother or sister with one tap.
 
-19
-00:00:58.876 --> 00:01:01.795
+00:00:53.917 --> 00:00:56.835
 Each child starts with jobs suggested for their age.
 
-20
-00:01:01.795 --> 00:01:05.723
+00:00:56.835 --> 00:01:00.763
 Remove what you don't need, pick more from the list, or type your own.
 
-21
-00:01:05.723 --> 00:01:09.202
+00:01:00.763 --> 00:01:04.243
 Type put my shoes away, and it finds a shoe picture by itself.
 
-22
-00:01:10.453 --> 00:01:12.066
+00:01:05.494 --> 00:01:07.107
 Tap any picture to change it.
 
-23
-00:01:12.066 --> 00:01:14.542
+00:01:07.107 --> 00:01:09.583
 Search, browse almost four hundred pictures,
 
-24
-00:01:14.542 --> 00:01:16.962
+00:01:09.583 --> 00:01:12.002
 or take a photo of your child's own things.
 
-25
-00:01:16.962 --> 00:01:20.410
+00:01:12.002 --> 00:01:15.451
 Before they can read, that's the easiest picture to recognise.
 
-26
-00:01:21.661 --> 00:01:25.208
+00:01:16.702 --> 00:01:20.248
 Then choose what the stars buy, and what each reward costs.
 
-27
-00:01:25.208 --> 00:01:28.754
+00:01:20.248 --> 00:01:23.795
 Star Garden shows how many days of jobs each one will take.
 
-28
-00:01:30.004 --> 00:01:33.554
+00:01:25.044 --> 00:01:28.595
 Set your school days and your town for the weather, and you're done.
 
-29
-00:01:33.554 --> 00:01:37.366
+00:01:28.595 --> 00:01:32.406
 The last screen has a QR code to open the same Star Garden on your phone.
 
-30
-00:01:38.617 --> 00:01:39.900
+00:01:33.657 --> 00:01:34.940
 Here's a school morning.
 
-31
-00:01:39.900 --> 00:01:43.161
+00:01:34.940 --> 00:01:38.201
 The next job is big and clear, with a button to say I did it.
 
-32
-00:01:43.161 --> 00:01:45.567
+00:01:38.201 --> 00:01:40.607
 For instance, here's Maya brushing her teeth.
 
-33
-00:01:52.773 --> 00:01:54.197
+00:01:47.813 --> 00:01:49.237
 Every job is read aloud,
 
-34
-00:01:54.197 --> 00:01:57.459
+00:01:49.237 --> 00:01:52.499
 and finishing a part of the day earns the next sticker.
 
-35
-00:01:58.709 --> 00:02:01.760
+00:01:53.749 --> 00:01:56.800
 With more than one child, a wall tablet asks who's here,
 
-36
-00:02:01.760 --> 00:02:03.666
+00:01:56.800 --> 00:01:58.707
 and each child taps their own face.
 
-37
-00:02:03.666 --> 00:02:07.115
+00:01:58.707 --> 00:02:02.155
 The screen turns their colour, so they know the jobs are theirs.
 
-38
-00:02:07.115 --> 00:02:09.486
+00:02:02.155 --> 00:02:04.526
 Younger children get fewer, bigger pictures.
 
-39
-00:02:10.737 --> 00:02:11.801
+00:02:05.777 --> 00:02:06.841
 Stars fill a jar.
 
-40
-00:02:11.801 --> 00:02:13.888
+00:02:06.841 --> 00:02:08.928
 Children choose what to save for,
 
-41
-00:02:13.888 --> 00:02:17.619
+00:02:08.928 --> 00:02:12.659
 and a grown-up answers a quick sum to hand over the reward.
 
-42
-00:02:18.869 --> 00:02:23.684
+00:02:13.910 --> 00:02:18.724
 Everything can be changed later in the grown-up corner, behind that same sum: jobs,
 
-43
-00:02:23.684 --> 00:02:27.860
+00:02:18.724 --> 00:02:22.901
 timers, school days, rewards, bonus stars, a weekly review, and backups.
 
-44
-00:02:29.111 --> 00:02:33.231
+00:02:24.151 --> 00:02:28.271
 You can also print a weekly chart for the fridge, and a ticket for every reward,
 
-45
-00:02:33.231 --> 00:02:34.931
+00:02:28.271 --> 00:02:29.971
 right from the tablet or a phone.
 
-46
-00:02:36.183 --> 00:02:40.548
+00:02:31.223 --> 00:02:35.589
 And if you like, keep a real star jar too, with pom-poms or play coins.
 
-47
-00:02:40.548 --> 00:02:45.317
+00:02:35.589 --> 00:02:40.358
 Each evening, Star Garden asks to put the day's stars in, and after a reward,
 
-48
-00:02:45.317 --> 00:02:49.034
+00:02:40.358 --> 00:02:44.074
 to take its stars out, so the jar always matches the screen.
 
-49
-00:02:50.285 --> 00:02:55.983
+00:02:45.325 --> 00:02:51.023
 And once the evening starts, the screen dims, the sounds soften and the confetti stops,
 
-50
-00:02:55.983 --> 00:02:57.686
+00:02:51.023 --> 00:02:52.726
 to help wind down for bed.
 
-51
-00:02:58.938 --> 00:03:02.869
+00:02:53.978 --> 00:02:57.909
 And on a phone, it's the same Star Garden, always in sync with the tablet.
 
-52
-00:03:04.119 --> 00:03:06.347
+00:02:59.159 --> 00:03:01.388
 Star Garden is free and open source.
 
-53
-00:03:06.347 --> 00:03:09.103
+00:03:01.388 --> 00:03:04.144
 You'll find it on GitHub, at github dot com,
 
-54
-00:03:09.103 --> 00:03:11.671
+00:03:04.144 --> 00:03:06.712
 slash Swapan Shridhar, slash star garden.
 
-55
-00:03:11.671 --> 00:03:12.910
+00:03:06.712 --> 00:03:07.950
 Thanks for watching.
 
