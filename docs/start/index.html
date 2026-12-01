@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put Star Garden on your tablet</title>
+<meta name="description" content="Three steps to put Star Garden, a free picture routine chart for children, on a tablet or phone. Nothing to download, no account.">
+<link rel="icon" href="../demo/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap">
+<!-- The page to send someone who isn't technical: three steps for one tablet or phone, the right ones for their
+     device shown first. Keep it short; everything else is in install.md. -->
+<style>
+  :root { --paper: #FFF9EE; --ink: #26314A; --soft: #5E6A86; --line: #EBDDC2; --sun: #FFB81F; --leaf: #3E8E5A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: Nunito, system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; align-items: center; gap: 12px; }
+  header img { width: 52px; height: 52px; }
+  h1 { font-family: Fredoka, sans-serif; font-weight: 700; font-size: clamp(26px, 6vw, 36px); margin: 0; line-height: 1.05; }
+  p, li { font-size: 19px; font-weight: 700; color: var(--soft); line-height: 1.45; margin: 0; }
+  b { color: var(--ink); }
+  .tabs { display: flex; gap: 8px; }
+  .tabs button { flex: 1; font: 800 17px Nunito, sans-serif; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 12px 10px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  ol > li { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 16px 18px 16px 64px; position: relative; }
+  ol > li::before { content: attr(data-n); position: absolute; left: 16px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); color: var(--ink); font: 700 20px/34px Fredoka, sans-serif; text-align: center; }
+  ol > li h2 { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 22px; margin: 0 0 4px; color: var(--ink); }
+  .go { display: inline-block; margin-top: 10px; font: 700 20px Fredoka, sans-serif; color: var(--paper); background: var(--ink); text-decoration: none; border-radius: 999px; padding: 13px 24px; }
+  .key { display: inline-block; font: 800 16px Nunito, sans-serif; color: var(--ink); background: #F3EEE3; border: 1px solid var(--line); border-radius: 8px; padding: 0 7px; white-space: nowrap; }
+  .key svg { width: 15px; height: 15px; vertical-align: -2px; }
+  .note { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 18px; padding: 12px 16px; }
+  .done { background: #E6F4EA; border-color: #8CCB9B; }
+  [hidden] { display: none !important; }
+  small { font-size: 15px; font-weight: 700; color: var(--soft); }
+  small a { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="../demo/icon.svg" alt=""><h1>Put Star Garden on your tablet</h1></header>
+  <p>A free picture chart that helps young children through their morning, day and bedtime. About two minutes, nothing to download, no account.</p>
+
+  <p class="note" id="inapp" hidden>This page opened inside another app. Open it in <b id="inappBrowser">your browser</b> first: tap <b>⋯</b> or the compass at the top or bottom, then <b>Open in Safari</b> or <b>Open in browser</b>.</p>
+  <p class="note" id="desk" hidden>You're on a computer. Open this page <b>on the tablet or phone</b> the children will use: send yourself the link, or type <b>swapanshridhar.github.io/star-garden/start</b>.</p>
+
+  <div class="tabs" role="group" aria-label="Which device?">
+    <button type="button" data-os="apple" aria-pressed="false">iPad / iPhone</button>
+    <button type="button" data-os="android" aria-pressed="false">Android</button>
+  </div>
+
+  <ol data-os="apple">
+    <li data-n="1"><h2>Open it in Safari</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="2"><h2>Add it to your Home Screen</h2><p>Before setting anything up: tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> (on an iPhone it may be inside <span class="key">•••</span>), then <b>Add to Home Screen</b> (scroll down if you don't see it), then <b>Add</b>.</p></li>
+    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the Home Screen and open it. Set it up <b>there</b>: your child's name and age, then pick the jobs. Anything set up in Safari instead won't carry over to the icon.</p></li>
+  </ol>
+
+  <ol data-os="android" hidden>
+    <li data-n="1"><h2>Open it in Chrome</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="2"><h2>Install it</h2><p>Tap <b>Install</b> when Star Garden offers it. If you don't see it: tap <span class="key">⋮</span> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</p></li>
+    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the home screen and open it. Set it up: your child's name and age, then pick the jobs.</p></li>
+  </ol>
+
+  <p class="note done"><b>That's it.</b> It opens full screen like an app, even without the internet. The stars and settings stay on that tablet. If you delete the icon, they go with it.</p>
+
+  <small>Want your phones to share the same chart, or keep it on a computer at home? See the <a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md">other ways to set it up</a>. · <a href="../">About Star Garden</a></small>
+</main>
+<script>
+  const ua = navigator.userAgent;
+  const apple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const show = (os) => {
+    document.querySelectorAll("[data-os]").forEach((el) => el.tagName === "BUTTON" ? el.setAttribute("aria-pressed", el.dataset.os === os) : (el.hidden = el.dataset.os !== os));
+  };
+  document.querySelectorAll("button[data-os]").forEach((b) => b.addEventListener("click", () => show(b.dataset.os)));
+  show(android ? "android" : "apple");
+  // Apps such as Instagram, Facebook and LinkedIn open links in their own viewer, which can't add to the Home Screen.
+  if (/Instagram|FBAN|FBAV|LinkedInApp|Line\/|Snapchat|TikTok|musical_ly/.test(ua)) {
+    document.getElementById("inapp").hidden = false;
+    document.getElementById("inappBrowser").textContent = apple ? "Safari" : "Chrome";
+  } else if (!apple && !android && !matchMedia("(pointer: coarse)").matches) document.getElementById("desk").hidden = false;
+</script>
+</body>
+</html>

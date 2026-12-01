@@ -196,8 +196,12 @@ anything.
 **[Open Star Garden →](https://swapanshridhar.github.io/star-garden/app/)** on the tablet (or a phone), then install it:
 
 - **Android tablet or phone (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app**.
-- **iPad or iPhone (Safari):** Share → **Add to Home Screen**.
+- **iPad or iPhone (Safari):** Share → **Add to Home Screen** *before* setting it up, then set it up from the new
+  icon. (The icon keeps its own copy, apart from Safari's.)
 - **Computer (Chrome or Edge):** the install icon at the end of the address bar.
+
+**Sending it to someone?** Send them **[swapanshridhar.github.io/star-garden/start](https://swapanshridhar.github.io/star-garden/start/)**:
+three steps for their tablet or phone, with the right ones for their device shown first.
 
 | | |
 |---|---|

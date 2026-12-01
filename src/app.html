@@ -704,6 +704,8 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .wzdots li.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .wzdots li.done { background: var(--leaf-soft); border-color: var(--leaf); color: var(--ink); }
 .wzhero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.wzfirst { background: #FFF1C9; border: 2px solid #FFB81F; border-radius: 16px; padding: 12px 16px; margin: 6px 0 12px; }
+.wzfirst p { margin: 4px 0 0; }
 .wzlogo { font-size: 72px; line-height: 1; }
 .wzlogo .avimg { width: 88px; height: 88px; border-radius: 26px; }
 .wzhow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
@@ -3230,6 +3232,7 @@ function renderWelcome(top) {
   const dots = `<ol class="wzdots" aria-label="Step ${st} of ${steps.length - 1}">${steps.slice(1).map((w, i) => `<li class="${i + 1 < st ? "done" : i + 1 === st ? "on" : ""}">${i + 1}. ${w}</li>`).join("")}</ol>`;
   let body = "";
   if (step === "Welcome") body = `
+    ${installFirst()}
     <div class="wzhero"><span class="wzlogo">🌻</span><h2 id="wzTitle">Welcome to Star Garden</h2>
       <p>A picture checklist that helps young children, about 2 to 7, through their morning, day and bedtime. Made for a tablet on the wall, and works on any phone.</p></div>
     <ul class="wzhow">
@@ -3960,6 +3963,13 @@ function installHint() {
   if (installEvt) return "Install it, and it opens full screen with its own icon, like an app.";
   if (appleTouch()) return "To install it: tap Share, then <b>Add to Home Screen</b>.";
   return "Add it to the home screen from the browser's menu.";
+}
+// On an iPad or iPhone the Home Screen copy keeps its own data, apart from Safari's, so a family that sets up in
+// Safari and then adds the icon would find the icon's copy empty. So the guide asks for the icon first.
+function installFirst() {
+  if (installed() || store.kind !== "device") return "";
+  if (appleTouch()) return `<div class="wzfirst"><b>📲 First, put it on your Home Screen</b><p>Tap Share <span aria-hidden="true">⬆️</span> (on an iPhone it may be under •••), then <b>Add to Home Screen</b>, then <b>Add</b>. Then open Star Garden from its new icon and set it up there. The icon keeps its own copy, so anything set up here in Safari won't carry over.</p></div>`;
+  return installEvt ? `<div class="wzfirst"><b>📲 Install it first, and it opens like an app</b>${installRow()}</div>` : "";
 }
 function installRow() {
   if (installed()) return "";
