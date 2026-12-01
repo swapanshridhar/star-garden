@@ -120,6 +120,9 @@ Search `src/app.html` for these:
   is a small built-in QR encoder (byte mode, level M), checked against a reference library. Keep it; don't load one.
 - Installing: `installRow()`/`installHint()` offer the browser's install prompt (`beforeinstallprompt`) or say how
   (Share → Add to Home Screen on Apple devices). `keepData()` asks the browser to keep this screen's data.
+  `installFirst()` heads the set-up guide's Welcome step until it's installed: on Apple devices the Home Screen copy
+  keeps its own data apart from Safari's, so the icon must come before set-up. `docs/start/` is the three-step
+  page to send someone for one tablet or phone; keep its steps in step with `installHint()`.
 - Install options are offered easiest first everywhere (README, docs/install.md, the set-up guide, Saving and
   backup): just this screen, then a Google Sheet, then a home server. Keep that order.
 - The set-up guide's steps come from `wzSteps()`: "Saving" only appears when nothing is syncing yet.

@@ -21,8 +21,14 @@ it, so it has its own icon and opens full screen:
 
 - **Android (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app** (older versions say
   *Add to Home screen*). Grown-up corner → Screen and sound also has an **Install** button.
-- **iPad or iPhone (Safari):** Share → **Add to Home Screen**.
+- **iPad or iPhone (Safari):** Share → **Add to Home Screen**, then open it from the new icon and set it up
+  there. Do this first: on Apple devices the Home Screen copy keeps its own data, apart from Safari's, so anything
+  set up in Safari stays behind. The set-up guide says so too.
 - **Computer (Chrome or Edge):** the install icon at the end of the address bar.
+
+To send these steps to someone who isn't technical, send them
+[swapanshridhar.github.io/star-garden/start](https://swapanshridhar.github.io/star-garden/start/): three steps,
+the right ones for their device first.
 
 Installed, it opens even without the internet, and updates itself the next time it's online. Everything is kept in
 that screen's browser, and nothing is sent anywhere: GitHub only serves the page. Download a backup now and then
