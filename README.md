@@ -5,8 +5,8 @@
 <h1 align="center">Star Garden</h1>
 
 <p align="center">
-  <b>A picture routine chart for children aged 2 to 7 that builds real habits, then steps back.</b><br>
-  For a tablet on the wall and the phones in your pocket. Free, open source, and yours.
+  <b>A picture routine app for children aged 2 to 7 that builds real habits, then steps back.</b><br>
+  On a tablet on the wall, a phone or a laptop. Free, open source, and yours.
 </p>
 
 <p align="center">
@@ -15,14 +15,15 @@
 </p>
 
 <p align="center">
-  <a href="https://swapanshridhar.github.io/star-garden/app/"><b>▶&nbsp;Open&nbsp;Star&nbsp;Garden</b></a>
-  &nbsp;·&nbsp; free, in your browser, nothing to download &nbsp;·&nbsp;
-  <a href="#get-started">Get started</a>
+  <a href="https://swapanshridhar.github.io/star-garden/start/"><b>▶&nbsp;Put&nbsp;it&nbsp;on&nbsp;your&nbsp;phone,&nbsp;tablet&nbsp;or&nbsp;laptop</b></a><br>
+  free, no account, nothing to download &nbsp;·&nbsp;
+  <a href="https://swapanshridhar.github.io/star-garden/app/">open it in your browser</a> &nbsp;·&nbsp;
+  <a href="#get-started">other ways</a>
 </p>
 
 Children tap a picture when they finish a job, hear it cheered aloud, earn stars and stickers, and grow a flower
-for every good day. You choose the jobs and the rewards. It runs in the browser on any tablet or phone, and
-installs like an app. To share it between screens, connect your own Google Sheet or a computer at home. No
+for every good day. You choose the jobs and the rewards. It runs in the browser on any phone, tablet or laptop,
+and installs like an app. To share it between screens, connect your own Google Sheet or a computer at home. No
 accounts, adverts or tracking.
 
 ### Built on research, not on hooks
@@ -193,15 +194,25 @@ anything.
 
 ### 1. Just open it
 
-**[Open Star Garden →](https://swapanshridhar.github.io/star-garden/app/)** on the tablet (or a phone), then install it:
+On the phone, tablet or laptop the children will use, open
+**[swapanshridhar.github.io/star-garden/start](https://swapanshridhar.github.io/star-garden/start/)**, or point its
+camera at this code:
 
-- **Android tablet or phone (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app**.
-- **iPad or iPhone (Safari):** Share → **Add to Home Screen** *before* setting it up, then set it up from the new
-  icon. (The icon keeps its own copy, apart from Safari's.)
-- **Computer (Chrome or Edge):** the install icon at the end of the address bar.
+<img src="docs/start/qr.svg" width="150" alt="QR code for swapanshridhar.github.io/star-garden/start">
 
-**Sending it to someone?** Send them **[swapanshridhar.github.io/star-garden/start](https://swapanshridhar.github.io/star-garden/start/)**:
-three steps for their tablet or phone, with the right ones for their device shown first.
+That page shows three steps for the device and browser you're on:
+
+1. **Open it.**
+2. **Put it on the home screen**, before setting anything up:
+   - **iPad or iPhone:** Share → **Add to Home Screen** → **Add**. In Safari, Share may be inside •••; in Chrome
+     it's at the top right. (The icon keeps its own copy, apart from the browser's, so set it up from the icon.)
+   - **Android:** tap **Install** when Star Garden offers it, or ⋮ → **Add to Home screen**. In Samsung
+     Internet: ☰ → **Add page to** → **Home screen**.
+   - **Laptop:** **Install** in Chrome or Edge, or **File → Add to Dock** in Safari on a Mac. Or just keep it
+     in a tab.
+3. **Open it from the new icon.** The set-up guide starts by itself: your child's name and age, then the jobs.
+
+**Sending it to someone?** Send them the same link. It needs no account and nothing technical.
 
 | | |
 |---|---|
