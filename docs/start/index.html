@@ -27,11 +27,10 @@
   h1 { font-family: Fredoka, sans-serif; font-weight: 700; font-size: clamp(26px, 6vw, 36px); margin: 0; line-height: 1.05; }
   p, li { font-size: 19px; font-weight: 700; color: var(--soft); line-height: 1.45; margin: 0; }
   b { color: var(--ink); }
-  .tabs { display: flex; gap: 8px; }
-  .tabs { flex-wrap: wrap; }
-  @media (max-width: 440px) { .tabs button { font-size: 15px; padding: 10px 6px; } }
+  .tabs { display: grid; grid-template-columns: 1fr 1.45fr 1fr; gap: 8px; }
   .tabs button { flex: 1; font: 800 17px Nunito, sans-serif; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 12px 10px; cursor: pointer; }
   .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (max-width: 440px) { .tabs button { font-size: 15px; padding: 10px 6px; } }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
   ol > li { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 16px 18px 16px 64px; position: relative; }
   ol > li::before { content: attr(data-n); position: absolute; left: 16px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); color: var(--ink); font: 700 20px/34px Fredoka, sans-serif; text-align: center; }
@@ -50,6 +49,7 @@
   #share { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 12px 16px; }
   small { font-size: 15px; font-weight: 700; color: var(--soft); }
   small a { color: var(--ink); }
+  .go .play, .links .play { width: .7em; height: .8em; margin-right: .35em; vertical-align: -.05em; }
 </style>
 </head>
 <body>
@@ -67,7 +67,7 @@
   </div>
 
   <ol data-os="apple">
-    <li data-n="1"><h2>Open it</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/">▶︎ Open Star Garden</a></li>
+    <li data-n="1"><h2>Open it</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/"><svg class="play" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg>Open Star Garden</a></li>
     <li data-n="2"><h2>Add it to your Home Screen</h2><p>Do this before setting anything up.</p>
       <div class="ways">
         <p data-b="safari"><b>In Safari:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> (on an iPhone it may be inside <span class="key">•••</span>), then <b>Add to Home Screen</b> (under <b>View More</b>, or further down, if you don't see it), then <b>Add</b>.</p>
@@ -78,7 +78,7 @@
   </ol>
 
   <ol data-os="android" hidden>
-    <li data-n="1"><h2>Open it</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/">▶︎ Open Star Garden</a></li>
+    <li data-n="1"><h2>Open it</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/"><svg class="play" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg>Open Star Garden</a></li>
     <li data-n="2"><h2>Install it</h2>
       <div class="ways">
         <p data-b="chrome"><b>In Chrome:</b> tap <b>Install</b> when Star Garden offers it. Don't see it? Tap <span class="key">⋮</span> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</p>
@@ -89,7 +89,7 @@
   </ol>
 
   <ol data-os="computer" hidden>
-    <li data-n="1"><h2>Open it</h2><p>On the laptop or computer, click the button below. It works in any browser as it is.</p><a class="go" href="../app/">▶︎ Open Star Garden</a></li>
+    <li data-n="1"><h2>Open it</h2><p>On the laptop or computer, click the button below. It works in any browser as it is.</p><a class="go" href="../app/"><svg class="play" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg>Open Star Garden</a></li>
     <li data-n="2"><h2>Install it (if you like)</h2><p>It then gets its own window and icon. Do this before setting anything up.</p>
       <div class="ways">
         <p data-b="chrome"><b>In Chrome:</b> click <b>Install</b> when Star Garden offers it, or the install icon at the right end of the address bar. Or <span class="key">⋮</span> → <b>Cast, save and share</b> → <b>Install page as app</b>.</p>
