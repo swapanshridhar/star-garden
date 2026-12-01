@@ -42,6 +42,7 @@
   .ways p.mine { background: #FFF6E0; border-radius: 12px; padding: 8px 10px; margin: 0 -10px; }
   .others { font: 800 16px Nunito, sans-serif; color: var(--ink); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; text-align: left; }
   .note { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 18px; padding: 12px 16px; }
+  .private { background: #E6F4EA; border-color: #8CCB9B; }
   .done { background: #E6F4EA; border-color: #8CCB9B; }
   [hidden] { display: none !important; }
   .qrbox { display: flex; align-items: center; gap: 16px; }
@@ -61,6 +62,8 @@
   <p class="note" id="inapp" hidden>This page opened inside another app. Open it in <b id="inappBrowser">your browser</b> first: tap <b>⋯</b> or the compass at the top or bottom, then <b>Open in Safari</b> or <b>Open in browser</b>.</p>
   <div class="note qrbox" id="desk" hidden><img src="qr.svg" alt="QR code for this page" width="150" height="150"><p><b>For a tablet or phone,</b> point its camera at this code to open these steps there. To use Star Garden on this computer instead, follow the <b>Computer</b> steps below.</p></div>
 
+  <p class="note private">🔒 <b>Private by design.</b> Everything you set up stays on your phone, tablet or laptop. Nothing is sent to Star Garden or anyone else: no account, no ads, no tracking.</p>
+
   <div class="tabs" role="group" aria-label="Which device?">
     <button type="button" data-os="apple" aria-pressed="false">iPad / iPhone</button>
     <button type="button" data-os="android" aria-pressed="false">Android phone / tablet</button>
@@ -75,7 +78,7 @@
         <p data-b="chrome"><b>In Chrome:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> at the top right (or in the <span class="key">•••</span> menu), then <b>Add to Home Screen</b> (under <b>View More</b> if you don't see it), then <b>Add</b>.</p>
         <p data-b="other"><b>In another browser:</b> look in its menu for <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span>, then <b>Add to Home Screen</b>. Can't find it? Open the link in Safari instead.</p>
       </div></li>
-    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the Home Screen and open it. Set it up <b>there</b>: your child's name and age, then pick the jobs. Anything set up in the browser instead won't carry over to the icon.</p></li>
+    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the Home Screen and open it. Set it up <b>there</b>: your child's name and age, then pick the jobs. The suggestions are ready to use, and you can change anything later in the Grown-up corner. Anything set up in the browser instead won't carry over to the icon.</p></li>
   </ol>
 
   <ol data-os="android" hidden>
@@ -86,7 +89,7 @@
         <p data-b="samsung"><b>In Samsung Internet:</b> tap <b>Install</b> when Star Garden offers it, or the install icon <span class="key">⬇</span> in the address bar. Don't see either? Tap <span class="key">☰</span> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.</p>
         <p data-b="other"><b>In another browser:</b> look in its menu for <b>Install</b> or <b>Add to Home screen</b>. Can't find it? Open the link in Chrome instead.</p>
       </div></li>
-    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the home screen and open it. Set it up: your child's name and age, then pick the jobs.</p></li>
+    <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the home screen and open it. Set it up: your child's name and age, then pick the jobs. The suggestions are ready to use, and you can change anything later in the Grown-up corner.</p></li>
   </ol>
 
   <ol data-os="computer" hidden>
@@ -98,7 +101,7 @@
         <p data-b="safari"><b>In Safari on a Mac:</b> <b>File</b> → <b>Add to Dock</b>.</p>
         <p data-b="firefox"><b>In Firefox:</b> it can't install it, but it works in a tab: bookmark the page. To install it, open the link in Chrome or Edge.</p>
       </div></li>
-    <li data-n="3"><h2>Open it and set it up</h2><p>Open <b>Star Garden</b> from the Dock, the Start menu or the desktop (or your bookmark), then set it up: your child's name and age, then pick the jobs.</p></li>
+    <li data-n="3"><h2>Open it and set it up</h2><p>Open <b>Star Garden</b> from the Dock, the Start menu or the desktop (or your bookmark), then set it up: your child's name and age, then pick the jobs. The suggestions are ready to use, and you can change anything later in the Grown-up corner.</p></li>
   </ol>
 
   <p class="note done"><b>That's it.</b> It opens full screen like an app, even without the internet. The stars and settings stay on that tablet (or computer). If you delete the icon, they go with it.</p>

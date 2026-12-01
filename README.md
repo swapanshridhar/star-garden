@@ -142,7 +142,7 @@ A child's birthday picks the stage; you can always choose another.
 
 <p>
   <img src="docs/screenshots/phone-home.png" width="260" alt="Star Garden on a phone for a 3-year-old: Which one first? Wash hands or Brush teeth">
-  <img src="docs/screenshots/phone-welcome.png" width="260" alt="The welcome screen on a phone">
+  <img src="docs/screenshots/phone-welcome.png" width="260" alt="First run on an iPhone: add Star Garden to your Home Screen, in four steps, with a note that everything stays on the phone">
 </p>
 
 ## On the wall
@@ -273,14 +273,17 @@ work, a wall tablet, updating, moving your data, and backups.
 
 ## First run
 
-A new Star Garden explains itself, then walks you through:
+A new Star Garden explains itself, then walks you through the steps below. **None of it has to be right the first
+time:** the suggested jobs and rewards are ready to use as they are, and everything can be changed later in the
+**Grown-up corner** (tap the 🔒 lock and answer a sum). On an iPhone or iPad that hasn't added it to the Home
+Screen yet, the first screen is how to do that; everything stays on the device, and the guide says so up front.
 
 1. **Where it's saved.** Shown only when nothing is syncing yet. Keep it on this screen (and install it), or
    connect a Google Sheet or a home server (checked before you go on). You can connect one later, too.
 2. **Your children.** Name, birthday and a photo or an animal for each. **+ Add a child** for brothers and
    sisters.
-3. **Jobs.** Suggestions for each child's age, to keep, remove or add to.
-4. **Rewards.** What the stars buy and what each costs, and a family team goal if you like.
+3. **Jobs.** Suggestions for each child's age, to keep, remove or add to, now or any time later.
+4. **Rewards.** What the stars buy and what each costs, and a family team goal if you like. Also changeable later.
 5. **Your week.** School days, when morning and evening start, your town for the weather, and whether it's a
    wall tablet.
 
@@ -289,9 +292,9 @@ The last screen shows a QR code so phones can open the same Star Garden.
 | | |
 |---|---|
 | ![Set-up guide: welcome](docs/screenshots/setup-welcome.png) | ![Set-up guide: children](docs/screenshots/setup-children.png) |
-| **Welcome:** what Star Garden is and how setup goes. | **Children:** a tab for each child, with + Add a child. |
+| **Welcome:** what Star Garden is, and that its data stays on the device. | **Children:** a tab for each child, with + Add a child. |
 | ![Set-up guide: jobs for each child](docs/screenshots/setup-jobs.png) | ![Set-up guide: rewards and their star prices](docs/screenshots/setup-rewards.png) |
-| **Jobs:** suggestions for each child's age. | **Rewards:** prices, days to reach each, and the first goal. |
+| **Jobs:** suggestions for each child's age; nothing here is final. | **Rewards:** prices, days to reach each, and the first goal; change them any time. |
 | ![Set-up guide: school days, times, weather and wall tablet](docs/screenshots/setup-week.png) | ![Set-up guide: all set, with a QR code for phones](docs/screenshots/setup-ready.png) |
 | **Your week:** school days, times, weather, wall tablet. | **All set:** a summary, and a QR code for phones. |
 
