@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Put Star Garden on your tablet</title>
+<title>Put Star Garden on your phone or tablet</title>
 <meta name="description" content="Three steps to put Star Garden, a free picture routine chart for children, on a tablet or phone. Nothing to download, no account.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Star Garden">
-<meta property="og:title" content="Put Star Garden on your tablet">
-<meta property="og:description" content="A free picture chart for children's routines. Three steps, no download, no account, no ads.">
+<meta property="og:title" content="Put Star Garden on your phone or tablet">
+<meta property="og:description" content="A free picture routine app for children aged 2 to 7. Three steps, no download, no account, no ads.">
 <meta property="og:url" content="https://swapanshridhar.github.io/star-garden/start/">
 <meta property="og:image" content="https://swapanshridhar.github.io/star-garden/demo/get-started-poster.jpg">
 <meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">
@@ -29,6 +29,7 @@
   b { color: var(--ink); }
   .tabs { display: flex; gap: 8px; }
   .tabs { flex-wrap: wrap; }
+  @media (max-width: 440px) { .tabs button { font-size: 15px; padding: 10px 6px; } }
   .tabs button { flex: 1; font: 800 17px Nunito, sans-serif; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 12px 10px; cursor: pointer; }
   .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -53,8 +54,8 @@
 </head>
 <body>
 <main>
-  <header><img src="../demo/icon.svg" alt=""><h1>Put Star Garden on your tablet</h1></header>
-  <p>A free picture chart that helps young children through their morning, day and bedtime. About two minutes, nothing to download, no account.</p>
+  <header><img src="../demo/icon.svg" alt=""><h1>Put Star Garden on your phone or tablet</h1></header>
+  <p>A free picture routine app that helps young children through their morning, day and bedtime. About two minutes, nothing to download, no account.</p>
 
   <p class="note" id="inapp" hidden>This page opened inside another app. Open it in <b id="inappBrowser">your browser</b> first: tap <b>⋯</b> or the compass at the top or bottom, then <b>Open in Safari</b> or <b>Open in browser</b>.</p>
   <div class="note qrbox" id="desk" hidden><img src="qr.svg" alt="QR code for this page" width="150" height="150"><p><b>For a tablet or phone,</b> point its camera at this code to open these steps there. To use Star Garden on this computer instead, follow the <b>Computer</b> steps below.</p></div>
@@ -66,18 +67,18 @@
   </div>
 
   <ol data-os="apple">
-    <li data-n="1"><h2>Open it</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="1"><h2>Open it</h2><p>On the iPad or iPhone, tap the button below.</p><a class="go" href="../app/">▶︎ Open Star Garden</a></li>
     <li data-n="2"><h2>Add it to your Home Screen</h2><p>Do this before setting anything up.</p>
       <div class="ways">
-        <p data-b="safari"><b>In Safari:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> (on an iPhone it may be inside <span class="key">•••</span>), then <b>Add to Home Screen</b> (scroll down if you don't see it), then <b>Add</b>.</p>
-        <p data-b="chrome"><b>In Chrome:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> at the top right, then <b>Add to Home Screen</b>, then <b>Add</b>.</p>
+        <p data-b="safari"><b>In Safari:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> (on an iPhone it may be inside <span class="key">•••</span>), then <b>Add to Home Screen</b> (under <b>View More</b>, or further down, if you don't see it), then <b>Add</b>.</p>
+        <p data-b="chrome"><b>In Chrome:</b> tap <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span> at the top right, then <b>Add to Home Screen</b> (under <b>View More</b> if you don't see it), then <b>Add</b>.</p>
         <p data-b="other"><b>In another browser:</b> look in its menu for <span class="key">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg></span>, then <b>Add to Home Screen</b>. Can't find it? Open the link in Safari instead.</p>
       </div></li>
     <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the Home Screen and open it. Set it up <b>there</b>: your child's name and age, then pick the jobs. Anything set up in the browser instead won't carry over to the icon.</p></li>
   </ol>
 
   <ol data-os="android" hidden>
-    <li data-n="1"><h2>Open it</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="1"><h2>Open it</h2><p>On the tablet or phone, tap the button below.</p><a class="go" href="../app/">▶︎ Open Star Garden</a></li>
     <li data-n="2"><h2>Install it</h2>
       <div class="ways">
         <p data-b="chrome"><b>In Chrome:</b> tap <b>Install</b> when Star Garden offers it. Don't see it? Tap <span class="key">⋮</span> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</p>
@@ -88,7 +89,7 @@
   </ol>
 
   <ol data-os="computer" hidden>
-    <li data-n="1"><h2>Open it</h2><p>On the laptop or computer, click the button below. It works in any browser as it is.</p><a class="go" href="../app/">▶ Open Star Garden</a></li>
+    <li data-n="1"><h2>Open it</h2><p>On the laptop or computer, click the button below. It works in any browser as it is.</p><a class="go" href="../app/">▶︎ Open Star Garden</a></li>
     <li data-n="2"><h2>Install it (if you like)</h2><p>It then gets its own window and icon. Do this before setting anything up.</p>
       <div class="ways">
         <p data-b="chrome"><b>In Chrome:</b> click <b>Install</b> when Star Garden offers it, or the install icon at the right end of the address bar. Or <span class="key">⋮</span> → <b>Cast, save and share</b> → <b>Install page as app</b>.</p>
