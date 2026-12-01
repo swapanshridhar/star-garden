@@ -16,19 +16,22 @@ anything (the set-up guide and Grown-up corner → Saving and backup handle the 
 
 ## 1. Just open it
 
-Open **[Star Garden](https://swapanshridhar.github.io/star-garden/app/)** on the tablet or phone. The set-up guide starts by itself. Then install
-it, so it has its own icon and opens full screen:
+On the phone, tablet or laptop the children will use, open
+**[swapanshridhar.github.io/star-garden/start](https://swapanshridhar.github.io/star-garden/start/)** (or scan the QR
+code on it from another screen). It shows these steps for the device and browser you're on, and opens
+[Star Garden](https://swapanshridhar.github.io/star-garden/app/). To send the steps to someone, send them the
+same link.
 
-- **Android (Chrome):** tap **Install** when it's offered, or ⋮ menu → **Install app** (older versions say
-  *Add to Home screen*). Grown-up corner → Screen and sound also has an **Install** button.
-- **iPad or iPhone (Safari):** Share → **Add to Home Screen**, then open it from the new icon and set it up
-  there. Do this first: on Apple devices the Home Screen copy keeps its own data, apart from Safari's, so anything
-  set up in Safari stays behind. The set-up guide says so too.
-- **Computer (Chrome or Edge):** the install icon at the end of the address bar.
-
-To send these steps to someone who isn't technical, send them
-[swapanshridhar.github.io/star-garden/start](https://swapanshridhar.github.io/star-garden/start/): three steps,
-the right ones for their device first.
+- **iPad or iPhone:** Share → **Add to Home Screen** → **Add**, then open it from the new icon and set it up
+  there. In Safari, Share may be inside •••; in Chrome it's at the top right; in other browsers, in the menu. Do
+  this first: on Apple devices the Home Screen copy keeps its own data, apart from the browser's, so anything set
+  up in the browser stays behind. The set-up guide says so too.
+- **Android (Chrome):** tap **Install** when Star Garden offers it, or ⋮ menu → **Add to Home screen** (or
+  *Install app*). **Samsung Internet:** the install icon in the address bar, or ☰ → **Add page to** → **Home
+  screen**. Grown-up corner → Screen and sound also has an **Install** button.
+- **Laptop or computer:** **Install** in Chrome or Edge (or the install icon at the end of the address bar), or
+  **File → Add to Dock** in Safari on a Mac (do this before setting up, for the same reason as on an iPad).
+  Firefox can't install it; it works the same in a tab.
 
 Installed, it opens even without the internet, and updates itself the next time it's online. Everything is kept in
 that screen's browser, and nothing is sent anywhere: GitHub only serves the page. Download a backup now and then
