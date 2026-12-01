@@ -3495,7 +3495,7 @@ document.addEventListener("click", async (e) => {
       say(`Hi ${spokenName()}! Great job, ${spokenName()}!`);
       setTimeout(() => {
         if (spokeAt >= asked || !b.isConnected || (row.nextElementSibling && row.nextElementSibling.classList.contains("sayhint"))) return;
-        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${!state.settings.sound ? "Sound is off: turn it on in Screen and sound." : !("speechSynthesis" in window) ? "This browser can't read aloud; try Chrome or Safari." : appleTouch() ? "Check the iPhone or iPad isn't on silent (the switch or Control Centre) and turn the volume up, then tap Hear it again." : "Turn the volume up, then tap Hear it again."}</p>`);
+        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${!state.settings.sound ? "Sound is off: turn it on in Screen and sound." : !("speechSynthesis" in window) ? "This browser can't read aloud; try Chrome or Safari." : appleTouch() ? "Check the iPhone or iPad isn't on silent (the switch or Control Centre) and turn the volume up, then tap Hear it again." : /Android/.test(navigator.userAgent) ? "Turn up the media volume (press a volume button and drag the media slider), then tap Hear it again." : "Turn the volume up, then tap Hear it again."}</p>`);
       }, 2500);
       break;
     }
