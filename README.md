@@ -230,17 +230,31 @@ has each step with what you'll see, including Google's "unverified app" screen.
 
 ### 3. Keep it all at home: a home server
 
-For a home with an always-on computer (a NAS, a mini PC, a Raspberry Pi): the data stays in your house, it works
-when the internet is down, and nothing goes to Google.
+For a home with an always-on computer (a NAS, a mini PC, a Raspberry Pi, a Linux box, or a Mac with Docker
+Desktop): the data stays in your house, it works when the internet is down, and nothing goes to Google.
 
-```bash
-git clone https://github.com/swapanshridhar/star-garden.git
-cd star-garden
-docker compose up -d --build
-```
+1. **Start it** on that computer:
 
-Then open `http://<that computer's IP address>:8080` on the tablet, and scan its QR code on each phone. No
-Docker? `python3 build.py` then `python3 server/server.py` (Python 3.9 or newer, nothing to install).
+   ```bash
+   git clone https://github.com/swapanshridhar/star-garden.git
+   cd star-garden
+   docker compose up -d --build
+   ```
+
+2. **Find the computer's address:** `hostname -I` on Linux, or `ipconfig getifaddr en0` on a Mac.
+3. **Open it on the tablet:** `http://<that address>:8080`. The set-up guide starts by itself. Add it to the home
+   screen (iPad: Share → **Add to Home Screen**; Android: ⋮ → **Add to Home screen**).
+4. **Add the phones:** on the tablet, Grown-up corner → Saving and backup → **Add another screen**, and scan the QR
+   code with each phone.
+
+- **Port 8080 already taken?** `echo STAR_GARDEN_PORT=8090 > .env`, run `docker compose up -d --build` again, and
+  use `:8090`.
+- **Update:** `git pull && docker compose up -d --build`. The data in `./data` is kept.
+- **Reserve the computer's address** on your router, so it never changes.
+- **Keep it on your home network:** don't open the port to the internet. Away from home, use Tailscale or WireGuard.
+- On a plain `http://` address browsers add a home-screen shortcut rather than a full install; it works the same.
+  For the full install, see [HTTPS at home](docs/install.md#https-at-home).
+- **No Docker?** `python3 build.py`, then `python3 server/server.py` (Python 3.9 or newer, nothing to install).
 
 **[Full install guide →](docs/install.md)**: every option step by step, with what to do if something doesn't
 work, a wall tablet, updating, moving your data, and backups.
