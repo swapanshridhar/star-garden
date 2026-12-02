@@ -1195,7 +1195,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.1";
+const VERSION = "1.2.2";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1606,7 +1606,7 @@ function behindText(info) {
 function notesHtml(info) {
   const list = missed(info);
   if (!list.length) return "";
-  return `<details class="relnotes" open><summary>Release notes: ${behindText(info)}</summary>
+  return `<details class="relnotes" open><summary>Release notes for ${list.length > 1 ? `these ${list.length} updates` : "this update"}</summary>
     ${list.map((n) => `<p class="small"><b>${esc(n.version)}</b>${n.date ? ` · ${esc(n.date)}` : ""}</p><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
     <p class="small">These are the updates you don't have yet. For earlier versions, see <a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">all release notes</a>.</p></details>`;
 }
