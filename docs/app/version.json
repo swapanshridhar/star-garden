@@ -1,6 +1,14 @@
 {
- "version": "1.2.2",
+ "version": "1.2.3",
  "notes": [
+  {
+   "version": "1.2.3",
+   "date": "1 December 2026",
+   "items": [
+    "A screen left open checks for a new version once a day, not every few hours.",
+    "A home server never checks GitHub by itself; only when you tap \"Check for updates\"."
+   ]
+  },
   {
    "version": "1.2.2",
    "date": "1 December 2026",
