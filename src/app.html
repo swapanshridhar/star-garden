@@ -716,6 +716,9 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .relnotes { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 6px 0; }
 .relnotes summary { font-weight: 800; cursor: pointer; }
 .relnotes ul { margin: 2px 0 8px; padding-left: 20px; font-size: 14px; }
+button.dvjob.fix { cursor: pointer; border-style: dashed; font: inherit; color: inherit; }
+button.dvjob.fix.on { border-style: solid; }
+.dvfixnote { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
 .bknudge { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; }
 .bknudge p { margin: 4px 0 8px; }
 .wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
@@ -1192,7 +1195,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.1.3";
+const VERSION = "1.2.0";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2157,8 +2160,13 @@ function countUp(n, onStep) {
 }
 const countWords = (n) => Array.from({ length: n }, (_, i) => i + 1).join(", ");
 
-/* ---------- looking back at a day (read-only) ---------- */
-let dvKey = null;
+/* ---------- looking back at a day ---------- */
+// A child often finishes the evening (teeth, a story) and falls asleep before ticking it. So a grown-up, behind
+// the same sum as the Grown-up corner, can tick what was missed on any of the last FIX_DAYS days, from the day
+// view. Older days stay as they were: a week covers forgetting, and keeps stars and rewards from being rewritten.
+let dvKey = null, dvFix = null;
+const FIX_DAYS = 7;
+const canFix = (k) => k < todayKey() && k >= shiftKey(todayKey(), -FIX_DAYS);
 const shiftKey = (k, n) => { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() + n); return keyOf(d); };
 const oldestKey = () => shiftKey(todayKey(), -120);
 function dayTitle(k) {
@@ -2167,7 +2175,7 @@ function dayTitle(k) {
   const when = k === todayKey() ? "Today, " : k === shiftKey(todayKey(), -1) ? "Yesterday, " : "";
   return `${when}${d.toLocaleDateString(undefined, { weekday: "long" })} ${n}${th}`;
 }
-function openDay(k) {
+function openDay(k, quiet) {
   dvKey = k;
   const kid = K(), M = mode(), r = dayRec(k), all = allTasks(k), done = all.filter((t) => r.done[t.id]).length, pl = plantFor(dayScore(k));
   $("#dvTitle").textContent = dayTitle(k);
@@ -2177,7 +2185,10 @@ function openDay(k) {
     const list = tasks(p.id, k);
     if (!list.length) return "";
     return `<div class="dvpart"><h3>${p.icon} ${p.label}${r.got && r.got[p.id] ? ` <span class="dvst">${r.got[p.id]}</span>` : ""}</h3>
-      <div class="dvjobs">${list.map((t) => { const on = !!r.done[t.id]; return `<span class="dvjob${on ? " on" : ""}"><span class="e">${picOf(t)}</span><span class="l">${esc(t.label)}</span><span class="m" aria-label="${on ? "done" : "not done"}">${on ? "✓" : "–"}</span></span>`; }).join("")}</div></div>`;
+      <div class="dvjobs">${list.map((t) => {
+        const on = !!r.done[t.id], inner = `<span class="e">${picOf(t)}</span><span class="l">${esc(t.label)}</span><span class="m" aria-label="${on ? "done" : "not done"}">${on ? "✓" : "–"}</span>`;
+        return dvFix === k ? `<button class="dvjob fix${on ? " on" : ""}" data-act="dv-tick" data-id="${t.id}" aria-pressed="${on}">${inner}</button>` : `<span class="dvjob${on ? " on" : ""}">${inner}</span>`;
+      }).join("")}</div></div>`;
   }).join("");
   $("#dvBody").innerHTML = `
     <div class="dvsum">
@@ -2186,9 +2197,33 @@ function openDay(k) {
     </div>
     ${(r.minus || []).length ? `<p class="small">${r.minus.map((m) => `−1 ⭐ · ${esc(m.why)}`).join("<br>")}</p>` : ""}
     ${parts || `<p>No jobs on this day.</p>`}
-    <p class="small">Looking back only. ${k === todayKey() ? "Tick today's jobs on the main screen." : "Past days can't be changed."}${k > oldestKey() ? "" : " Older days are kept only as star totals."}</p>`;
+    ${dvFix === k ? `<p class="dvfixnote">✏️ <b>Fixing ${esc(dayTitle(k))}.</b> Tap a job ${esc(firstName(kid))} did but didn't tick. Its stars count for that day; tap again to undo.</p><div class="frow"><button class="pbtn primary" data-act="dv-fixdone">Done fixing</button></div>`
+      : canFix(k) ? `<div class="frow"><button class="pbtn" data-act="dv-fix">✏️ Forgot to tick something? (grown-up)</button></div><p class="small">A grown-up can tick missed jobs for the last ${FIX_DAYS} days.</p>`
+      : `<p class="small">Looking back only. ${k === todayKey() ? "Tick today's jobs on the main screen." : `Days more than ${FIX_DAYS} days ago can't be changed.`}${k > oldestKey() ? "" : " Older days are kept only as star totals."}</p>`}`;
   open("dayview");
-  say(`${dayTitle(k)}. ${done ? `You did ${done} ${done === 1 ? "job" : "jobs"}${pl ? ` and grew a ${pl === "🌻" ? "sunflower" : pl === "🌷" ? "tulip" : "little sprout"}` : ""}.` : "No jobs done that day."}`);
+  if (!quiet) say(`${dayTitle(k)}. ${done ? `You did ${done} ${done === 1 ? "job" : "jobs"}${pl ? ` and grew a ${pl === "🌻" ? "sunflower" : pl === "🌷" ? "tulip" : "little sprout"}` : ""}.` : "No jobs done that day."}`);
+}
+function tickPast(k, id) {
+  if (!canFix(k)) return;
+  const kid = K(), p = PARTS.map((x) => x.id).find((pid) => tasks(pid, k).some((t) => t.id === id));
+  const t = p && tasks(p, k).find((x) => x.id === id); if (!t) return;
+  const d = (kid.days[k] ||= { done: {}, mood: null, got: {}, read: 0 });
+  d.got ||= {};
+  if (d.done[id]) {
+    const was = starsOf(d.done[id]); delete d.done[id]; log("job", t.label, { date: k, part: p, action: "undone later", stars: -was });
+    // a sticker this fixing gave goes back with the tick that earned it (one found that evening stays)
+    if (d.lateGot && d.lateGot[p] && d.got[p]) { const st = d.got[p]; delete d.got[p]; delete d.lateGot[p]; if (kid.stickers[st] > 1) kid.stickers[st]--; else delete kid.stickers[st]; }
+  }
+  else {
+    const stars = jobStars(t);
+    d.done[id] = { at: Date.now(), s: stars, late: true };
+    log("job", t.label, { date: k, part: p, action: "done, ticked later", stars });
+    chime();
+    // a part finished this way still finds its sticker, as it would have that evening
+    const { done, total } = partDone(p, k);
+    if (done === total && !d.got[p]) { const st = nextSticker(); d.got[p] = st; (d.lateGot ||= {})[p] = true; kid.stickers[st] = (kid.stickers[st] || 0) + 1; log("sticker", st, { date: k, part: p, action: "part done, ticked later", stars: BONUS }); }
+  }
+  checkProgress(); save(); render(); openDay(k, true);
 }
 function openBadges() {
   const pr = checkProgress(); if (pr.badges.length || pr.level) save();
@@ -2458,7 +2493,7 @@ function closeAll() {
   if ($("#celPrint")) $("#celPrint").hidden = true;
   OVERLAYS.forEach((o) => ($("#" + o).hidden = true));
   closePicker(); wz = null;
-  clearInterval(tmTimer); tmTimer = null; pendingConfirm = null; notice = ""; gateThen = null;
+  clearInterval(tmTimer); tmTimer = null; pendingConfirm = null; notice = ""; gateThen = null; dvFix = null;
   wallTick();
 }
 function openBook() {
@@ -2482,7 +2517,7 @@ function openGate(then = null) {
   $("#sleep").hidden = true;
   open("gate");
   gateThen = then;
-  $("#gateTitle").textContent = then ? "A grown-up gives the reward" : "Grown-ups only";
+  $("#gateTitle").textContent = then && then.fix ? "A grown-up fixes this day" : then ? "A grown-up gives the reward" : "Grown-ups only";
   setTimeout(() => $("#gateIn").focus(), 50);
 }
 
@@ -3684,7 +3719,10 @@ document.addEventListener("click", async (e) => {
     case "shop": openShop(); break;
     case "badges": openBadges(); break;
     case "day": openDay(b.dataset.k); break;
-    case "dv": { const k = shiftKey(dvKey, Number(b.dataset.v)); if (k <= todayKey() && k >= oldestKey()) openDay(k); break; }
+    case "dv": { const k = shiftKey(dvKey, Number(b.dataset.v)); if (k <= todayKey() && k >= oldestKey()) { if (dvFix !== k) dvFix = null; openDay(k); } break; }
+    case "dv-fix": openGate({ fix: dvKey }); break;
+    case "dv-tick": tickPast(dvKey, id); break;
+    case "dv-fixdone": dvFix = null; openDay(dvKey, true); break;
     case "team": {
       const t = state.settings.team, j = teamJar();
       if (j >= t.cost) { say(`Team work! You have enough stars for ${t.label}. Ask a grown-up.`); openGate({ team: true }); }
@@ -4056,6 +4094,7 @@ $("#gateForm").addEventListener("submit", (e) => {
   e.preventDefault();
   if (parseInt($("#gateIn").value, 10) === gateAns && gateThen) {
     const then = gateThen; closeAll();
+    if (then.fix) { dvFix = then.fix; openDay(then.fix, true); return; }
     const r = then.team ? redeemTeam() : redeem(then.redeem);
     if (r) celebrateReward(r, then.team);
   }

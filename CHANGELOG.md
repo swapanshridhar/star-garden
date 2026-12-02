@@ -17,6 +17,13 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.0 (1 December 2026)
+
+- Forgot to tick something? Tap a day in "My garden this week", then "Forgot to tick something?".
+- A grown-up answers the sum, then taps the jobs that were done. Works for the last 7 days.
+- Stars, stickers and the garden count for that day, as if ticked on time.
+- Tapped by mistake? Tap the job again to undo.
+
 ## 1.1.3 (1 December 2026)
 
 - Before an update, the Grown-up corner says how many updates you're behind ("2 updates since your version
