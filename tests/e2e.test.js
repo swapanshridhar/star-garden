@@ -251,9 +251,14 @@ test("two screens ticking at the same time both keep their ticks (home server)",
     const url = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 50; i++) { try { if ((await fetch(url + "health")).ok) break; } catch {} await sleep(200); }
     const a = await browser.newPage(SIZES.tablet), b = await browser.newPage(SIZES.phone);
-    await a.goto(url); await a.eval(SET_UP); await sleep(1500);
-    const saved = await (await fetch(url + "api", { method: "POST", body: JSON.stringify({ op: "load", token: fs.readFileSync(path.join(tmp, "token.txt"), "utf8").trim() }) })).json();
-    assert.equal(saved.state && saved.state.kids[0].name, "Maya", "the first screen's set-up reached the server");
+    await a.goto(url); await a.eval(SET_UP);
+    // a screen sends its changes 1.5 s after the last one (quick taps go together), so wait for the server to have them
+    const token = fs.readFileSync(path.join(tmp, "token.txt"), "utf8").trim();
+    let saved = null;
+    for (let i = 0; i < 50 && !(saved && saved.kids[0].name === "Maya"); i++) {
+      await sleep(200); saved = (await (await fetch(url + "api", { method: "POST", body: JSON.stringify({ op: "load", token }) })).json()).state;
+    }
+    assert.equal(saved && saved.kids[0].name, "Maya", "the first screen's set-up reached the server");
     await b.goto(url); await b.eval(`await pull(); return 1`); await b.waitFor(`state.kids[0].name === "Maya"`, 10000);
     const [j1, j2] = await a.eval(`part = "morning"; return tasks("morning").slice(0, 2).map((t) => t.id)`);
     await a.eval(`toggle(${JSON.stringify(j1)}); return 1`);
