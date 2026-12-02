@@ -180,6 +180,27 @@ Search `src/app.html` for these:
 
 ## Checking a change
 
+**Run every test after every change, and keep them in step with it:**
+
+```bash
+sh tests/run.sh
+```
+
+It builds, then runs `tests/test_server.py` (the home server, Python unittest), `tests/apps_script.test.js`
+(`Code.gs` in a pretend Google Sheet) and `tests/e2e.test.js` (the built app in headless Chrome, as a family uses
+it: first run on a tablet, an iPhone and Android, ticking, Learn with me, missed days, backups, start over,
+updates, data from older and newer versions, two screens on a home server, the /start page, and the three
+screen sizes). GitHub runs the same on every push (`.github/workflows/tests.yml`) and fails if `docs/app` wasn't
+rebuilt.
+
+- A new feature gets a test in the same change; a changed behaviour changes its test. Name tests by what a family
+  sees ("a grown-up can tick a missed job on yesterday…"), and check what's on screen and what's said aloud
+  (`__said`), not only the data.
+- A server change gets a test in `tests/test_server.py`; a `Code.gs` change one in `tests/apps_script.test.js`.
+- A test that fails is a finding: fix the app, not the test, unless the behaviour was meant to change.
+
+Then try the change yourself at the three sizes:
+
 ```bash
 python3 build.py
 python3 server/server.py --port 8790 --data /tmp/sg-test
