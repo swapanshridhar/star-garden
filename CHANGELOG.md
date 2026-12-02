@@ -10,12 +10,17 @@ misses nothing.
 **How each copy gets a new version**
 
 - **The copy at swapanshridhar.github.io** (just this screen, or with a Google Sheet): by itself, the next time
-  it's opened online. A screen left open, like a wall tablet, offers **Update now** in the Grown-up corner, and
-  takes it on its own while it's asleep.
+  it's opened online. A screen left open, like a wall tablet, checks once a day, offers **Update now** in the
+  Grown-up corner, and takes it on its own while it's asleep.
 - **A home server:** on the computer that runs it, `git pull`, then `docker compose up -d --build` (or restart
   `server/server.py`). The data folder is kept.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
+
+## 1.2.3 (1 December 2026)
+
+- A screen left open checks for a new version once a day, not every few hours.
+- A home server never checks GitHub by itself; only when you tap "Check for updates".
 
 ## 1.2.2 (1 December 2026)
 

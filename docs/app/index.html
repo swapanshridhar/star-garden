@@ -1212,7 +1212,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.2";
+const VERSION = "1.2.3";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1586,23 +1586,24 @@ function backupNudge() {
     <div class="frow"><button class="pbtn primary" data-act="bk-download">Save a backup now</button></div></div>`;
 }
 // Updates. The copy anyone can open updates itself: its page comes from the network first. A screen left open
-// for days (a wall tablet) checks this site's version.json now and then and offers the new page, or takes it
-// itself while it's asleep or hidden. A home server only has what its owner last installed, so "Check for
-// updates" also asks the public copy, and only when a grown-up taps it.
+// for days (a wall tablet) asks its own site for version.json once a day (a few hundred bytes), and offers the
+// new page, or takes it itself while it's asleep or hidden. A home server only asks itself, never GitHub on its
+// own: its owner installs updates, so "Check for updates" asks the public copy, only when a grown-up taps it.
 const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let upd = { here: null, latest: null, checked: 0, busy: false, msg: "" };
 async function fetchVersion(url) { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; return r.json(); }
 const updateReady = () => !!(upd.here && newer(upd.here.version, VERSION));
 async function checkHere() {
   if (location.protocol === "file:" || store.kind === "gas") return;
+  upd.checked = Date.now();
   try { upd.here = await fetchVersion(new URL("version.json", location.href).href); } catch { return; }
   if (!updateReady()) return;
   // nobody's using it: take the new page quietly, data untouched
   if (document.hidden || !$("#sleep").hidden) { location.reload(); return; }
   render();
 }
-setInterval(checkHere, 6 * 3600e3); setTimeout(checkHere, 20000);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - upd.checked > 3600e3) { upd.checked = Date.now(); checkHere(); } });
+setInterval(checkHere, 24 * 3600e3); setTimeout(checkHere, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - upd.checked > 24 * 3600e3) { upd.checked = Date.now(); checkHere(); } });
 async function checkUpdates() {
   upd.busy = true; upd.msg = ""; renderParent();
   try { await checkHere(); } catch {}

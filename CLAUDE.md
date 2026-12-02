@@ -31,7 +31,8 @@ in the same shape as what is here.
   `CHANGELOG.md` as `## X.Y.Z (date)` and `- ` lines in plain, parent-friendly words: `build.py` puts every section
   into `version.json` beside the page, and the corner shows the ones newer than a screen's own version before it
   updates (`notesHtml()`); "Check for updates" compares with that,
-  and with the public copy's (`LATEST`) for a home server, only when a grown-up taps it.
+  and with the public copy's (`LATEST`) for a home server, only when a grown-up taps it. On its own a screen
+  checks its own site once a day (`checkHere`); nothing ever asks GitHub automatically from a home server.
 - A changed `apps-script/Code.gs` that pages rely on bumps `SCRIPT_VERSION` there and `SHEET_SCRIPT` in the app.
 - A screen may skip versions and may run beside older ones on a shared Sheet: `normalize()` carries fields it
   doesn't know (`...sNew`, `...rNew`, `...k`), so an older screen never drops a newer one's data.
