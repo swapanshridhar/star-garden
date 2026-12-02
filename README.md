@@ -220,8 +220,9 @@ That page shows three steps for the device and browser you're on:
 | **First run:** keep it on this screen and **Install**, or share it with your phones. | **Any time later:** Grown-up corner → Screen and sound → **Install**. |
 
 It gets its own icon, opens full screen like an app, and works without the internet. The set-up guide starts by
-itself. Everything is kept on that screen: no account, and the children's data isn't sent anywhere. Download a backup now and
-then (Grown-up corner → Saving and backup). Set up by mistake, or want a clean slate after trying it out? Grown-up corner →
+itself. Everything is kept on that screen: no account, and the children's data isn't sent anywhere. Every two weeks (or
+weekly, if you choose) the Grown-up corner offers a one-tap backup to Files, Drive or a message to yourself, and
+**Restore from a backup file** brings it back on any screen. Set up by mistake, or want a clean slate after trying it out? Grown-up corner →
 Saving and backup → **Start over on this screen**.
 
 ### 2. Add your phones: a Google Sheet

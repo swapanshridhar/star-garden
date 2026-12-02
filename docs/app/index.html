@@ -725,6 +725,8 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .wzdots li.done { background: var(--leaf-soft); border-color: var(--leaf); color: var(--ink); }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+.bknudge { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; }
+.bknudge p { margin: 4px 0 8px; }
 .wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
 .wzprivate { background: #E6F4EA; border: 2px solid #8CCB9B; border-radius: 16px; padding: 10px 14px; margin: 10px 0; font-weight: 700; color: var(--ink); }
 .wzsteps { list-style: none; counter-reset: wzs; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -1530,6 +1532,36 @@ function daysCsv() {
   return [["Date", "Child", "Jobs done", "Jobs", "Stars", "Garden", "Mood", "Reading (min)", "Stickers"], ...buildSummary()].map((r) => r.map(csvCell).join(",")).join("\n") + "\n";
 }
 // hands the grown-up a file to save
+// Backups for a screen saving on its own, where this browser holds the only copy. Kept per screen, not in state:
+// when this screen last saved one, and whether it offers one every week (off: every two weeks).
+const lastBackup = () => Number(lsGet(LS + "-backup-at")) || 0;
+const weeklyBackup = () => lsGet(LS + "-autobk") === "1";
+const backupDue = () => {
+  if (store.kind !== "device" || !state.settings.setup) return false;
+  const days = state.kids.reduce((n, k) => n + Object.keys(k.days).length, 0);
+  return days >= 3 && Date.now() - lastBackup() > (weeklyBackup() ? 7 : 14) * 864e5;
+};
+const ago = (t) => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+// On a phone or tablet the share sheet is the dependable way to keep a file (Save to Files, Drive, or a message to
+// yourself); elsewhere it downloads. Either way the date is noted once it's done.
+async function saveBackup() {
+  const name = `star-garden-backup-${todayKey()}.json`, text = JSON.stringify(state, null, 1);
+  const done = () => { lsSet(LS + "-backup-at", String(Date.now())); notice = "Backup saved. Keep the file somewhere other than this device, like Files, Drive or an email to yourself."; renderParent(); };
+  try {
+    const f = new File([text], name, { type: "application/json" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: "Star Garden backup" }); done(); return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  saveFile(name, text, "application/json"); done();
+}
+function backupNudge() {
+  if (!backupDue()) return "";
+  const who = state.kids.map((k) => esc(firstName(k))).join(" and ");
+  return `<div class="bknudge"><b>💾 ${weeklyBackup() ? "This week's backup" : "Time for a backup"}</b>
+    <p class="small">Last backup: <b>${ago(lastBackup())}</b>. This screen holds the only copy of ${who}'s stars and history, so if it's lost, reset or the app is deleted, they go with it.</p>
+    <div class="frow"><button class="pbtn primary" data-act="bk-download">Save a backup now</button></div></div>`;
+}
 function saveFile(name, text, type) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type }));
@@ -2467,6 +2499,7 @@ function renderParent() {
   $("#pBody").innerHTML = `
     <div style="display:flex;flex-direction:column;gap:16px">
     <p class="sync" id="syncNote">${syncText()}</p>
+    ${backupNudge()}
     ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
     <section class="psec">
@@ -2683,13 +2716,17 @@ function renderParent() {
           ${confirmBox("sheetchoice", "That Sheet already has Star Garden data. Which copy should win?", "sheet-remote", "Use the Sheet's data")}
           ${pendingConfirm === "sheetchoice" ? `<div class="frow"><button class="pbtn" data-act="sheet-local">Replace it with this device's data</button></div>` : ""}
           <div class="frow"><button class="pbtn primary" data-act="sheet-connect">${store.kind === "sheet" ? "Reconnect" : "Connect"}</button>${store.kind === "sheet" ? `<button class="pbtn" data-act="sheet-off">Disconnect</button>` : ""}</div>`}
+      ${store.kind === "device" ? `<p class="small">💾 Last backup from this screen: <b>${ago(lastBackup())}</b>. It's the only copy, so save one now and then and keep the file somewhere else (Files, Drive, or an email to yourself).</p>
+      <label class="toggle"><input type="checkbox" data-f="autobk"${weeklyBackup() ? " checked" : ""}> Offer a backup every week (otherwise every two weeks), at the top of the Grown-up corner, one tap to save</label>` : ""}
       <label class="field">Backup (all children, all settings)<textarea id="bkText" spellcheck="false" placeholder="Copy a backup here, or paste one to restore"></textarea></label>
       <div class="frow">
         <button class="pbtn" data-act="bk-copy">Copy backup</button>
         <button class="pbtn" data-act="bk-download">Download backup</button>
         <button class="pbtn" data-act="csv-days">Download days as CSV</button>
         <button class="pbtn" data-act="bk-restore">Restore pasted backup</button>
+        <button class="pbtn" data-act="bk-file">Restore from a backup file</button>
       </div>
+      <input type="file" id="bkFile" data-f="bk-file" accept=".json,application/json,text/plain" hidden>
       ${confirmBox("restore", "Replace everything on this screen with the pasted backup?", "bk-restore-yes", "Restore", true)}
       ${startOverHtml()}
     </section>
@@ -3808,11 +3845,12 @@ document.addEventListener("click", async (e) => {
     case "sheet-off": lsSet(LS + "-sheet-url", null); lsSet(LS + "-sheet-token", null); store.kind = "device"; setSync("device"); notice = "Disconnected. Saving on this device only."; renderParent(); break;
     case "bk-copy": {
       const ta = $("#bkText"); ta.value = JSON.stringify(state);
-      try { await navigator.clipboard.writeText(ta.value); notice = "Backup copied. Paste it somewhere safe, or into another copy of Star Garden."; }
+      try { await navigator.clipboard.writeText(ta.value); lsSet(LS + "-backup-at", String(Date.now())); notice = "Backup copied. Paste it somewhere safe, or into another copy of Star Garden."; }
       catch { ta.select(); notice = "Backup is in the box below, selected. Copy it with your keyboard or long-press."; }
       const keep = ta.value; renderParent(); $("#bkText").value = keep; break;
     }
-    case "bk-download": saveFile(`star-garden-backup-${todayKey()}.json`, JSON.stringify(state, null, 1), "application/json"); break;
+    case "bk-download": await saveBackup(); break;
+    case "bk-file": $("#bkFile").click(); break;
     case "csv-days": saveFile(`star-garden-days-${todayKey()}.csv`, daysCsv(), "text/csv"); break;
     case "bk-restore": { const keep = $("#bkText").value; pendingConfirm = "restore"; renderParent(); $("#bkText").value = keep; break; }
     case "bk-restore-yes": {
@@ -3832,6 +3870,13 @@ document.addEventListener("input", (e) => {
   if (!f) return;
   const s = state.settings, kid = K();
   if (f === "pk-q") { pk.q = el.value; renderPkGrid(); return; }
+  if (f === "autobk") { lsSet(LS + "-autobk", el.checked ? "1" : null); renderParent(); return; }
+  if (f === "bk-file") {
+    // a chosen backup file goes into the box and asks before replacing anything, as a pasted one does
+    const file = el.files && el.files[0];
+    if (file) file.text().then((txt) => { pendingConfirm = "restore"; renderParent(); $("#bkText").value = txt; $("#bkText").scrollIntoView({ block: "center" }); });
+    return;
+  }
   if (f === "pk-file") {
     const file = el.files && el.files[0];
     if (file) photoFrom(file, 144).then((url) => setPic(null, url), () => { pk.note = "That file isn't a picture this browser can open. Try a JPEG or PNG photo."; renderPicker(); });
