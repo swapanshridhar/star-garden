@@ -727,6 +727,9 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
 .lock.attn { position: relative; opacity: 1; }
 .lock.attn::after { content: ""; position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; border-radius: 50%; background: #E8604C; box-shadow: 0 0 0 2px #fff; }
+.pver { display: flex; align-items: center; gap: 10px; }
+.pver .small { color: var(--soft, #5B6785); font-weight: 700; }
+.vnew { font: 800 13px Nunito, sans-serif; color: #fff; background: #E8604C; border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
 .bknudge { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; }
 .bknudge p { margin: 4px 0 8px; }
 .wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
@@ -896,7 +899,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
   <div class="sheet parent" role="dialog" aria-modal="true" aria-labelledby="pTitle">
     <div class="frow" style="justify-content:space-between;align-items:center">
       <h2 id="pTitle">Grown-up corner</h2>
-      <button class="pbtn primary" data-act="close">Done</button>
+      <span class="pver"><span id="pVer"></span><button class="pbtn primary" data-act="close">Done</button></span>
     </div>
     <div id="pBody"></div>
   </div>
@@ -1203,7 +1206,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2512,6 +2515,8 @@ function libChips() {
   return LIB.map(([cat, items], ci) => `<div class="libcat"><b>${cat}</b><div class="libitems">${items.map(([ic, lb], ii) => `<button class="libitem" data-act="libadd" data-c="${ci}" data-i="${ii}" aria-pressed="${have.has(lb)}">${have.has(lb) ? "✓ " : ""}${ic} ${esc(lb)}</button>`).join("")}</div></div>`).join("");
 }
 function renderParent() {
+  // the version, small beside Done, so "which version do you have?" has an answer at a glance; a dot when newer
+  $("#pVer").innerHTML = `<span class="small">v${VERSION}</span>${updateReady() ? ` <button class="vnew" data-act="update-now">update ready</button>` : ""}`;
   if (drag) return; // redrawn when the drag ends
   if (!$("#welcome").hidden) return renderWelcome(); // the set-up guide shows the same data, so it redraws instead
   const kid = K(), s = state.settings, M = mode(), b = bank();
