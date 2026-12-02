@@ -34,7 +34,7 @@ same link.
   Firefox can't install it; it works the same in a tab.
 
 Installed, it opens even without the internet, and updates itself the next time it's online. Everything is kept in
-that screen's browser, and nothing is sent anywhere: GitHub only serves the page. Download a backup now and then
+that screen's browser, and the children's data isn't sent anywhere: GitHub only serves the page. Download a backup now and then
 from Grown-up corner → Saving and backup. A browser can clear a site's data if you clear your browsing data, so
 keep a recent backup.
 
@@ -72,6 +72,24 @@ Screens check for each other's changes every minute, and straight away when they
 
 **Updating the script later:** paste the new `Code.gs` over the old one and save, then **Deploy → Manage
 deployments → ✏️ → Version: New version → Deploy**. The address stays the same, so the screens carry on.
+
+### Privacy and limits with a Sheet
+
+- **Where the data is:** in your own Sheet, in your Google account. Google stores it under its usual terms, like
+  your other Drive files; Star Garden never sees it. The web app answers anyone with its address *and* its secret
+  token, which only the Connect link and the QR code carry, so share those only with your family.
+- **Two screens at once:** a save names the copy it started from. If another screen saved first, the Sheet sends
+  back its newer copy and the screen merges the two, so ticks on the tablet and a phone at the same moment both
+  stay. Saves are taken one at a time.
+- **How long it lasts:** the **State** tab holds the app's data, about the last 120 days (older days are folded
+  into each child's total), so it stays a few rows. **Days** is rewritten on every save, so it stays small too.
+  Only **Log** grows: about 30 rows a day for two children, around 11,000 a year. A Sheet holds 10 million cells
+  (Google is raising that to 20 million), so the Log takes several decades to fill.
+- **Daily limits:** a screen asks the Sheet for changes once a minute while it's on screen, and saves when
+  something changes. That's well inside what a free Google account allows; the limit that matters is 30 requests
+  at the same moment per account, far above a family's screens.
+- **If the Log ever gets too big:** Star Garden doesn't read the Log, so you can delete its oldest rows, or move
+  them to another Sheet, at any time. Leave the **State** tab alone.
 
 ### The Sheet serving the page itself
 

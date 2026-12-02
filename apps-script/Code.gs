@@ -200,7 +200,9 @@ function sheet_(name) {
     if (h) {
       sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight("bold");
       sh.setFrozenRows(1);
-    }
+      // a new tab has 26 columns; the Sheet's cell limit counts empty ones too, so keep only the ones used
+      if (sh.getMaxColumns() > h.length) sh.deleteColumns(h.length + 1, sh.getMaxColumns() - h.length);
+    } else if (sh.getMaxColumns() > 2) sh.deleteColumns(3, sh.getMaxColumns() - 2);
   }
   return sh;
 }

@@ -58,8 +58,8 @@ their own colours, a school morning, printouts and the real star jar.
   about 5, words appear under the pictures; at 6 and 7 it becomes a checklist they read for themselves.
 - **Grows with them.** Four age stages from 2 to 7 change how much reading, counting and clock-telling it asks for.
 - **For the whole family.** Any number of children, any number of screens, all in sync.
-- **Yours.** Your data stays on your own screen, in your own Google Drive, or on your own computer. Nothing to
-  sign up for.
+- **Yours.** Your data stays on your own screen, in your own Google Sheet, or on your own computer: you choose.
+  Nothing to sign up for, and Star Garden itself never sees it.
 - **Ready in 3 minutes.** Open the link, and a built-in guide sets up each child, their jobs and their rewards.
 
 ## Features
@@ -220,7 +220,7 @@ That page shows three steps for the device and browser you're on:
 | **First run:** keep it on this screen and **Install**, or share it with your phones. | **Any time later:** Grown-up corner → Screen and sound → **Install**. |
 
 It gets its own icon, opens full screen like an app, and works without the internet. The set-up guide starts by
-itself. Everything is kept on that screen: no account, and nothing is sent anywhere. Download a backup now and
+itself. Everything is kept on that screen: no account, and the children's data isn't sent anywhere. Download a backup now and
 then (Grown-up corner → Saving and backup). Set up by mistake, or want a clean slate after trying it out? Grown-up corner →
 Saving and backup → **Start over on this screen**.
 
@@ -520,9 +520,14 @@ requests you can paste in.
 
 ## Privacy and safety
 
-- Your data stays on your own screen, in your own Google Drive, or on your own computer. There's no Star Garden
-  account or cloud. The copy at `swapanshridhar.github.io` is only the page: GitHub serves it like any web page,
-  and never sees your children's data.
+- **Star Garden never sees your data.** There's no Star Garden account or server. The copy at
+  `swapanshridhar.github.io` is only the page: GitHub serves it like any web page, and never sees your children's
+  data. Where the data does live depends on the way you chose:
+  - **Just this screen:** only on that device, in its browser storage.
+  - **A Google Sheet:** in a Sheet in *your* Google account, so Google stores it under its usual terms, as it
+    does your other Drive files. Its web app answers anyone with the link and its secret token, so share the
+    Connect link and QR code only with your family.
+  - **A home server:** only on your own computer, and nothing goes to Google.
 - The weather sends only your town's position, rounded to about 1 km, to [Open-Meteo](https://open-meteo.com),
   and only if the weather is on. The page also loads two fonts from Google Fonts.
 - The sum in front of the Grown-up corner is a **child lock, not security**.
