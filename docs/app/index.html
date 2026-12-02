@@ -730,6 +730,9 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .pver { display: flex; align-items: center; gap: 10px; }
 .pver .small { color: var(--soft, #5B6785); font-weight: 700; }
 .vnew { font: 800 13px Nunito, sans-serif; color: #fff; background: #E8604C; border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.relnotes { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 6px 0; }
+.relnotes summary { font-weight: 800; cursor: pointer; }
+.relnotes ul { margin: 2px 0 8px; padding-left: 20px; font-size: 14px; }
 .bknudge { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; }
 .bknudge p { margin: 4px 0 8px; }
 .wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
@@ -1206,7 +1209,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1606,13 +1609,22 @@ async function checkUpdates() {
   }
   upd.busy = false; upd.checked = Date.now(); renderParent();
 }
+// What's new in every version after this one, newest first, from the version.json the update came with. A screen
+// that skipped versions sees them all, so nothing in between is missed.
+function notesHtml(info) {
+  const list = ((info && info.notes) || []).filter((n) => newer(n.version, VERSION));
+  if (!list.length) return "";
+  return `<details class="relnotes" open><summary>What's new since your version (${VERSION})${list.length > 1 ? `: ${list.length} updates` : ""}</summary>
+    ${list.map((n) => `<p class="small"><b>${esc(n.version)}</b>${n.date ? ` · ${esc(n.date)}` : ""}</p><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+    <p class="small"><a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">All release notes</a></p></details>`;
+}
 function aboutHtml() {
   const latest = upd.latest && newer(upd.latest.version, VERSION) ? upd.latest : null;
   const home = store.kind === "sheet" && remoteName() === "home server";
   let status = upd.busy ? "Checking…" : upd.msg;
-  if (updateReady()) status = `<b>Version ${esc(upd.here.version)} is ready.</b> Updating keeps every child, job, star and setting.</p><div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div><p class="small">`;
-  else if (latest && home) status = `<b>Version ${esc(latest.version)} is out</b>; your home server has ${esc(VERSION)}. On the computer that runs it: <code>git pull</code>, then <code>docker compose up -d --build</code> (or restart <code>server/server.py</code>). The data in its <code>data</code> folder is kept. Then reload each screen.`;
-  else if (latest) status = `<b>Version ${esc(latest.version)} is out.</b> This copy is ${esc(VERSION)}; ask whoever set it up to update it.`;
+  if (updateReady()) status = `<b>Version ${esc(upd.here.version)} is ready.</b> Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div><p class="small">`;
+  else if (latest && home) status = `<b>Version ${esc(latest.version)} is out</b>; your home server has ${esc(VERSION)}. On the computer that runs it: <code>git pull</code>, then <code>docker compose up -d --build</code> (or restart <code>server/server.py</code>). The data in its <code>data</code> folder is kept. Then reload each screen.</p>${notesHtml(latest)}<p class="small">`;
+  else if (latest) status = `<b>Version ${esc(latest.version)} is out.</b> This copy is ${esc(VERSION)}; ask whoever set it up to update it.</p>${notesHtml(latest)}<p class="small">`;
   else if (upd.checked && !upd.msg && !upd.busy) status = "✅ You have the newest version.";
   const sheet = store.script && store.script < SHEET_SCRIPT ? `<p class="small">Your Google Sheet's script is an older one (version ${store.script}; the newest is ${SHEET_SCRIPT}). It still works. To update it, paste the newest <code>Code.gs</code> into the Sheet's Apps Script and deploy a new version (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>).</p>` : "";
   return `<section class="psec"><h3>About Star Garden</h3>
@@ -2565,7 +2577,7 @@ function renderParent() {
     <div style="display:flex;flex-direction:column;gap:16px">
     <p class="sync" id="syncNote">${syncText()}</p>
     ${backupNudge()}
-    ${updateReady() ? `<div class="bknudge"><b>✨ A new version of Star Garden is ready</b><p class="small">Updating keeps every child, job, star and setting.</p><div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
+    ${updateReady() ? `<div class="bknudge"><b>✨ A new version of Star Garden is ready</b><p class="small">Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
     ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
     <section class="psec">

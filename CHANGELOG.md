@@ -4,6 +4,9 @@ Star Garden's version is shown in the Grown-up corner, under **About Star Garden
 Every update only adds to what's saved; it never renames or removes anything. So a screen can skip versions
 (1.0 straight to 1.3), old backups always restore, and a screen not yet updated keeps working beside newer ones.
 
+Before an update, the Grown-up corner shows these notes for every version newer than yours, so skipping a few
+misses nothing.
+
 **How each copy gets a new version**
 
 - **The copy at swapanshridhar.github.io** (just this screen, or with a Google Sheet): by itself, the next time
@@ -13,6 +16,11 @@ Every update only adds to what's saved; it never renames or removes anything. So
   `server/server.py`). The data folder is kept.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
+
+## 1.1.2 (1 December 2026)
+
+- Release notes before you update: the Grown-up corner shows what's new in every version since yours (all of
+  them, if you skipped a few), with a link to these notes.
 
 ## 1.1.1 (1 December 2026)
 

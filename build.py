@@ -62,6 +62,30 @@ MANIFEST = {
 
 VERSION = re.search(r'const VERSION = "([0-9.]+)"', APP).group(1)
 
+
+def release_notes():
+    """CHANGELOG.md's "## 1.2.0 (date)" sections as [{version, date, items}], newest first, so a screen can show
+    everything new since its own version, however many it skipped."""
+    path = ROOT / "CHANGELOG.md"
+    if not path.exists(): return []
+    notes, cur, item = [], None, None
+    def flush():
+        nonlocal item
+        if cur is not None and item: cur["items"].append(" ".join(item).strip())
+        item = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"## (\d+\.\d+\.\d+)\s*(?:\((.*)\))?", line)
+        if m:
+            flush(); cur = {"version": m.group(1), "date": m.group(2) or "", "items": []}; notes.append(cur); continue
+        if cur is None or line.startswith("#"): continue
+        if line.startswith("- "): flush(); item = [line[2:]]
+        elif line.strip() and item is not None: item.append(line.strip())
+        elif line.strip(): flush(); item = [line.strip()]
+        else: flush()
+    flush()
+    clean = lambda t: re.sub(r"\*\*(.+?)\*\*|`(.+?)`", lambda m: m.group(1) or m.group(2), t)
+    return [{**n, "items": [clean(i) for i in n["items"]]} for n in notes]
+
 outputs = {
     ROOT / "dist" / "index.html": HEAD.replace("{config}", CONFIG).replace("{icons}", ICONS),
     # Apps Script can't serve icon files, so its copy goes without
@@ -81,5 +105,5 @@ for out in [ROOT / "dist"] + ([ROOT / "docs" / "app"] if (ROOT / "docs").is_dir(
     shutil.copyfile(ROOT / "src" / "sw.js", out / "sw.js")
     (out / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
     # what "Check for updates" compares with: the VERSION in src/app.html
-    (out / "version.json").write_text(json.dumps({"version": VERSION}) + "\n", encoding="utf-8")
+    (out / "version.json").write_text(json.dumps({"version": VERSION, "notes": release_notes()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)}/ (page, icons, manifest, sw.js)")
