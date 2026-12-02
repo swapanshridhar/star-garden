@@ -34,9 +34,17 @@ same link.
   Firefox can't install it; it works the same in a tab.
 
 Installed, it opens even without the internet, and updates itself the next time it's online. Everything is kept in
-that screen's browser, and the children's data isn't sent anywhere: GitHub only serves the page. Download a backup now and then
-from Grown-up corner → Saving and backup. A browser can clear a site's data if you clear your browsing data, so
-keep a recent backup.
+that screen's browser, and the children's data isn't sent anywhere: GitHub only serves the page. That screen holds the only copy,
+so keep a backup somewhere else:
+
+- **Every two weeks** (or every week, if you tick *Offer a backup every week* in Grown-up corner → Saving and
+  backup), the top of the Grown-up corner offers **Save a backup now**. On a phone or tablet it opens the share
+  sheet: choose *Save to Files*, Drive, or send it to yourself. Browsers don't let a page save files on its own,
+  so it's one tap each time.
+- **To restore**, on this screen or a new one: Saving and backup → **Restore from a backup file**, then pick the
+  file. It asks before replacing anything.
+- A phone that's lost or reset, a deleted Home Screen icon, or cleared browsing data takes the screen's copy with
+  it, so the backup is what brings the stars back.
 
 **Your own copy instead:** `python3 build.py` writes `dist/` (the page, its icons, `manifest.webmanifest` and
 `sw.js`). Put those files on any web host with an `https://` address.

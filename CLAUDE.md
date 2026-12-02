@@ -136,6 +136,9 @@ Search `src/app.html` for these:
 - `smooth(fn)` runs a screen change inside a View Transition (a short cross-fade) where the browser has one, and
   plainly elsewhere or with reduced motion: used for the set-up guide's steps and closing. Keep `say()` outside it
   (the callback runs after an iPhone's tap permission has passed), and don't use it for a child's taps.
+- Backups for a screen saving on its own: `backupNudge()` at the top of the Grown-up corner when `backupDue()`
+  (14 days, or 7 with the per-screen *weekly* tick, `LS-autobk`; the date is `LS-backup-at`). `saveBackup()` uses the
+  share sheet on touch screens, else a download. **Restore from a backup file** fills the box and asks first.
 - `startOverHtml()` (Saving and backup) erases one screen saving on its own and reopens the set-up guide, like
   "Start fresh" for an empty server. On a shared Sheet or home server it only explains, since it would erase every screen.
 - `homeFirst()`: on an iPad or iPhone not yet on the Home Screen, the guide's first screen is the adding itself
