@@ -1446,7 +1446,7 @@ function remoteSave(body, logRows, summary, force) {
   return sheetPost({ op: "save", state: body, log: logRows, summary, base: (base && base.updated) || 0, ...(force ? { force: true } : {}) });
 }
 async function pull() {
-  if (!remoteKind() || dirty || pulling) return;
+  if (!remoteKind() || dirty || pulling || document.hidden) return;
   pulling = true;
   try {
     const remote = await remoteLoad();
@@ -2642,7 +2642,7 @@ function renderParent() {
       <h3>Saving and backup</h3>
       <div class="stores">${[
         ["device", "📱", "This screen only", "Nothing to set up. No sync with other screens: download a backup now and then."],
-        ["gas", "📊", "Google Sheet", "Your own Google Drive. Syncs the tablet and phones from anywhere, with readable Log and Days tabs."],
+        ["gas", "📊", "Google Sheet", "Kept in your own Google Drive, so Google stores it for you, under your account. Syncs the tablet and phones from anywhere, with readable Log and Days tabs."],
         ["home", "🏠", "Home server", "SQLite plus CSV files on your own computer. Home Wi-Fi only, and no Google."],
       ].map(([k, ic, nm, d]) => { const on = k === "home" ? store.kind === "sheet" && remoteName() === "home server" : k === "gas" ? store.kind === "gas" || (store.kind === "sheet" && remoteName() === "Google Sheet") : store.kind === k; return `<div class="store${on ? " on" : ""}"><b>${on ? "✓ " : ""}${ic} ${nm}</b><span>${d}</span></div>`; }).join("")}</div>
       ${storageLinks() ? `<div class="frow">${storageLinks()}</div>` : ""}
@@ -3294,7 +3294,7 @@ function renderWelcome(top) {
       <div class="wzstore">
         <div><b>📱 Just this screen</b><span class="small">Nothing to set up. Other screens won't see it. ${installHint()} Download a backup now and then from the Grown-up corner.</span>
           <div class="frow">${installEvt ? `<button class="pbtn" data-act="install">📲 Install</button>` : ""}<button class="pbtn" data-act="wz-next">Keep it on this screen</button></div></div>
-        <div><b>🔗 Share it with your phones</b><span class="small">A <b>Google Sheet</b> in your own Google Drive is free and works from anywhere: about 5 minutes (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>). Its <b>Star Garden → Connect a screen</b> menu gives you a link that connects this screen, or paste its address and token here. A <b>home server</b> keeps everything in your house: open its own address, like http://192.168.1.20:8080, instead of this page (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#3-keep-it-all-at-home-a-home-server" target="_blank" rel="noopener">how</a>).</span>
+        <div><b>🔗 Share it with your phones</b><span class="small">A <b>Google Sheet</b> in your own Google Drive (Google then keeps the data, in your account) is free and works from anywhere: about 5 minutes (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>). Its <b>Star Garden → Connect a screen</b> menu gives you a link that connects this screen, or paste its address and token here. A <b>home server</b> keeps everything in your house: open its own address, like http://192.168.1.20:8080, instead of this page (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#3-keep-it-all-at-home-a-home-server" target="_blank" rel="noopener">how</a>).</span>
           <div class="frow">
             <label class="field" style="flex:2 1 240px">Sync address<input id="pUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
             <label class="field">Token<input id="pTok" value="${esc(cfg.token)}" autocomplete="off"></label>
@@ -4090,7 +4090,7 @@ function appleSteps() {
 // what a family needs to trust it with their children's names and photos, said up front
 function privateNote() {
   if (store.kind !== "device") return "";
-  return `<div class="wzprivate">🔒 <b>Private by design.</b> Everything you set up stays on this ${appleTouch() ? devName() : "device"}. Nothing is sent to Star Garden or anyone else: no account, no ads, no tracking.</div>`;
+  return `<div class="wzprivate">🔒 <b>Private by design.</b> Your children's names, photos and stars stay on this ${appleTouch() ? devName() : "device"}. Nothing about them is sent to Star Garden or anyone else: no account, no ads, no tracking.</div>`;
 }
 function installFirst() {
   if (installed() || store.kind !== "device") return "";
