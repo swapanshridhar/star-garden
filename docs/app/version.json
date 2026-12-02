@@ -1,1 +1,40 @@
-{"version": "1.1.1"}
+{
+ "version": "1.1.2",
+ "notes": [
+  {
+   "version": "1.1.2",
+   "date": "1 December 2026",
+   "items": [
+    "Release notes before you update: the Grown-up corner shows what's new in every version since yours (all of them, if you skipped a few), with a link to these notes."
+   ]
+  },
+  {
+   "version": "1.1.1",
+   "date": "1 December 2026",
+   "items": [
+    "The version is shown small at the top of the Grown-up corner, with an \"update ready\" tag to tap when a newer one is waiting."
+   ]
+  },
+  {
+   "version": "1.1.0",
+   "date": "1 December 2026",
+   "items": [
+    "The set-up guide on an iPhone or iPad starts with adding Star Garden to the Home Screen, and says up front that the children's data stays on the device.",
+    "\"Nothing here is final\" on the Jobs and Rewards steps: everything can be changed later.",
+    "Speech works with an iPhone on silent.",
+    "Backups: a reminder in the Grown-up corner, an optional weekly backup, and Restore from a backup file.",
+    "Start over on this screen, for a clean slate.",
+    "The version and Check for updates, in the Grown-up corner.",
+    "A small dot on the 🔒 when something needs a grown-up (a backup due, or an update ready).",
+    "iPhone fixes: the birthday picker stays open, Hear it, a clear photo button."
+   ]
+  },
+  {
+   "version": "1.0.0",
+   "date": "November 2026",
+   "items": [
+    "The first public version: picture jobs, stars, stickers, the garden, rewards, the star jar, printouts, calm evenings, the wall tablet, and saving on the screen, in a Google Sheet or on a home server."
+   ]
+  }
+ ]
+}

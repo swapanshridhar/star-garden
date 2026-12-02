@@ -28,7 +28,9 @@ in the same shape as what is here.
 
 - `VERSION` near the top of `src/app.html` is the version people see (Grown-up corner → About Star Garden). Bump it
   for every change people should get (1.1.0 → 1.1.1 for a fix, 1.2.0 for something new) and add it to
-  `CHANGELOG.md`. `build.py` writes it to `version.json` beside the page; "Check for updates" compares with that,
+  `CHANGELOG.md` as `## X.Y.Z (date)` and `- ` lines in plain, parent-friendly words: `build.py` puts every section
+  into `version.json` beside the page, and the corner shows the ones newer than a screen's own version before it
+  updates (`notesHtml()`); "Check for updates" compares with that,
   and with the public copy's (`LATEST`) for a home server, only when a grown-up taps it.
 - A changed `apps-script/Code.gs` that pages rely on bumps `SCRIPT_VERSION` there and `SHEET_SCRIPT` in the app.
 - A screen may skip versions and may run beside older ones on a shared Sheet: `normalize()` carries fields it
