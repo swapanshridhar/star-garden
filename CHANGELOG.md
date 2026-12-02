@@ -14,6 +14,11 @@ Every update only adds to what's saved; it never renames or removes anything. So
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.1.1 (1 December 2026)
+
+- The version is shown small at the top of the Grown-up corner, with an "update ready" tag to tap when a newer
+  one is waiting.
+
 ## 1.1.0 (1 December 2026)
 
 - The set-up guide on an iPhone or iPad starts with adding Star Garden to the Home Screen, and says up front
