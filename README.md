@@ -519,6 +519,15 @@ such as a new job list, another language or a new age stage, open this repositor
 how Star Garden is built and how to keep your saved data working. [`CUSTOMIZING.md`](CUSTOMIZING.md) has
 requests you can paste in.
 
+## Updates
+
+The version is in the Grown-up corner, under **About Star Garden**, with **Check for updates** and
+[what's new](CHANGELOG.md). The copy at swapanshridhar.github.io updates itself the next time it's opened online;
+a screen left open, like a wall tablet, offers **Update now** and takes it on its own while it's asleep. A home
+server gets a new version when you update it: `git pull`, then `docker compose up -d --build`. Updates only ever
+add to what's saved, so screens can skip versions, old backups always restore, and a screen not yet updated keeps
+working beside newer ones.
+
 ## Privacy and safety
 
 - **Star Garden never sees your data.** There's no Star Garden account or server. The copy at

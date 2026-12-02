@@ -1,0 +1,32 @@
+# What's new
+
+Star Garden's version is shown in the Grown-up corner, under **About Star Garden**, with **Check for updates**.
+Every update only adds to what's saved; it never renames or removes anything. So a screen can skip versions
+(1.0 straight to 1.3), old backups always restore, and a screen not yet updated keeps working beside newer ones.
+
+**How each copy gets a new version**
+
+- **The copy at swapanshridhar.github.io** (just this screen, or with a Google Sheet): by itself, the next time
+  it's opened online. A screen left open, like a wall tablet, offers **Update now** in the Grown-up corner, and
+  takes it on its own while it's asleep.
+- **A home server:** on the computer that runs it, `git pull`, then `docker compose up -d --build` (or restart
+  `server/server.py`). The data folder is kept.
+- **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
+  `apps-script/Code.gs` and deploy a new version.
+
+## 1.1.0 (1 December 2026)
+
+- The set-up guide on an iPhone or iPad starts with adding Star Garden to the Home Screen, and says up front
+  that the children's data stays on the device.
+- "Nothing here is final" on the Jobs and Rewards steps: everything can be changed later.
+- Speech works with an iPhone on silent.
+- Backups: a reminder in the Grown-up corner, an optional weekly backup, and Restore from a backup file.
+- Start over on this screen, for a clean slate.
+- The version and Check for updates, in the Grown-up corner.
+- A small dot on the 🔒 when something needs a grown-up (a backup due, or an update ready).
+- iPhone fixes: the birthday picker stays open, Hear it, a clear photo button.
+
+## 1.0.0 (November 2026)
+
+The first public version: picture jobs, stars, stickers, the garden, rewards, the star jar, printouts, calm
+evenings, the wall tablet, and saving on the screen, in a Google Sheet or on a home server.

@@ -43,7 +43,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "dist" / "index.html"
 # the icon, manifest and offline-helper files build.py puts next to the page; only these names are served
-STATIC = {"/manifest.webmanifest": "application/manifest+json", "/sw.js": "text/javascript; charset=utf-8"}
+STATIC = {"/manifest.webmanifest": "application/manifest+json", "/sw.js": "text/javascript; charset=utf-8", "/version.json": "application/json"}
 ICON_TYPES = {".png": "image/png", ".svg": "image/svg+xml"}
 MAX_BODY = 8 * 1024 * 1024
 WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude={lat:.2f}&longitude={lon:.2f}"

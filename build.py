@@ -10,6 +10,7 @@ This wraps it in a full HTML document for:
   apps-script/Index.html Google Apps Script (served by the Sheet's own web app)
 """
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -59,6 +60,8 @@ MANIFEST = {
     ],
 }
 
+VERSION = re.search(r'const VERSION = "([0-9.]+)"', APP).group(1)
+
 outputs = {
     ROOT / "dist" / "index.html": HEAD.replace("{config}", CONFIG).replace("{icons}", ICONS),
     # Apps Script can't serve icon files, so its copy goes without
@@ -77,4 +80,6 @@ for out in [ROOT / "dist"] + ([ROOT / "docs" / "app"] if (ROOT / "docs").is_dir(
     shutil.copytree(ROOT / "src" / "icons", out / "icons", dirs_exist_ok=True)
     shutil.copyfile(ROOT / "src" / "sw.js", out / "sw.js")
     (out / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
+    # what "Check for updates" compares with: the VERSION in src/app.html
+    (out / "version.json").write_text(json.dumps({"version": VERSION}) + "\n", encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)}/ (page, icons, manifest, sw.js)")

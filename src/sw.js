@@ -4,7 +4,7 @@
 // here: saves are POSTs (never cached), and the children's data lives in the browser or the Sheet/server.
 const CACHE = "star-garden-v1";
 const KEEP = (url) =>
-  (url.origin === location.origin && !/\/(api|weather|days\.csv|log\.csv|health)$/.test(url.pathname)) ||
+  (url.origin === location.origin && !/\/(api|weather|days\.csv|log\.csv|health|version\.json)$/.test(url.pathname)) ||
   url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
 
 self.addEventListener("install", () => self.skipWaiting());

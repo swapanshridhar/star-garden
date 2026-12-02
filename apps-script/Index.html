@@ -719,6 +719,8 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .wzdots li.done { background: var(--leaf-soft); border-color: var(--leaf); color: var(--ink); }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+.lock.attn { position: relative; opacity: 1; }
+.lock.attn::after { content: ""; position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; border-radius: 50%; background: #E8604C; box-shadow: 0 0 0 2px #fff; }
 .bknudge { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; }
 .bknudge p { margin: 4px 0 8px; }
 .wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
@@ -1153,9 +1155,15 @@ function normalize(raw) {
     kids = [normKid({ id: "k1", name: s.name, avatar: s.avatar, age: s.age, reward: s.reward || {}, money: s.money, parts: s.parts, days: r.days, stickers: r.stickers, redeemed: r.redeemed, archived: r.archived, claims: r.claims })];
   } else kids = [normKid({ id: "k1" })];
   const s = r.settings || {};
+  // A newer Star Garden may have added settings or fields this version doesn't know. They're carried along as
+  // they are, so a screen not yet updated never drops them when it saves (data is only ever extended).
+  const { parts: _p, name: _n, avatar: _a, age: _g, reward: _r, money: _m, ...sNew } = s;
+  const { days: _d, stickers: _s, redeemed: _rd, archived: _ar, claims: _c, ...rNew } = r;
   return {
-    v: 3,
+    ...rNew,
+    v: Math.max(3, Number(r.v) || 0),
     settings: {
+      ...sNew,
       sound: s.sound !== false,
       rate: s.rate || 0.8,
       // learning corner; pick holds a grown-up's choice of letter and number for one week
@@ -1187,6 +1195,11 @@ function normalize(raw) {
 }
 
 const LS = "star-garden-v1";
+// The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
+// build.py writes it to version.json beside the page, which "Check for updates" compares with.
+const VERSION = "1.1.0";
+const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
+const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
 let currentId = lsGet(LS + "-kid") || "k1"; // which child this screen shows: per device, not shared
 let part = partForHour();
@@ -1448,6 +1461,7 @@ async function remoteLoad() {
   if (store.kind === "gas") { const s = await gasCall("sg_load"); return s ? JSON.parse(s) : null; }
   const j = await sheetPost({ op: "load" });
   if (j.url) store.sheetLink = j.url; // a Google Sheet sends its own address
+  if (j.url) store.script = Number(j.script) || 1; // and its script's version (older scripts don't say)
   return j.state || null;
 }
 function remoteSave(body, logRows, summary, force) {
@@ -1555,6 +1569,48 @@ function backupNudge() {
   return `<div class="bknudge"><b>💾 ${weeklyBackup() ? "This week's backup" : "Time for a backup"}</b>
     <p class="small">Last backup: <b>${ago(lastBackup())}</b>. This screen holds the only copy of ${who}'s stars and history, so if it's lost, reset or the app is deleted, they go with it.</p>
     <div class="frow"><button class="pbtn primary" data-act="bk-download">Save a backup now</button></div></div>`;
+}
+// Updates. The copy anyone can open updates itself: its page comes from the network first. A screen left open
+// for days (a wall tablet) checks this site's version.json now and then and offers the new page, or takes it
+// itself while it's asleep or hidden. A home server only has what its owner last installed, so "Check for
+// updates" also asks the public copy, and only when a grown-up taps it.
+const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let upd = { here: null, latest: null, checked: 0, busy: false, msg: "" };
+async function fetchVersion(url) { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; return r.json(); }
+const updateReady = () => !!(upd.here && newer(upd.here.version, VERSION));
+async function checkHere() {
+  if (location.protocol === "file:" || store.kind === "gas") return;
+  try { upd.here = await fetchVersion(new URL("version.json", location.href).href); } catch { return; }
+  if (!updateReady()) return;
+  // nobody's using it: take the new page quietly, data untouched
+  if (document.hidden || !$("#sleep").hidden) { location.reload(); return; }
+  render();
+}
+setInterval(checkHere, 6 * 3600e3); setTimeout(checkHere, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - upd.checked > 3600e3) { upd.checked = Date.now(); checkHere(); } });
+async function checkUpdates() {
+  upd.busy = true; upd.msg = ""; renderParent();
+  try { await checkHere(); } catch {}
+  if (!updateReady()) {
+    const own = new URL(LATEST).origin === location.origin;
+    try { upd.latest = own ? upd.here : await fetchVersion(LATEST); } catch { upd.msg = "Couldn't check just now. Are you online?"; }
+  }
+  upd.busy = false; upd.checked = Date.now(); renderParent();
+}
+function aboutHtml() {
+  const latest = upd.latest && newer(upd.latest.version, VERSION) ? upd.latest : null;
+  const home = store.kind === "sheet" && remoteName() === "home server";
+  let status = upd.busy ? "Checking…" : upd.msg;
+  if (updateReady()) status = `<b>Version ${esc(upd.here.version)} is ready.</b> Updating keeps every child, job, star and setting.</p><div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div><p class="small">`;
+  else if (latest && home) status = `<b>Version ${esc(latest.version)} is out</b>; your home server has ${esc(VERSION)}. On the computer that runs it: <code>git pull</code>, then <code>docker compose up -d --build</code> (or restart <code>server/server.py</code>). The data in its <code>data</code> folder is kept. Then reload each screen.`;
+  else if (latest) status = `<b>Version ${esc(latest.version)} is out.</b> This copy is ${esc(VERSION)}; ask whoever set it up to update it.`;
+  else if (upd.checked && !upd.msg && !upd.busy) status = "✅ You have the newest version.";
+  const sheet = store.script && store.script < SHEET_SCRIPT ? `<p class="small">Your Google Sheet's script is an older one (version ${store.script}; the newest is ${SHEET_SCRIPT}). It still works. To update it, paste the newest <code>Code.gs</code> into the Sheet's Apps Script and deploy a new version (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>).</p>` : "";
+  return `<section class="psec"><h3>About Star Garden</h3>
+    <p class="small">Version <b>${VERSION}</b>. Free and open source (AGPL-3.0). <a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
+    ${status ? `<p class="small">${status}</p>` : ""}
+    <div class="frow"><button class="pbtn" data-act="update-check"${upd.busy ? " disabled" : ""}>Check for updates</button></div>${sheet}
+    <p class="small">Updates never change what's saved: a new version only adds to it, so old backups and screens not yet updated keep working.</p></section>`;
 }
 function saveFile(name, text, type) {
   const a = document.createElement("a");
@@ -1909,6 +1965,10 @@ function burstAt(el, n) { const r = el.getBoundingClientRect(); burst(r.left + r
 
 /* ---------- rendering ---------- */
 function render() {
+  // a small dot on the lock tells a grown-up there's something for them inside (a backup due, an update ready);
+  // children see only a dot, never words
+  const attn = backupDue() || updateReady();
+  document.querySelectorAll('[data-act="parent"]').forEach((b) => { b.classList.toggle("attn", attn); b.setAttribute("aria-label", attn ? "Grown-ups only: something needs a grown-up" : "Grown-ups only"); });
   const kid = K(), M = mode();
   document.body.dataset.part = part;
   document.body.dataset.age = kid.age;
@@ -2494,6 +2554,7 @@ function renderParent() {
     <div style="display:flex;flex-direction:column;gap:16px">
     <p class="sync" id="syncNote">${syncText()}</p>
     ${backupNudge()}
+    ${updateReady() ? `<div class="bknudge"><b>✨ A new version of Star Garden is ready</b><p class="small">Updating keeps every child, job, star and setting.</p><div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
     ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
     <section class="psec">
@@ -2724,6 +2785,7 @@ function renderParent() {
       ${confirmBox("restore", "Replace everything on this screen with the pasted backup?", "bk-restore-yes", "Restore", true)}
       ${startOverHtml()}
     </section>
+    ${aboutHtml()}
     </div>`;
 }
 // A clean slate for one screen: after trying Star Garden out, or after setting it up by mistake (on an iPhone, in the
@@ -3845,6 +3907,8 @@ document.addEventListener("click", async (e) => {
     }
     case "bk-download": await saveBackup(); break;
     case "bk-file": $("#bkFile").click(); break;
+    case "update-check": checkUpdates(); break;
+    case "update-now": flushUse(); location.reload(); break;
     case "csv-days": saveFile(`star-garden-days-${todayKey()}.csv`, daysCsv(), "text/csv"); break;
     case "bk-restore": { const keep = $("#bkText").value; pendingConfirm = "restore"; renderParent(); $("#bkText").value = keep; break; }
     case "bk-restore-yes": {
