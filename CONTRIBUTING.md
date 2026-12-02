@@ -7,6 +7,10 @@ Thank you for helping. Bug reports, ideas and pull requests are all welcome.
 - **Pull requests:** read `CLAUDE.md` first. It explains how the app is built and the rules that keep every
   family's saved data working. Keep changes small and focused, and check them on a tablet size and a phone size.
 - **Please don't** add trackers, analytics, adverts, outside scripts or new dependencies.
+- **Tests:** run `sh tests/run.sh` before sending a change (Python 3.9+, Node 22+ and Chrome or Chromium). It
+  runs the home server's tests, the Google Sheet script's, and the app end to end in headless Chrome, and
+  GitHub runs it again on every push. A change to what the app does comes with a test for it, and a change to
+  an existing behaviour updates its test in the same pull request.
 
 ## Licence of contributions
 

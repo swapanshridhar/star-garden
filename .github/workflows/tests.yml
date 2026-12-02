@@ -1,0 +1,30 @@
+name: Tests
+
+# Every push and pull request: the home server, the Google Sheet script and the app end to end in headless
+# Chrome (tests/run.sh), and a check that docs/app was rebuilt from src/app.html.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run every test
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: sh tests/run.sh
+      - name: The published copy matches the source
+        run: |
+          git diff --exit-code -- docs/app apps-script/Index.html || {
+            echo "::error::docs/app or apps-script/Index.html is out of date: run python3 build.py and commit the result."
+            exit 1
+          }

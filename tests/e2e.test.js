@@ -1,0 +1,283 @@
+// End-to-end tests: the real app (docs/app, as built by build.py) in headless Chrome, used the way a family uses
+// it. Each test opens a fresh tablet or phone (empty storage). Run with tests/run.sh, or:
+//   python3 build.py && node --test tests/
+// Needs Google Chrome or Chromium (CHROME_BIN can point at it); without one these tests are skipped.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const fs = require("node:fs");
+const { spawn } = require("node:child_process");
+const { launch, serveFolder, findChrome, sleep } = require("./lib/browser");
+
+const ROOT = path.join(__dirname, "..");
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+const SIZES = { tablet: { width: 1180, height: 820 }, portrait: { width: 820, height: 1180 }, phone: { width: 375, height: 812, mobile: true } };
+
+const skip = !findChrome() ? "no Chrome or Chromium found (set CHROME_BIN)" : !fs.existsSync(path.join(ROOT, "docs/app/index.html")) ? "run python3 build.py first" : false;
+let browser, site;
+test.before(async () => { if (skip) return; browser = await launch(); site = await serveFolder(path.join(ROOT, "docs")); });
+test.after(async () => { if (browser) await browser.close(); if (site) await site.close(); });
+
+// a family that's already set up: one child, so the set-up guide stays closed
+const SET_UP = `closeAll(); state.kids[0].name = "Maya"; state.settings.setup = true; state.settings.sound = true; save(); render(); return 1`;
+async function freshApp(opts = {}, url = "/app/") {
+  const page = await browser.newPage(opts);
+  await page.goto(site.url + url);
+  return page;
+}
+const gateIn = (page) => page.eval(`$("#gateIn").value = String(gateAns); $("#gateForm").requestSubmit(); await new Promise((r) => setTimeout(r, 200)); return 1`);
+
+// ---------- first run ----------
+
+test("first run: the set-up guide greets a new family, says the data stays on the device, and walks every step", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  assert.ok(await page.exists("#welcome"), "the guide opens by itself");
+  assert.match(await page.text("#wzBody"), /Private by design/);
+  const steps = await page.eval(`return wzSteps()`);
+  assert.deepEqual(steps, ["Welcome", "Saving", "Children", "Jobs", "Rewards", "Your week", "Ready"]);
+  for (const name of ["Jobs", "Rewards"]) {
+    await page.eval(`wzGo(${JSON.stringify(name)}); return 1`);
+    assert.match(await page.text("#wzBody"), /Nothing here is final/, `${name} says it can change later`);
+  }
+  await page.eval(`wzGo("Ready"); return 1`);
+  await page.click('#wzBody [data-act="wz-done"]');
+  await page.waitFor(`state.settings.setup === true && $("#welcome").hidden`);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("first run on an iPhone: add it to the Home Screen first, with the steps for Safari", { skip }, async () => {
+  const page = await freshApp({ ...SIZES.phone, userAgent: IPHONE });
+  const text = await page.text("#wzBody");
+  assert.match(text, /First, add Star Garden to your Home Screen/);
+  assert.match(text, /View More/);
+  assert.match(text, /stay on this iPhone/);
+  assert.equal(await page.exists('#wzBody [data-act="wz-next"]'), false, "no Let's set up until it's added, or the grown-up chooses to stay");
+  await page.click('[data-act="wz-here"]');
+  assert.match(await page.text("#wzBody"), /Setting it up in the browser/);
+  assert.ok(await page.exists('#wzBody [data-act="wz-next"]'));
+  await page.close();
+});
+
+test("first run on Android: no Home Screen screen first; the welcome says how to install", { skip }, async () => {
+  const page = await freshApp({ ...SIZES.phone, userAgent: ANDROID });
+  const text = await page.text("#wzBody");
+  assert.doesNotMatch(text, /First, add Star Garden/);
+  assert.match(text, /Welcome to Star Garden/);
+  assert.match(text, /home screen/i);
+  await page.close();
+});
+
+test("the birthday picker isn't closed while it's being turned (iPhone date wheels)", { skip }, async () => {
+  const page = await freshApp({ ...SIZES.phone, userAgent: IPHONE });
+  const r = await page.eval(`wz.here = true; wzGo("Children"); const el = $("#pBday"); el.focus();
+    el.value = "2021-03-02"; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+    const kept = $("#pBday") === el;
+    el.dispatchEvent(new FocusEvent("blur")); await new Promise((r) => setTimeout(r, 100));
+    return { kept, stage: [...document.querySelectorAll("#wzBody p.small")].map((p) => p.textContent).join(" ") }`);
+  assert.equal(r.kept, true, "no redraw while the picker is open");
+  assert.match(r.stage, /years old/, "the age stage updates once it closes");
+  await page.close();
+});
+
+// ---------- a child's day ----------
+
+test("ticking a job gives its star, cheers it aloud, and finishing a part finds a sticker", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const before = await page.eval(`return bank()`);
+  await page.eval(`part = "morning"; render(); return 1`);
+  // "Which one first?" comes first at the start of a part: the child picks, then ticks
+  if (await page.exists('#next [data-act="pick-first"]')) await page.click('#next [data-act="pick-first"]');
+  await page.click('#next [data-act="toggle"]');
+  assert.equal(await page.eval(`return bank()`), before + 1);
+  await page.waitFor(`__said.some((x) => /Maya/.test(x))`, 3000); // the praise follows the chime, half a second later
+  const r = await page.eval(`for (const t of tasks("morning")) if (!dayRec().done[t.id]) toggle(t.id); await new Promise((r) => setTimeout(r, 600));
+    return { sticker: dayRec().got.morning || null, done: partDone("morning") }`);
+  assert.ok(r.sticker, "the morning's sticker was found");
+  assert.equal(r.done.done, r.done.total);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("the main screen fits a landscape tablet, a portrait tablet and a phone, with no sideways scrolling", { skip }, async () => {
+  for (const [name, size] of Object.entries(SIZES)) {
+    const page = await freshApp(size);
+    await page.eval(SET_UP);
+    const w = await page.eval(`return [document.documentElement.scrollWidth, innerWidth]`);
+    assert.ok(w[0] <= w[1] + 1, `${name}: page is ${w[0]}px wide in a ${w[1]}px screen`);
+    await page.eval(`renderParent(); open("parent"); return 1`);
+    const g = await page.eval(`return [document.documentElement.scrollWidth, innerWidth]`);
+    assert.ok(g[0] <= g[1] + 1, `${name}: Grown-up corner is ${g[0]}px wide`);
+    await page.close();
+  }
+});
+
+// ---------- learn with me ----------
+
+test("Learn with me: each tile says only its own thing", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  await page.eval(`__said.length = 0; return 1`);
+  const N = await page.eval(`return weekLearn().N`);
+  await page.click('#learn [data-act="number"]');
+  await page.click('#learn [data-act="wx"]');
+  await page.click('#learn [data-act="days"]');
+  const said = await page.eval(`return __said`);
+  assert.equal(said[0], Array.from({ length: N }, (_, i) => i + 1).join(", "), "counts up and stops");
+  assert.match(said[1], /^This is \w+\.$/, "a weather picture says just the weather");
+  assert.match(said[2], /^Today is \w+\. Yesterday was \w+\. Tomorrow will be \w+\.$/);
+  await page.close();
+});
+
+// ---------- missed days ----------
+
+test("a grown-up can tick a missed job on yesterday, with its stars and sticker, and undo it", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`const yk = shiftKey(todayKey(), -1), k = K(), list = tasks("evening", yk);
+    k.days[yk] = { done: {}, mood: null, got: {}, read: 0 };
+    for (const t of list.slice(0, -1)) k.days[yk].done[t.id] = { at: Date.now(), s: jobStars(t) };
+    save(); window.__yk = yk; window.__last = list[list.length - 1].id; window.__b0 = bank(); openDay(yk, true);
+    return { canFix: !!document.querySelector('#dvBody [data-act="dv-fix"]') }`);
+  assert.equal(r.canFix, true);
+  await page.click('#dvBody [data-act="dv-fix"]');
+  assert.equal(await page.text("#gateTitle"), "A grown-up fixes this day");
+  await gateIn(page);
+  await page.click(`#dvBody [data-act="dv-tick"][data-id="${await page.eval(`return __last`)}"]`);
+  const after = await page.eval(`return { up: bank() - __b0, sticker: K().days[__yk].got.evening || null, late: K().days[__yk].done[__last].late }`);
+  assert.ok(after.up >= 1 && after.sticker && after.late, JSON.stringify(after));
+  await page.click(`#dvBody [data-act="dv-tick"][data-id="${await page.eval(`return __last`)}"]`);
+  const undone = await page.eval(`return { up: bank() - __b0, sticker: K().days[__yk].got.evening || null }`);
+  assert.deepEqual(undone, { up: 0, sticker: null }, "undo takes back the tick and the sticker it gave");
+  await page.close();
+});
+
+test("days more than a week ago stay read-only", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  await page.eval(`openDay(shiftKey(todayKey(), -8), true); return 1`);
+  assert.equal(await page.exists('#dvBody [data-act="dv-fix"]'), false);
+  assert.match(await page.text("#dvBody"), /can't be changed/);
+  await page.close();
+});
+
+// ---------- backups and starting over ----------
+
+test("backups: a reminder after two weeks, one tap saves, and a file restores", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  await page.eval(`for (let n = 1; n <= 4; n++) K().days[shiftKey(todayKey(), -n)] = { done: {}, got: {} }; save(); render(); return 1`);
+  assert.equal(await page.eval(`return backupDue()`), true);
+  assert.equal(await page.eval(`return document.querySelector(".icon-btn.lock").classList.contains("attn")`), true, "a dot on the lock");
+  await page.eval(`renderParent(); open("parent"); return 1`);
+  assert.match(await page.text("#pBody .bknudge"), /Time for a backup/);
+  await page.click('#pBody .bknudge [data-act="bk-download"]');
+  assert.equal(await page.eval(`return backupDue()`), false, "saving records the date");
+  // restore: change the name, then load the backup file back
+  const r = await page.eval(`const backup = JSON.stringify(state); state.kids[0].name = "Changed"; save(); renderParent();
+    const input = $("#bkFile"), dt = new DataTransfer(); dt.items.add(new File([backup], "b.json")); input.files = dt.files;
+    input.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((r) => setTimeout(r, 300));
+    $('#pBody [data-act="bk-restore-yes"]').click(); await new Promise((r) => setTimeout(r, 200));
+    return state.kids[0].name`);
+  assert.equal(r, "Maya");
+  await page.close();
+});
+
+test("start over erases this screen and opens the set-up guide again", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  await page.eval(`renderParent(); open("parent"); return 1`);
+  await page.click('#pBody [data-act="startover"]');
+  assert.match(await page.text("#pBody .confirm"), /can't be undone/);
+  await page.click('#pBody [data-act="startover-yes"]');
+  await page.waitFor(`!$("#welcome").hidden`);
+  assert.equal(await page.eval(`return state.kids[0].name`), "Little Star");
+  await page.close();
+});
+
+// ---------- updates ----------
+
+test("updates: a newer version shows a dot, the count, the release notes, and Update now", { skip }, async () => {
+  const real = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/app/version.json"), "utf8"));
+  const [a, b, c] = real.version.split(".").map(Number);
+  const next = `${a}.${b}.${c + 1}`, after = `${a}.${b}.${c + 2}`;
+  const newer = { version: after, notes: [
+    { version: after, date: "Test", items: ["Second new thing."] }, { version: next, date: "Test", items: ["First new thing."] }, ...real.notes] };
+  site.overrides["/app/version.json"] = JSON.stringify(newer);
+  try {
+    const page = await freshApp(SIZES.tablet);
+    await page.eval(SET_UP);
+    await page.eval(`await checkHere(); render(); return 1`);
+    assert.equal(await page.eval(`return document.querySelector(".icon-btn.lock").classList.contains("attn")`), true);
+    await page.eval(`renderParent(); open("parent"); return 1`);
+    const text = await page.text("#pBody");
+    assert.match(text, new RegExp(`2 updates since your version ${real.version.replace(/\./g, "\\.")} \\(newest ${after.replace(/\./g, "\\.")}\\)`));
+    assert.match(text, /Second new thing[\s\S]*First new thing/, "newest first");
+    assert.doesNotMatch(text, new RegExp(`${real.version.replace(/\./g, "\\.")} ·`), "only versions it doesn't have");
+    assert.match(await page.text("#pVer"), /2 updates ready/);
+    assert.ok(await page.exists('#pBody [data-act="update-now"]'));
+    await page.close();
+  } finally { delete site.overrides["/app/version.json"]; }
+});
+
+test("updates: with the newest version, Check for updates says so", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  await page.eval(`upd.latest = { version: VERSION, notes: [] }; upd.checked = Date.now(); renderParent(); open("parent"); return 1`);
+  assert.match(await page.text("#pBody"), /You have the newest version/);
+  assert.equal(await page.text("#pVer"), "v" + (await page.eval(`return VERSION`)));
+  await page.close();
+});
+
+// ---------- the data ----------
+
+test("data from a newer version is kept, and old single-child data still loads", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  const r = await page.eval(`const raw = JSON.parse(JSON.stringify(state));
+    raw.settings.futureThing = { on: true }; raw.newTop = [1]; raw.v = 9; raw.kids[0].futureKid = "x";
+    const n = normalize(raw), old = normalize({ settings: { name: "Old", age: "little", parts: { morning: [] } }, days: {} });
+    return { s: n.settings.futureThing, top: n.newTop, v: n.v, kid: n.kids[0].futureKid, oldName: old.kids[0].name, leaked: "name" in old.settings }`);
+  assert.deepEqual(r, { s: { on: true }, top: [1], v: 9, kid: "x", oldName: "Old", leaked: false });
+  await page.close();
+});
+
+test("two screens ticking at the same time both keep their ticks (home server)", { skip }, async () => {
+  const tmp = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "sg-data-"));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const srv = spawn("python3", [path.join(ROOT, "server/server.py"), "--host", "127.0.0.1", "--port", String(port), "--data", tmp], { env: { ...process.env, STAR_GARDEN_QUIET: "1" }, stdio: "ignore" });
+  try {
+    const url = `http://127.0.0.1:${port}/`;
+    for (let i = 0; i < 50; i++) { try { if ((await fetch(url + "health")).ok) break; } catch {} await sleep(200); }
+    const a = await browser.newPage(SIZES.tablet), b = await browser.newPage(SIZES.phone);
+    await a.goto(url); await a.eval(SET_UP); await sleep(1500);
+    const saved = await (await fetch(url + "api", { method: "POST", body: JSON.stringify({ op: "load", token: fs.readFileSync(path.join(tmp, "token.txt"), "utf8").trim() }) })).json();
+    assert.equal(saved.state && saved.state.kids[0].name, "Maya", "the first screen's set-up reached the server");
+    await b.goto(url); await b.eval(`await pull(); return 1`); await b.waitFor(`state.kids[0].name === "Maya"`, 10000);
+    const [j1, j2] = await a.eval(`part = "morning"; return tasks("morning").slice(0, 2).map((t) => t.id)`);
+    await a.eval(`toggle(${JSON.stringify(j1)}); return 1`);
+    await b.eval(`part = "morning"; toggle(${JSON.stringify(j2)}); return 1`);
+    await sleep(2500);
+    await a.eval(`await pull(); return 1`); await b.eval(`await pull(); return 1`);
+    for (const p of [a, b]) {
+      const done = await p.eval(`return Object.keys(dayRec().done)`);
+      assert.ok(done.includes(j1) && done.includes(j2), `both ticks kept: ${done}`);
+    }
+    await a.close(); await b.close();
+  } finally { srv.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+// ---------- the start page ----------
+
+test("the /start page shows the steps for the visitor's device", { skip }, async () => {
+  for (const [ua, os, words] of [[IPHONE, "apple", /View More/], [ANDROID, "android", /Install/], [null, "computer", /Install/]]) {
+    const page = await browser.newPage(ua ? { ...SIZES.phone, userAgent: ua } : SIZES.tablet);
+    await page.goto(site.url + "/start/", "true");
+    const shown = await page.eval(`return [...document.querySelectorAll("ol[data-os]")].filter((o) => !o.hidden).map((o) => o.dataset.os)`);
+    assert.deepEqual(shown, [os]);
+    assert.match(await page.text(`ol[data-os="${os}"]`), words);
+    assert.match(await page.text("main"), /Private by design/);
+    await page.close();
+  }
+});
