@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFF9EE">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{background:#FFF6E5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 <title>Star Garden</title>
@@ -1206,7 +1206,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.3";
+const VERSION = "1.2.4";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -3971,7 +3971,11 @@ document.addEventListener("click", async (e) => {
     case "bk-download": await saveBackup(); break;
     case "bk-file": $("#bkFile").click(); break;
     case "update-check": checkUpdates(); break;
-    case "update-now": flushUse(); location.reload(); break;
+    case "update-now": {
+      // a soft fade into the new version rather than a jump; the new page starts on the same cream
+      flushUse(); document.body.style.transition = "opacity .35s"; document.body.style.opacity = "0";
+      setTimeout(() => location.reload(), 350); break;
+    }
     case "csv-days": saveFile(`star-garden-days-${todayKey()}.csv`, daysCsv(), "text/csv"); break;
     case "bk-restore": { const keep = $("#bkText").value; pendingConfirm = "restore"; renderParent(); $("#bkText").value = keep; break; }
     case "bk-restore-yes": {

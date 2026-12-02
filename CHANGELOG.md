@@ -17,6 +17,10 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.4 (1 December 2026)
+
+- Updating fades smoothly into the new version, with no white flash.
+
 ## 1.2.3 (1 December 2026)
 
 - A screen left open checks for a new version once a day, not every few hours.
