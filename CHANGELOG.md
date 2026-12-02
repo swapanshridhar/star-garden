@@ -17,6 +17,11 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.1.3 (1 December 2026)
+
+- Before an update, the Grown-up corner says how many updates you're behind ("2 updates since your version
+  1.1.1, newest 1.1.3"), lists the release notes for each, and links to the notes for earlier versions.
+
 ## 1.1.2 (1 December 2026)
 
 - Release notes before you update: the Grown-up corner shows what's new in every version since yours (all of

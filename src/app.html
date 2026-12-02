@@ -1192,7 +1192,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1594,20 +1594,26 @@ async function checkUpdates() {
 }
 // What's new in every version after this one, newest first, from the version.json the update came with. A screen
 // that skipped versions sees them all, so nothing in between is missed.
+const missed = (info) => ((info && info.notes) || []).filter((n) => newer(n.version, VERSION));
+// "2 updates since your version 1.1.0 (newest 1.1.2)": how far behind this screen is, said the same way everywhere
+function behindText(info) {
+  const n = Math.max(1, missed(info).length);
+  return `${n} update${n > 1 ? "s" : ""} since your version ${VERSION} (newest ${esc(info.version)})`;
+}
 function notesHtml(info) {
-  const list = ((info && info.notes) || []).filter((n) => newer(n.version, VERSION));
+  const list = missed(info);
   if (!list.length) return "";
-  return `<details class="relnotes" open><summary>What's new since your version (${VERSION})${list.length > 1 ? `: ${list.length} updates` : ""}</summary>
+  return `<details class="relnotes" open><summary>Release notes: ${behindText(info)}</summary>
     ${list.map((n) => `<p class="small"><b>${esc(n.version)}</b>${n.date ? ` · ${esc(n.date)}` : ""}</p><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
-    <p class="small"><a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">All release notes</a></p></details>`;
+    <p class="small">These are the updates you don't have yet. For earlier versions, see <a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">all release notes</a>.</p></details>`;
 }
 function aboutHtml() {
   const latest = upd.latest && newer(upd.latest.version, VERSION) ? upd.latest : null;
   const home = store.kind === "sheet" && remoteName() === "home server";
   let status = upd.busy ? "Checking…" : upd.msg;
-  if (updateReady()) status = `<b>Version ${esc(upd.here.version)} is ready.</b> Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div><p class="small">`;
-  else if (latest && home) status = `<b>Version ${esc(latest.version)} is out</b>; your home server has ${esc(VERSION)}. On the computer that runs it: <code>git pull</code>, then <code>docker compose up -d --build</code> (or restart <code>server/server.py</code>). The data in its <code>data</code> folder is kept. Then reload each screen.</p>${notesHtml(latest)}<p class="small">`;
-  else if (latest) status = `<b>Version ${esc(latest.version)} is out.</b> This copy is ${esc(VERSION)}; ask whoever set it up to update it.</p>${notesHtml(latest)}<p class="small">`;
+  if (updateReady()) status = `<b>Ready to update: ${behindText(upd.here)}.</b> Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div><p class="small">`;
+  else if (latest && home) status = `<b>${behindText(latest)}.</b> On the computer that runs it: <code>git pull</code>, then <code>docker compose up -d --build</code> (or restart <code>server/server.py</code>). The data in its <code>data</code> folder is kept. Then reload each screen.</p>${notesHtml(latest)}<p class="small">`;
+  else if (latest) status = `<b>${behindText(latest)}.</b> Ask whoever set it up to update it.</p>${notesHtml(latest)}<p class="small">`;
   else if (upd.checked && !upd.msg && !upd.busy) status = "✅ You have the newest version.";
   const sheet = store.script && store.script < SHEET_SCRIPT ? `<p class="small">Your Google Sheet's script is an older one (version ${store.script}; the newest is ${SHEET_SCRIPT}). It still works. To update it, paste the newest <code>Code.gs</code> into the Sheet's Apps Script and deploy a new version (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>).</p>` : "";
   return `<section class="psec"><h3>About Star Garden</h3>
@@ -2511,7 +2517,7 @@ function libChips() {
 }
 function renderParent() {
   // the version, small beside Done, so "which version do you have?" has an answer at a glance; a dot when newer
-  $("#pVer").innerHTML = `<span class="small">v${VERSION}</span>${updateReady() ? ` <button class="vnew" data-act="update-now">update ready</button>` : ""}`;
+  $("#pVer").innerHTML = `<span class="small">v${VERSION}</span>${updateReady() ? ` <button class="vnew" data-act="update-now">${missed(upd.here).length > 1 ? `${missed(upd.here).length} updates` : "update"} ready</button>` : ""}`;
   if (drag) return; // redrawn when the drag ends
   if (!$("#welcome").hidden) return renderWelcome(); // the set-up guide shows the same data, so it redraws instead
   const kid = K(), s = state.settings, M = mode(), b = bank();
@@ -2560,7 +2566,7 @@ function renderParent() {
     <div style="display:flex;flex-direction:column;gap:16px">
     <p class="sync" id="syncNote">${syncText()}</p>
     ${backupNudge()}
-    ${updateReady() ? `<div class="bknudge"><b>✨ A new version of Star Garden is ready</b><p class="small">Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
+    ${updateReady() ? `<div class="bknudge"><b>✨ Ready to update: ${behindText(upd.here)}</b><p class="small">Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
     ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
     <section class="psec">
