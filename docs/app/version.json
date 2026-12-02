@@ -1,6 +1,13 @@
 {
- "version": "1.2.1",
+ "version": "1.2.2",
  "notes": [
+  {
+   "version": "1.2.2",
+   "date": "1 December 2026",
+   "items": [
+    "The release notes panel has a shorter title (\"Release notes for this update\")."
+   ]
+  },
   {
    "version": "1.2.1",
    "date": "1 December 2026",
