@@ -1,6 +1,13 @@
 {
- "version": "1.2.3",
+ "version": "1.2.4",
  "notes": [
+  {
+   "version": "1.2.4",
+   "date": "1 December 2026",
+   "items": [
+    "Updating fades smoothly into the new version, with no white flash."
+   ]
+  },
   {
    "version": "1.2.3",
    "date": "1 December 2026",
