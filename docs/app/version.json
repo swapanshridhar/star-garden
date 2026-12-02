@@ -1,6 +1,15 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "notes": [
+  {
+   "version": "1.2.1",
+   "date": "1 December 2026",
+   "items": [
+    "Tapping a weather picture says just that weather (\"This is sunny.\").",
+    "The date and the days of the week keep their own tiles.",
+    "The number of the week counts up and stops: \"1, 2, 3\"."
+   ]
+  },
   {
    "version": "1.2.0",
    "date": "1 December 2026",

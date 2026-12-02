@@ -17,6 +17,12 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.1 (1 December 2026)
+
+- Tapping a weather picture says just that weather ("This is sunny.").
+- The date and the days of the week keep their own tiles.
+- The number of the week counts up and stops: "1, 2, 3".
+
 ## 1.2.0 (1 December 2026)
 
 - Forgot to tick something? Tap a day in "My garden this week", then "Forgot to tick something?".
