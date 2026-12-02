@@ -24,6 +24,16 @@ in the same shape as what is here.
   `docs/screenshots/` are taken from a made-up demo family, never real data. Keep them in step with what the app
   does: if a change alters a feature, a count (jobs, pictures, rewards) or a screen, update them too.
 
+## Versions and updates
+
+- `VERSION` near the top of `src/app.html` is the version people see (Grown-up corner → About Star Garden). Bump it
+  for every change people should get (1.1.0 → 1.1.1 for a fix, 1.2.0 for something new) and add it to
+  `CHANGELOG.md`. `build.py` writes it to `version.json` beside the page; "Check for updates" compares with that,
+  and with the public copy's (`LATEST`) for a home server, only when a grown-up taps it.
+- A changed `apps-script/Code.gs` that pages rely on bumps `SCRIPT_VERSION` there and `SHEET_SCRIPT` in the app.
+- A screen may skip versions and may run beside older ones on a shared Sheet: `normalize()` carries fields it
+  doesn't know (`...sNew`, `...rNew`, `...k`), so an older screen never drops a newer one's data.
+
 ## The data (don't break it)
 
 Everyone's data is one JSON object, `state`, shared by every screen in the house. A family's real history is

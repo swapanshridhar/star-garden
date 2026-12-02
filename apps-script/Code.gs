@@ -17,6 +17,8 @@
  *   Days   one row per child per day, rewritten on every save
  */
 const STATE = "State", LOG = "Log", DAYS = "Days", CHUNK = 45000;
+// this script's version: the page shows "an older script" when a Sheet runs one older than it expects
+const SCRIPT_VERSION = 2;
 // the copy anyone can open and install; "Connect a screen" makes a link to it that connects to this Sheet
 const APP = "https://swapanshridhar.github.io/star-garden/app/";
 const HEADERS = {
@@ -135,7 +137,7 @@ function doPost(e) {
     return json_({ ok: false, error: "bad_request" });
   }
   if (!req.token || req.token !== token_()) return json_({ ok: false, error: "bad_token" });
-  if (req.op === "load") return json_({ ok: true, state: readState_(), url: SpreadsheetApp.getActive().getUrl() });
+  if (req.op === "load") return json_({ ok: true, state: readState_(), url: SpreadsheetApp.getActive().getUrl(), script: SCRIPT_VERSION });
   if (req.op === "save") return json_(save_(req.state, req.log || [], req.summary || [], req.force === true ? null : req.base));
   return json_({ ok: false, error: "unknown_op" });
 }
