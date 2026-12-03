@@ -238,6 +238,9 @@ test("the letter hunt: each find shows and says a different thing for the letter
   const r = await page.eval(`return [[...document.querySelectorAll("#learn .hslot")].map((x) => x.textContent), __said.slice(0, 3)]`);
   assert.deepEqual(r[0], ["🍎", "🐜", "🐊"]);
   assert.deepEqual(r[1].map((x) => x.split("!")[0]), ["A is for apple", "A is for ant", "A is for alligator"]);
+  // on to B and back to A: A's hunt starts again, so it can be done again
+  await page.click('#learn [data-act="lnext"]'); await page.click('#learn [data-act="lprev"]');
+  assert.deepEqual(await page.eval(`return [nowLearn().big, [...document.querySelectorAll("#learn .hslot")].map((x) => x.textContent)]`), ["A", ["?", "?", "?"]]);
   // X is at the end of its words
   await page.eval(`K().learn = { level: "abc", i: 23, n: 0, num: true }; K().hunt = null; render(); __said.length = 0; return 1`);
   await page.click("#learn .hslot"); await page.click("#learn .hslot");

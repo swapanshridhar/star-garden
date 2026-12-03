@@ -2365,7 +2365,7 @@ function learnStep() {
   l.at = now;
   return true;
 }
-function learnNext(k) { nextItem(k); k.learn.n = (k.learn.n + 1) % 10; }
+function learnNext(k) { nextItem(k); k.hunt = null; k.learn.n = (k.learn.n + 1) % 10; }
 // the next letter or word; after a level's last one, the next level's first
 // back one, within the level: going back never undoes the level a grown-up chose
 function prevItem(k) { if (k.learn.i > 0) k.learn.i--; }
@@ -4122,6 +4122,7 @@ document.addEventListener("click", async (e) => {
       // on to the next one (or back one), and hear it
       const a = b.dataset.act, m = kid.learn;
       if (a === "lnext") nextItem(kid); else if (a === "lprev") prevItem(kid);
+      if (!a.endsWith("-num")) kid.hunt = null; // a new letter, a new hunt: coming back to one starts it afresh
       else m.n = a === "lnext-num" ? (m.n + 1) % 10 : Math.max(0, m.n - 1);
       save(); renderLearn(); chime();
       const n = nowLearn();
@@ -4417,8 +4418,8 @@ document.addEventListener("input", (e) => {
     // a grown-up's choice shows for this part of the day, and the steps carry on from it
     learnStep();
     const m = K().learn;
-    if (f === "learn-level") { m.level = learnLevel(el.value).id; m.i = 0; }
-    else if (f === "learn-item") m.i = Number(el.value);
+    if (f === "learn-level") { m.level = learnLevel(el.value).id; m.i = 0; K().hunt = null; }
+    else if (f === "learn-item") { m.i = Number(el.value); K().hunt = null; }
     else if (f === "learn-number") m.n = Number(el.value);
     else m.num = el.checked;
     save(); renderParent(); render(); return;
