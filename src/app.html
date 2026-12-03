@@ -542,6 +542,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 .sleep h2 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 44px); margin: 0; }
 .sleep p { margin: 0; font-weight: 700; color: #A9A6D6; font-size: 18px; }
 .sleep .sky { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(2px 2px at 12% 20%, #fff8 50%, transparent 51%), radial-gradient(2px 2px at 78% 14%, #fff6 50%, transparent 51%), radial-gradient(1.5px 1.5px at 40% 70%, #fff5 50%, transparent 51%), radial-gradient(2px 2px at 88% 62%, #fff7 50%, transparent 51%), radial-gradient(1.5px 1.5px at 25% 85%, #fff4 50%, transparent 51%), radial-gradient(1.5px 1.5px at 62% 34%, #fff6 50%, transparent 51%); }
+.sleep .wake { margin-top: 10px; background: transparent; border: 2px solid #4A5290; color: #E9E7FF; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 17px; }
 .sleep .lock { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: transparent; border: 2px solid #3A4170; color: #A9A6D6; border-radius: 14px; padding: 8px 12px; font-weight: 800; }
 
 /* landscape tablet on the wall: the day and learning on the left, feelings and the jobs in the middle,
@@ -925,6 +926,7 @@ button.dvjob.fix.on { border-style: solid; }
   <div class="moon">🌙</div>
   <h2>Shh… sleep time</h2>
   <p id="sleepText">See you in the morning ☀️</p>
+  <button class="wake" data-act="wake">🔓 Open for 30 minutes</button>
   <button class="lock" data-act="parent">🔒 Grown-ups</button>
 </div>
 
@@ -1198,7 +1200,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.5";
+const VERSION = "1.2.6";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2521,7 +2523,7 @@ function openGate(then = null) {
   $("#sleep").hidden = true;
   open("gate");
   gateThen = then;
-  $("#gateTitle").textContent = then && then.fix ? "A grown-up fixes this day" : then ? "A grown-up gives the reward" : "Grown-ups only";
+  $("#gateTitle").textContent = then && then.fix ? "A grown-up fixes this day" : then && then.wake ? "A grown-up opens the screen" : then ? "A grown-up gives the reward" : "Grown-ups only";
   setTimeout(() => $("#gateIn").focus(), 50);
 }
 
@@ -2787,7 +2789,7 @@ function renderParent() {
       <label class="toggle"><input type="checkbox" id="pWall" data-f="wall"${s.wall.on ? " checked" : ""}> This is a wall-mounted screen</label>
       ${s.wall.on && state.kids.length > 1 ? `<label class="toggle"><input type="checkbox" data-f="who"${s.wall.who !== false ? " checked" : ""}> Ask "Who's here?" after a minute without a tap</label>` : ""}
       <label class="toggle"><input type="checkbox" data-f="calm"${s.calm ? " checked" : ""}> Calm evenings: a dimmer screen, softer sounds and no confetti once the evening starts</label>
-      <p class="small">Wall mode keeps the screen awake in the day, goes back to the main view after a minute without taps, and shows a calm sleep screen at night. Screens in the hour before bed can make sleep harder, so keep evenings calm, and keep the tablet out of bedrooms.</p>
+      <p class="small">Wall mode keeps the screen awake in the day, goes back to the main view after a minute without taps, and shows a calm sleep screen at night. At night, "Open for 30 minutes" on the sleep screen, behind the same sum, opens the children's screen for a while. Screens in the hour before bed can make sleep harder, so keep evenings calm, and keep the tablet out of bedrooms.</p>
       ${s.wall.on ? `<label class="toggle"><input type="checkbox" data-f="full"${fullOn() ? " checked" : ""}> Full screen on this screen (it fills the screen at the next tap, and again after a reload)</label>` : ""}
       ${s.wall.on ? `<div class="frow">
         <label class="field" style="max-width:160px">Sleep screen from<input id="pSleep" data-f="sleep" type="time" value="${esc(s.wall.sleep)}"></label>
@@ -3819,6 +3821,7 @@ document.addEventListener("click", async (e) => {
     }
     case "stickers": openBook(); break;
     case "parent": openGate(); break;
+    case "wake": openGate({ wake: true }); break;
     case "close": closeAll(); break;
     case "pkid": setKid(id); pendingConfirm = null; renderParent(); render(); break;
     case "kid-add": { const k = newKid("little"); k.avatar = freeAvatar(); k.color = freeColor(); k.name = "New child"; state.kids.push(k); setKid(k.id); pendingConfirm = null; save(); renderParent(); render(); $("#pName")?.select(); break; }
@@ -4104,6 +4107,7 @@ $("#gateForm").addEventListener("submit", (e) => {
   if (parseInt($("#gateIn").value, 10) === gateAns && gateThen) {
     const then = gateThen; closeAll();
     if (then.fix) { dvFix = then.fix; openDay(then.fix, true); return; }
+    if (then.wake) { wakeUp(); part = partForHour(); render(); wallTick(); return; }
     const r = then.team ? redeemTeam() : redeem(then.redeem);
     if (r) celebrateReward(r, then.team);
   }
@@ -4121,8 +4125,15 @@ document.querySelectorAll(".overlay").forEach((o) => o.addEventListener("click",
 /* ---------- wall tablet ---------- */
 const AWAKE_TIP = "This browser won't keep the screen awake, so set the tablet's own auto-lock to Never (and Guided Access on iPad, or screen pinning on Android).";
 let wakeLock = null, wakeNote = "", lastTouch = Date.now();
+// A grown-up can open the children's screen at night, behind the sum, for WAKE_MIN minutes (this screen only,
+// kept through a reload). It goes back to sleep after that, but not in the middle of a tap: it waits until a
+// minute has gone by with no taps (and at most ten minutes more).
+const WAKE_MIN = 30;
+let wakeUntil = +lsGet(LS + "-wake") || 0;
+const wokenUp = () => { const t = Date.now(); return t < wakeUntil || (t < wakeUntil + 600e3 && t - lastTouch < 60e3); };
+function wakeUp() { wakeUntil = Date.now() + WAKE_MIN * 60e3; lsSet(LS + "-wake", String(wakeUntil)); lastTouch = Date.now(); }
 function asleep() {
-  const w = state.settings.wall; if (!w.on) return false;
+  const w = state.settings.wall; if (!w.on || wokenUp()) return false;
   const n = new Date(), now = n.getHours() * 60 + n.getMinutes(), a = mins(w.sleep), b = mins(w.wake);
   return a > b ? now >= a || now < b : now >= a && now < b;
 }

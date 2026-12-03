@@ -170,7 +170,8 @@ An old iPad or Android tablet on a wall mount does the same job for much less.
 - **In the kitchen or hallway, never a bedroom.** Calm evenings dim it after the evening starts, but screens in
   bedrooms go with less sleep.
 - **Wall mode on:** Grown-up corner → Screen and sound → *This is a wall-mounted screen*. It stays awake by day,
-  goes back to the main view after a minute, asks "Who's here?", and sleeps at night.
+  goes back to the main view after a minute, asks "Who's here?", and sleeps at night. Need it after bedtime?
+  Tap **Open for 30 minutes** on the sleep screen and answer the sum.
 - **Full screen:** tick *Full screen on this screen* in the same place. Browsers only allow full screen after a
   tap, so the first tap fills the screen, and again after any reload.
 - **Sound up.** For under-5s, the voice is half the point.

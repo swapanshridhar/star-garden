@@ -156,6 +156,32 @@ test("a grown-up can tick a missed job on yesterday, with its stars and sticker,
   await page.close();
 });
 
+test("at night, a grown-up can open the sleeping screen for 30 minutes behind the sum", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  // wall mode with a sleep time that started an hour ago, so it's night now
+  await page.eval(`const hm = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    Object.assign(state.settings.wall, { on: true, sleep: hm(new Date(Date.now() - 3600e3)), wake: hm(new Date(Date.now() + 3600e3)) });
+    save(); wallTick(); return 1`);
+  assert.equal(await page.exists("#sleep"), true, "the sleep screen shows at night");
+  await page.click('#sleep [data-act="wake"]');
+  assert.equal(await page.text("#gateTitle"), "A grown-up opens the screen");
+  await page.eval(`$("#gateIn").value = "0"; $("#gateForm").requestSubmit(); await new Promise((r) => setTimeout(r, 200)); wallTick(); return 1`);
+  assert.equal(await page.exists("#gate"), true, "a wrong answer keeps it asleep");
+  await gateIn(page);
+  await page.eval(`wallTick(); return 1`);
+  assert.equal(await page.exists("#sleep"), false, "the right answer opens the children's screen");
+  assert.equal(await page.exists('#jobs [data-act="toggle"]'), true, "and the jobs can be ticked");
+  const left = await page.eval(`return Math.round((wakeUntil - Date.now()) / 60e3)`);
+  assert.equal(left, 30);
+  // half an hour later, while someone is still tapping, it waits; once nobody has tapped for a minute, it sleeps
+  await page.eval(`wakeUntil = Date.now() - 1000; lastTouch = Date.now(); wallTick(); return 1`);
+  assert.equal(await page.exists("#sleep"), false, "not in the middle of a tap");
+  await page.eval(`lastTouch = Date.now() - 61e3; wallTick(); return 1`);
+  assert.equal(await page.exists("#sleep"), true, "back to sleep after the half hour");
+  await page.close();
+});
+
 test("days more than a week ago stay read-only", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
