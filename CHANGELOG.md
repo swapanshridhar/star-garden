@@ -29,6 +29,9 @@ misses nothing.
 - A 🔊 under each letter plays its sound, then two words with it. In the word levels, tap a letter to hear its
   sound, or the picture to hear the sounds blended into the word: "c, a, t… cat!"
 - A ➜ under the letter, word or number goes on to the next one straight away, for a child who wants more.
+- ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
+  and ➜, the same as the card. It can be turned off in the Grown-up corner.
+- On a wide tablet, the three hunt slots no longer spill past the edge of the Learn with me card.
 - American or British English, in the Grown-up corner: the order of the sounds, a few words (math or maths), the
   recorded sounds and the voice. Until you choose, it follows your weather town's country, or else the device.
   The set-up guide shows it under the town.
