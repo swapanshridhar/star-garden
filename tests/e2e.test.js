@@ -145,6 +145,10 @@ test("Learn with me starts at A and 1 and moves on one at each new part of the d
   assert.deepEqual(await now(), ["B", base + 1, "B"], "the next part of the day has the next letter and number");
   await page.eval(`state.settings.learn.at = shiftKey(todayKey(), -3) + " evening"; return 1`);
   assert.deepEqual(await now(), ["C", base + 2, "C"], "days nobody opened are skipped, not counted");
+  // a part of the day with no jobs today doesn't move it on
+  const kept = await page.eval(`const p = partForHour(), k = K(), saved = k.parts[p]; k.parts[p] = [];
+    state.settings.learn.at = todayKey() + " earlier"; renderLearn(); const r = nowLearn().L[0]; k.parts[p] = saved; return r`);
+  assert.equal(kept, "C", "a part with no jobs is skipped");
   // data from 1.2.6, with a grown-up's weekly pick, starts again at A
   const old = await page.eval(`const r = clone(state); r.settings.learn = { on: true, pick: { week: mondayKey(), letter: 22, number: 3 } };
     state = normalize(r); renderLearn(); const { L, N } = nowLearn(); return [L[0], N]`);

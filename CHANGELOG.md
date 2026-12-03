@@ -20,6 +20,11 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.8 (3 December 2026)
+
+- Learn with me skips a part of the day with no jobs (often the daytime on a school day), so on those days the
+  letter and number move on twice, morning and evening.
+
 ## 1.2.7 (3 December 2026)
 
 - Learn with me moves on at every part of the day, not once a week: A and 1 in the morning, B and 2 in the
