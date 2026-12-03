@@ -179,6 +179,12 @@ test("Learn with me levels: after Z come the letter sounds, words blend, and a g
     state.settings.weather.place = { name: "Austin", lat: 30.27, lon: -97.74, cc: "US" }; state.settings.learn.accent = null; a.push(accent());
     state.settings.weather.place = { name: "This device's location", lat: 51.5, lon: -0.12 }; a.push(accent()); return a`);
   assert.deepEqual(uk, ["uk", "S", "chips", "us", "chess", "us", "uk"]);
+  // the set-up guide asks too, under the town, and says what the town gives
+  const guide = await page.eval(`state.settings.weather.place = { name: "Leeds", lat: 53.8, lon: -1.55, cc: "GB" }; startWelcome("Your week", false);
+    const el = document.querySelector('#welcome [data-f="learn-accent"]'); const t = el.options[0].textContent; el.value = "us"; el.dispatchEvent(new Event("input", { bubbles: true }));
+    return [t, accent()]`);
+  assert.deepEqual(guide, ["Automatic: British (from your town)", "us"]);
+  await page.eval(`state.settings.learn.accent = null; closeAll(); render(); return 1`);
   // the number can be hidden
   await page.eval(`K().learn.num = false; render(); return 1`);
   assert.equal(await page.exists('#learn [data-act="number"]'), false);
