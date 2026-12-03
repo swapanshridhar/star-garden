@@ -453,6 +453,15 @@ button.bed:active { transform: translateY(2px); }
 .phead h2 { margin: 0; }
 .sheet.parent h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 19px; }
 .psec { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.psec.shut > :not(.pfold) { display: none !important; }
+.psec[data-fold] > h3:first-of-type { display: none; } /* the fold button carries the name */
+.pfold { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: auto; min-height: 44px; margin: -4px -14px; padding: 4px 14px; border: 0; background: var(--card); text-align: left; color: inherit; cursor: pointer; }
+.psec:not(.shut) > .pfold { position: sticky; top: calc(var(--phead, 80px) - 24px); z-index: 1; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 0; }
+.pft { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pft b { font-family: var(--display); font-weight: 600; font-size: 19px; color: var(--ink); }
+.pft small { font-size: 13px; font-weight: 700; color: var(--ink-soft); overflow-wrap: anywhere; }
+.pfc { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--line); font-size: 22px; line-height: 1; color: var(--night); transition: transform .15s; }
+.psec:not(.shut) .pfc { transform: rotate(180deg); }
 .field { display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: 14px; color: var(--ink-soft); min-width: 0; flex: 1 1 140px; }
 .field input, .field select, .trow input, .trow select, .psec textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 9px 10px; min-width: 0; width: 100%; }
 .psec textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; min-height: 90px; resize: vertical; }
@@ -702,6 +711,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
   .rwpick .l { font-size: 16px; }
   .sheet { padding: 18px 14px; border-radius: 26px; }
   .frow.phead { top: -18px; margin: -18px -14px 0; padding: 14px 14px 10px; flex-wrap: nowrap; }
+  .psec:not(.shut) > .pfold { top: calc(var(--phead, 64px) - 18px); }
   .sheet.parent .phead h2 { font-size: 21px; }
   .psec { padding: 12px; }
 }
@@ -1105,6 +1115,27 @@ const SOUNDS = {
   ng: ["/ng/", "💍", "ring", "king"], a_e: ["/ā/", "🎂", "cake", "game"], i_e: ["/ī/", "🚲", "bike", "kite"], o_e: ["/ō/", "🏠", "home", "bone"],
   u_e: ["/ū/", "🧊", "cube", "cute"],
 };
+// The letter hunt: each find shows and says a different thing for the letter ("A is for apple", then ant, then
+// alligator), starting with the tile's own word. These are the extra ones, each starting with the letter's usual
+// sound; the tile's words come first. X is at the end of its words, as in box.
+const HUNT_MORE = {
+  a: "🐊 alligator", b: "🐻 bear|🍌 banana", c: "🚗 car|🐄 cow", d: "🦆 duck|🦕 dinosaur", e: "🐘 elephant|✉️ envelope",
+  f: "🦊 fox|🐸 frog", g: "🎁 gift|🎸 guitar", h: "🐴 horse|🏠 house", i: "🦎 iguana", j: "🫙 jar|🧥 jacket",
+  k: "🔑 key|🦘 kangaroo", l: "🍋 lemon|🪜 ladder", m: "🐒 monkey|🗺️ map", n: "🥜 nut", o: "🦦 otter|🐂 ox",
+  p: "🍕 pizza", qu: "❓ question|🤫 quiet", r: "🚀 rocket", s: "🐍 snake|🧦 sock", t: "🐯 tiger",
+  u: "⬆️ up|🙃 upside down", v: "🎻 violin|🌋 volcano", w: "🐋 whale|🪱 worm", x: "🦊 fox (ends in x)|7️⃣ six (ends in x)",
+  y: "🟡 yellow", z: "0️⃣ zero|🤐 zip",
+};
+const plainWord = (w) => w.replace(/ \(.*\)/, "").toLowerCase();
+function huntThings(n) {
+  const L = LETTERS.find((x) => x[0].toLowerCase() === (n.g === "qu" ? "q" : n.g)), S = soundOf(n.g), seen = new Set(), out = [];
+  for (const [pic, word] of [[n.pic, n.name], L && [L[1], L[2]], [S[1], S[2]], ...(HUNT_MORE[n.g] || "").split("|").filter(Boolean).map((x) => [x.split(" ")[0], x.slice(x.indexOf(" ") + 1)])].filter(Boolean)) {
+    const k = plainWord(word);
+    if (!seen.has(k)) { seen.add(k); out.push({ pic, word: k, ends: / \(ends in/.test(word) }); }
+  }
+  return out.slice(0, HUNT);
+}
+const huntSay = (U, t) => (t.ends ? `${t.word} ends in ${U}` : `${U} is for ${t.word}`);
 const SOUNDS_UK = { th: ["/th/", "🛁", "bath", "maths"], ch: ["/ch/", "🐤", "chick", "chips"] };
 // the recorded sounds, one short clip each, American (us) and British (uk), built into the page from src/phonics
 const PHONICS_AUDIO = {/*PHONICS*/};
@@ -1777,7 +1808,7 @@ function aboutHtml() {
   else if (latest) status = `<b>${behindText(latest)}.</b> Ask whoever set it up to update it.</p>${notesHtml(latest)}<p class="small">`;
   else if (upd.checked && !upd.msg && !upd.busy) status = "✅ You have the newest version.";
   const sheet = store.script && store.script < SHEET_SCRIPT ? `<p class="small">Your Google Sheet's script is an older one (version ${store.script}; the newest is ${SHEET_SCRIPT}). It still works. To update it, paste the newest <code>Code.gs</code> into the Sheet's Apps Script and deploy a new version (<a href="https://github.com/swapanshridhar/star-garden/blob/main/docs/install.md#2-add-your-phones-a-google-sheet" target="_blank" rel="noopener">how</a>).</p>` : "";
-  return `<section class="psec"><h3>About Star Garden</h3>
+  return `<section class="psec" ${fold("aboutsg", "About Star Garden", `Version ${VERSION}, updates and where it comes from`)}><h3>About Star Garden</h3>
     <p class="small">Version <b>${VERSION}</b>. Free and open source (AGPL-3.0). <a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
     ${status ? `<p class="small">${status}</p>` : ""}
     <div class="frow"><button class="pbtn" data-act="update-check"${upd.busy ? " disabled" : ""}>Check for updates</button></div>${sheet}
@@ -2359,7 +2390,7 @@ function renderLearn() {
       <span class="lbtns">${backBtn("snd", "lprev", "letter", kid.learn.i === 0)}<button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">➜</button></span></div>`;
     third = `<div class="hunt">
         <span class="hl">Find ${HUNT} things that start with <b>${U}</b></span>
-        <div class="hs">${Array.from({ length: HUNT }, (_, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? "Found" : "Found one"}">${i < found ? now.pic : "?"}</button>`).join("")}</div>
+        <div class="hs">${huntThings(now).map((t, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? esc(t.word) : "Found one"}">${i < found ? t.pic : "?"}</button>`).join("")}</div>
       </div>`;
   } else {
     // a word: the sound it practises on the first tile, then the word itself: tap a letter for its sound, the
@@ -2802,12 +2833,26 @@ function confirmBox(key, text, yesAct, yesLabel, danger) {
 }
 // "No school today": a quick switch for today, and holidays ahead, each following Saturday's or Sunday's jobs
 const PLANS = [[6, "Saturday's jobs"], [0, "Sunday's jobs"]];
+// The Grown-up corner is long, so each section folds: a button with its name and a line on what's inside, and
+// the rest only when it's open. Which ones are open is kept while the corner redraws (it redraws on every change).
+const pOpen = new Set(["children"]);
+const fold = (k, title, sum) => `data-fold="${k}" data-title="${esc(title)}" data-sum="${esc(sum)}"`;
+// An open section's name bar stays just under the corner's header while you scroll through it, and goes up with
+// the section's end. The header's height (it changes with the screen) is kept in --phead for that.
+if (window.ResizeObserver) new ResizeObserver(([e]) => $("#parent .sheet").style.setProperty("--phead", e.target.offsetHeight + "px")).observe($("#parent .phead"));
+function foldSections(root) {
+  root.querySelectorAll("section.psec[data-fold]").forEach((sec) => {
+    const k = sec.dataset.fold, open = pOpen.has(k);
+    sec.classList.toggle("shut", !open);
+    sec.insertAdjacentHTML("afterbegin", `<button class="pfold" data-act="pfold" aria-expanded="${open}"><span class="pft"><b>${esc(sec.dataset.title)}</b><small>${esc(sec.dataset.sum)}</small></span><span class="pfc" aria-hidden="true">▾</span></button>`);
+  });
+}
 function holidayHtml() {
   const s = state.settings, tk = todayKey(), wd = new Date().getDay(), hol = holidayOf(tk);
   const ahead = Object.keys(s.holidays).filter((k) => k > tk).sort();
   const nice = (k) => new Date(k + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   const tomorrow = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return keyOf(d); })();
-  return `<section class="psec">
+  return `<section class="psec" ${fold("holiday", "🏖️ Holiday", hol != null ? "Today is a holiday" : "Days off school or nursery")}>
     <h3>🏖️ Holiday</h3>
     ${hol != null || !isWeekend(wd)
       ? `<label class="toggle"><input type="checkbox" data-f="hol-today"${hol != null ? " checked" : ""}> No school today: it's a holiday</label>`
@@ -2879,7 +2924,7 @@ function renderParent() {
     ${updateReady() ? `<div class="bknudge"><b>✨ Ready to update: ${behindText(upd.here)}</b><p class="small">Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
     ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
-    <section class="psec">
+    <section class="psec" ${fold("children", "Children", `${state.kids.map((k) => firstName(k)).join(", ")}: names, and how the voice says them`)}>
       <h3>Children</h3>
       <div class="ptabs" role="tablist">${state.kids.map((k) => `<button role="tab" data-act="pkid" data-id="${k.id}" aria-selected="${k.id === kid.id}">${avHTML(k)} <span class="pn">${esc(firstName(k))}</span></button>`).join("")}<button data-act="kid-add">+ Add a child</button></div>
       <div class="frow">
@@ -2893,18 +2938,18 @@ function renderParent() {
       <p class="small">Spell it the way it sounds, for example "Ah-haan" or "Shor-ya". The screen still shows the name as written above.</p>
       <p class="small">Tap a name above to change that child. Everything below is for ${esc(kid.name)}. ${state.kids.length > 1 ? "On the main screen each child taps their own face." : "Add a brother or sister and each gets their own jobs, stars and stickers."}</p>
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("guide", "Set-up guide", "Go through it all again, one step at a time")}>
       <h3>Set-up guide</h3>
       <p class="small">Go through the child, jobs, rewards and week again, one step at a time. Nothing is reset.</p>
       <div class="frow"><button class="pbtn" data-act="wz-again">🧭 Open the set-up guide</button></div>
     </section>
-    <section class="psec">${reviewHtml(kid)}</section>
-    <section class="psec">
+    <section class="psec" ${fold("review", "How the week went", "Each job, day by day, and habits learned")}>${reviewHtml(kid)}</section>
+    <section class="psec" ${fold("age", "Age stage", `${AGES[kid.age].label} · ${AGES[kid.age].name}: the jobs and words fit the age`)}>
       <h3>Age stage</h3>
       <div class="ages">${Object.entries(AGES).map(([k, a]) => `<button class="age" data-act="age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${a.label} · ${a.name}</b><span>${a.desc}</span></button>`).join("")}</div>
       ${confirmBox("ageset", `Swap to the suggested ${esc(M.label)} jobs too? ${esc(kid.name)}'s current jobs will be replaced. Today's ticks for removed jobs still count.`, "ageset-yes", "Use suggested jobs")}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("about", `About ${kid.name}`, "Birthday, picture, colour and secret picture")}>
       <h3>About ${esc(kid.name)}</h3>
       <div class="frow">
         <label class="field" style="max-width:180px">Birthday<input id="pBday" data-f="bday" type="date" value="${esc(kid.birthday || "")}" max="${todayKey()}"></label>
@@ -2922,7 +2967,7 @@ function renderParent() {
       <p class="small">${kid.code ? `Before ticking a job, ${esc(firstName(kid))} taps ${kid.code} out of four pictures, so a brother or sister can't tick it for them. Show ${esc(firstName(kid))} this picture now. It's asked again after ${CODE_MINUTES} minutes without a tick, or when another child takes a turn.` : `Optional, best from about age 5: a picture ${esc(firstName(kid))} taps before ticking a job, so a brother or sister can't tick it for them.`}</p>
       ${state.kids.length > 1 ? (confirmBox("kid-del", `Remove ${esc(kid.name)} and all their stars, stickers and history? This can't be undone.`, "kid-del-yes", "Remove", true) || `<div class="frow"><button class="pbtn danger" data-act="kid-del">Remove ${esc(kid.name)}</button></div>`) : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("shop", "Reward shop", `Rewards to save for. Star jar: ${b} ⭐`)}>
       <h3>Reward shop</h3>
       <p class="small">Star jar: ${b} ⭐. A full day is about ${perDay} stars. ${esc(firstName())} picks which reward to save for; when there are enough stars, a grown-up answers a sum to give it and the stars come out of the jar. Under 6, keep at least one reward a day or two away; far-off rewards are hard to wait for.${M.reward ? "" : " At 2–3 the shop is hidden; stars still add up for later."}</p>
       ${kid.rewards.map((r) => `
@@ -2946,7 +2991,7 @@ function renderParent() {
         <p class="small" style="flex:1 1 200px">Jar is worth ${money(b)} now. Shown to your child from age 6.</p></div>` : ""}
       ${claims ? `<p class="small">Given lately:</p><ul class="small" style="margin:0;padding-left:18px">${claims}</ul>` : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("realjar", "🫙 A real star jar (optional)", "Pom-poms or paper stars in a real jar, kept in step")}>
       <h3>🫙 A real star jar (optional)</h3>
       <label class="toggle"><input type="checkbox" data-f="jar-on"${s.jar.on ? " checked" : ""}> We keep a real star jar too</label>
       ${s.jar.on ? `<label class="toggle"><input type="checkbox" data-f="jar-remind"${s.jar.remind ? " checked" : ""}> Remind at the end of each part: "Tonight you'll put 6 stars in your jar"</label>` : ""}
@@ -2956,7 +3001,7 @@ function renderParent() {
         <label class="field" style="max-width:150px">In the jar now<input type="number" min="0" max="9999" data-f="jar-count" data-id="${k.id}" value="${inJar}"></label>
         <button class="pbtn" data-act="jar-match" data-id="${k.id}">It matches now</button></div>`; }).join("") : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("print", "🖨️ Print", "A chart for the fridge, and reward tickets")}>
       <h3>🖨️ Print</h3>
       <div class="frow">
         <button class="pbtn" data-act="print-chart" data-v="this">This week's chart for ${esc(firstName())}</button>
@@ -2965,7 +3010,7 @@ function renderParent() {
       </div>
       <p class="small">A chart for the fridge in ${esc(firstName())}'s colour: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files).</p>
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("bonus", `Bonus stars${s.takeback.on ? " and take-backs" : ""}`, "Extra stars for being kind, brave or helpful")}>
       <h3>Bonus stars${s.takeback.on ? " and take-backs" : ""}</h3>
       <p class="small">Caught ${esc(firstName())} being kind, brave or helpful? Say what for, then give the stars. They count for today and show in the Log. Keep them a surprise, never a promise: a reward promised for kindness can turn it into a deal, while a surprise and warm words don't.</p>
       <div class="frow">
@@ -2986,7 +3031,7 @@ function renderParent() {
       </div>
       <p class="small">${used ? `Today: ${(d.minus || []).map((m) => esc(m.why)).join("; ")} (${used} of ${TAKEBACK_MAX}). ` : ""}${used >= TAKEBACK_MAX ? `That's the most for one day. ` : bank(kid) < 1 ? `${esc(firstName())} has no stars to take back. ` : ""}It shows in ${esc(firstName())}'s day view and your weekly review, never on the shared screen. "Tried again" gives a star back for putting it right.${jarOn(kid) ? " With the jar on, tonight's jar job takes it out too." : ""}</p>`; })()}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("team", "Family team goal", (s.team.on ? `On: ${teamJar()} of ${s.team.cost} ⭐` : "Off: brothers and sisters save for one treat together"))}>
       <h3>Family team goal</h3>
       <label class="toggle"><input type="checkbox" data-f="team-on"${s.team.on ? " checked" : ""}> Every child's stars also fill one shared family reward</label>
       <p class="small">Brothers and sisters work together instead of racing each other. Stars still count in each child's own jar too. With one child it's a bigger family goal next to the shop.</p>
@@ -3000,7 +3045,7 @@ function renderParent() {
         <p class="small">Team jar: ${teamJar()} of ${s.team.cost} ⭐. Ideas:</p>
         <div class="libitems">${TEAM_IDEAS.map(([ic, lb, c], i) => `<button class="libitem" data-act="team-idea" data-i="${i}" aria-pressed="${s.team.label === lb}">${ic} ${esc(lb)} · ${c * Math.max(1, state.kids.length)}⭐</button>`).join("")}</div>` : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("jobs", "Jobs", "What to do in the morning, daytime and evening")}>
       <h3>Jobs</h3>
       <div class="ptabs" role="tablist">${PARTS.map((p) => `<button role="tab" data-act="ptab" data-part="${p.id}" aria-selected="${p.id === parentTab}">${p.icon} ${p.label} (${rawTasks(p.id).length})</button>`).join("")}</div>
       <div class="wdays jdays"><span>Show the jobs for</span><button class="pre" data-act="jday" data-v="" aria-pressed="${jobDay == null}">Every day</button>${WEEK.map(([n, l]) => `<button data-act="jday" data-v="${n}" aria-pressed="${jobDay === n}" aria-label="${FULLDAYS[n]}">${l}</button>`).join("")}</div>
@@ -3012,7 +3057,7 @@ function renderParent() {
       <label class="toggle"><input type="checkbox" data-f="choose"${s.choose ? " checked" : ""}> At the start of each part of the day, ${esc(firstName())} chooses which of the next two jobs comes first</label>
       <p class="small">Tap a picture to choose another, search for one, or use a photo of your child's own things. A new job gets a picture from its name. Clock times show from age 5, the clock face from age 6. "Try" jobs give 2 stars, for something new or a bit hard. 🎓 Habit: once a job is done nearly every day, it can stop earning stars. It stays on the list and still counts for the day, and your child hears they do it all by themselves. 👁 On/Off hides a job without losing it (for holidays or when your child is ill).</p>
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("week", "Day and week", "When each part of the day starts, and the school days")}>
       <h3>Day and week</h3>
       <div class="frow">
         <label class="field" style="max-width:170px">☀️ Morning until<input id="pDay" data-f="pday" type="time" value="${esc(s.times.day)}"></label>
@@ -3022,7 +3067,7 @@ function renderParent() {
       <div class="wdays"><span>School or nursery days</span>${WEEK.map(([n, l]) => `<button data-act="school" data-d="${n}" aria-pressed="${sc.includes(n)}" aria-label="${DAYNAMES[n]}">${l}</button>`).join("")}</div>
       <p class="small">Jobs set to "School days" show on these days, and "Weekend" jobs on the others. Untick them all if there's no school yet.</p>
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("learn", "Learning corner", (learnOn(kid) ? `${firstName()} is on ${nowLearn(kid).lv.name} · ${accent() === "uk" ? "British" : "American"}` : s.learn.on ? "On, from age 4" : "Off"))}>
       <h3>Learning corner</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4)</label>
       ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk"; return `
@@ -3045,11 +3090,11 @@ function renderParent() {
         <b>Silent e:</b> the e that makes a vowel say its name, as in cake and bike.</p>
       <p class="small">Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. The weather and "Yesterday · Today · Tomorrow" check teaches the days of the week; the weather shows in Review and the day view. Tapping the star jar counts the stars aloud up to 20.${kid.age === "tiny" ? " The corner shows from age 4." : ""}</p>`; })() : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("today", "Today", "Clear today's ticks, if they went wrong")}>
       <h3>Today</h3>
       ${confirmBox("reset", `Clear ${esc(kid.name)}'s ticks, mood and reading for today? Stickers already found are kept.`, "reset-yes", "Clear today", true) || `<div class="frow"><button class="pbtn danger" data-act="reset">Clear today's ticks</button></div>`}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("weather", "Weather", (s.weather.on ? (s.weather.place ? `📍 ${s.weather.place.name}` : "On, but no town yet") : "Off"))}>
       <h3>Weather</h3>
       <label class="toggle"><input type="checkbox" data-f="wx-on"${s.weather.on ? " checked" : ""}> Show today's weather at the top</label>
       ${s.weather.on ? `<p class="small">${s.weather.place ? `📍 ${esc(s.weather.place.name)}` : "Choose your town and the main screen shows today's weather, how warm it feels and what to wear."}</p>
@@ -3062,7 +3107,7 @@ function renderParent() {
       <div class="frow" style="align-items:center"><span class="small">Temperature in</span><div class="ptabs">${[["F", "°F"], ["C", "°C"]].map(([u, l]) => `<button role="tab" data-act="wx-unit" data-v="${u}" aria-selected="${wxUnit() === u}">${l}</button>`).join("")}</div></div>
       <p class="small">From Open-Meteo: free, with no account or key. Only the town's position, rounded to about 1 km, is sent. It updates every 30 minutes, and tapping it reads the weather aloud.</p>` : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("screen", "Screen and sound", "The voice, sounds, wall screen and calm evenings")}>
       <h3>Screen and sound</h3>
       ${installRow()}
       <label class="toggle"><input type="checkbox" id="pSound" data-f="sound"${s.sound ? " checked" : ""}> Sounds and read-aloud voice</label>
@@ -3077,7 +3122,7 @@ function renderParent() {
         <label class="field" style="max-width:160px">Wake up at<input id="pWake" data-f="wake" type="time" value="${esc(s.wall.wake)}"></label></div>
         <p class="small">${wakeNote}</p>` : ""}
     </section>
-    <section class="psec">
+    <section class="psec" ${fold("saving", "Saving and backup", "Where it's saved, other screens, and backups")}>
       <h3>Saving and backup</h3>
       <div class="stores">${[
         ["device", "📱", "This screen only", "Nothing to set up. No sync with other screens: download a backup now and then."],
@@ -3121,6 +3166,7 @@ function renderParent() {
     </section>
     ${aboutHtml()}
     </div>`;
+  foldSections($("#pBody"));
 }
 // A clean slate for one screen: after trying Star Garden out, or after setting it up by mistake (on an iPhone, in the
 // browser instead of from the Home Screen icon). Only for a screen saving on its own: on a shared Sheet or home
@@ -4092,15 +4138,16 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "hunt": {
-      const n = nowLearn(), key = n.key, L = [n.big === "Qu" ? "Q" : n.big];
+      // each find shows the next thing for the letter and says it: "A is for apple", "A is for ant"…
+      const n = nowLearn(), key = n.key, L = [n.big === "Qu" ? "Q" : n.big], things = huntThings(n);
       if (!kid.hunt || kid.hunt.at !== key) kid.hunt = { ...kid.hunt, at: key, found: 0 };
-      if (kid.hunt.found >= HUNT) { say(`You found all ${HUNT} things for ${L[0]}! Clever you.`); break; }
-      kid.hunt.found++;
-      log("learning", `Found something for ${L[0]}`, { action: `${kid.hunt.found} of ${HUNT}` });
+      if (kid.hunt.found >= HUNT) { say(`You found all ${HUNT}: ${things.map((t) => t.word).join(", ")}! Clever you.`); break; }
+      const t = things[kid.hunt.found++];
+      log("learning", `Found something for ${L[0]}`, { action: `${kid.hunt.found} of ${HUNT}: ${t.word}` });
       if (kid.hunt.found === HUNT) {
         save(); render(); fanfare(); burstAt(b, 60);
-        say(`You found ${HUNT} things that start with ${L[0]}! Good looking!`);
-      } else { save(); renderLearn(); chime(); say(`Yes! That's ${kid.hunt.found}. Find ${HUNT - kid.hunt.found} more for ${L[0]}.`); }
+        say(`${huntSay(L[0], t)}! You found ${HUNT} things for ${L[0]}! Good looking!`);
+      } else { save(); renderLearn(); chime(); say(`${huntSay(L[0], t)}! Find ${HUNT - kid.hunt.found} more.`); }
       break;
     }
     case "days": say(daysSentence()); break;
@@ -4138,6 +4185,9 @@ document.addEventListener("click", async (e) => {
     case "parent": openGate(); break;
     case "wake": openGate({ wake: true }); break;
     case "close": closeAll(); break;
+    case "pfold": { const sec = b.closest(".psec"), k = sec.dataset.fold, open = !pOpen.has(k);
+      if (open) pOpen.add(k); else pOpen.delete(k);
+      sec.classList.toggle("shut", !open); b.setAttribute("aria-expanded", open); break; }
     case "pkid": setKid(id); pendingConfirm = null; renderParent(); render(); break;
     case "kid-add": { const k = newKid("little"); k.avatar = freeAvatar(); k.color = freeColor(); k.name = "New child"; state.kids.push(k); setKid(k.id); pendingConfirm = null; save(); renderParent(); render(); $("#pName")?.select(); break; }
     case "kid-del": pendingConfirm = "kid-del"; renderParent(); break;
@@ -4309,7 +4359,7 @@ document.addEventListener("input", (e) => {
   if (f === "bk-file") {
     // a chosen backup file goes into the box and asks before replacing anything, as a pasted one does
     const file = el.files && el.files[0];
-    if (file) file.text().then((txt) => { pendingConfirm = "restore"; renderParent(); $("#bkText").value = txt; $("#bkText").scrollIntoView({ block: "center" }); });
+    if (file) file.text().then((txt) => { pendingConfirm = "restore"; pOpen.add("saving"); renderParent(); $("#bkText").value = txt; $("#bkText").scrollIntoView({ block: "center" }); });
     return;
   }
   if (f === "pk-file") {
