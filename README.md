@@ -73,8 +73,8 @@ their own colours, a school morning, printouts and the real star jar.
 - **"Which one first?"** At the start of each part of the day, they choose which of the next two jobs to do
   first.
 - Countdown timers, such as two minutes of tooth-brushing.
-- "How do you feel?", reading minutes, and *Learn with me*: a letter and a number each week, a letter hunt and
-  the days of the week.
+- "How do you feel?", reading minutes, and *Learn with me*: a new letter and number for each part of the day
+  (A and 1 in the morning, B and 2 in the daytime, and on), a letter hunt and the days of the week.
 - Today's date, a real clock face, and the weather with what to wear.
 
 **For grown-ups**

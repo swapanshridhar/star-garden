@@ -1036,7 +1036,7 @@ const LETTERS = [["A", "🍎", "Apple"], ["B", "⚽", "Ball"], ["C", "🐱", "Ca
 const WEATHER = [["☀️", "sunny", "Sunny! The sun is shining."], ["⛅", "cloudy", "Cloudy! Clouds are hiding the sun."],
   ["🌧️", "rainy", "Rainy! The rain is falling."], ["💨", "windy", "Windy! The wind is blowing."],
   ["🥵", "hot", "Hot! It's very hot outside."], ["🥶", "cold", "Cold! Brrr, it's very cold outside."]];
-// things to find for the letter of the week. Finding them gets a cheer, not stars: it's fun on its own, and paying
+// things to find for the letter. Finding them gets a cheer, not stars: it's fun on its own, and paying
 // for it could turn it into a chore. (Older days may still hold stars from it, in d.learn.)
 const HUNT = 3;
 const START_SHOP = ["Extra bedtime story", "I choose dinner", "Trip to the park", "Family movie night"];
@@ -1186,8 +1186,9 @@ function normalize(raw) {
       ...sNew,
       sound: s.sound !== false,
       rate: s.rate || 0.8,
-      // learning corner; pick holds a grown-up's choice of letter and number for one week
-      learn: { on: true, pick: null, ...(s.learn || {}) },
+      // learning corner: letter (0 = A) and number (0 = the first) move on one step at each new part of the day;
+      // at = the day and part they belong to. Data from before 1.2.7 (a weekly letter) starts again at A and 1.
+      learn: { on: true, at: null, letter: 0, number: 0, ...(s.learn || {}) },
       wall: { on: false, sleep: "20:30", wake: "06:30", ...(s.wall || {}) },
       times: { day: "12:00", evening: "17:00", ...(s.times || {}) },
       school: Array.isArray(s.school) ? s.school : [1, 2, 3, 4, 5],
@@ -1217,7 +1218,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.6";
+const VERSION = "1.2.7";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2139,13 +2140,20 @@ function renderTeam() {
 /* ---------- learning corner ---------- */
 const mondayKey = (k = todayKey()) => { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); };
 const learnOn = (kid = K()) => state.settings.learn.on && (kid.age === "little" || kid.age === "growing");
-function weekLearn(kid = K()) {
-  const wk = mondayKey(), n = Math.round((new Date(wk + "T12:00:00") - new Date("2024-01-01T12:00:00")) / 6048e5);
-  const pick = state.settings.learn.pick && state.settings.learn.pick.week === wk ? state.settings.learn.pick : {};
-  const L = LETTERS[pick.letter != null ? pick.letter : n % 26];
-  // 1–10 at 4–5, 11–20 at 5–6
-  const N = pick.number || (kid.age === "growing" ? 11 : 1) + (n % 10);
-  return { wk, L, N };
+// A new letter and number at each part of the day (morning, daytime, evening): A, B, C… and 1, 2, 3…, starting
+// at A and 1. A part nobody opens is skipped, not counted, so the next one carries on where the child left off.
+function learnStep() {
+  const l = state.settings.learn, now = `${todayKey()} ${partForHour()}`;
+  if (l.at === now) return false;
+  if (l.at) { l.letter = (l.letter + 1) % 26; l.number = (l.number + 1) % 10; }
+  l.at = now;
+  return true;
+}
+const numBase = (kid = K()) => (kid.age === "growing" ? 11 : 1); // 1–10 at 4–5, 11–20 at 5–6
+function nowLearn(kid = K()) {
+  const l = state.settings.learn;
+  // key: what the letter hunt belongs to, so it starts again with each new letter
+  return { key: `${l.at}|${l.letter}`, L: LETTERS[(l.letter || 0) % 26], N: numBase(kid) + ((l.number || 0) % 10) };
 }
 const dayName = (offset, o = { weekday: "long" }) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toLocaleDateString(undefined, o); };
 function daysSentence() { return `Today is ${dayName(0)}. Yesterday was ${dayName(-1)}. Tomorrow will be ${dayName(1)}.`; }
@@ -2153,12 +2161,13 @@ function renderLearn() {
   const el = $("#learn"), kid = K();
   el.hidden = !learnOn(kid);
   if (el.hidden) return;
-  const { wk, L, N } = weekLearn(kid), d = dayRec(), found = kid.hunt && kid.hunt.week === wk ? kid.hunt.found : 0;
+  if (learnStep()) save();
+  const { key, L, N } = nowLearn(kid), d = dayRec(), found = kid.hunt && kid.hunt.at === key ? kid.hunt.found : 0;
   const dots = Array.from({ length: N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
   el.innerHTML = `<h3>Learn with me</h3>
     <div class="lrow">
-      <button class="ltile" data-act="letter" aria-label="Letter of the week: ${L[0]}"><span class="big">${L[0]}<small>${L[0].toLowerCase()}</small></span><span class="e">${L[1]}</span><span class="w">${esc(L[2])}</span></button>
-      <button class="ltile num" data-act="number" aria-label="Number of the week: ${N}"><span class="big">${N}</span><span class="frame">${dots}</span></button>
+      <button class="ltile" data-act="letter" aria-label="Letter: ${L[0]}"><span class="big">${L[0]}<small>${L[0].toLowerCase()}</small></span><span class="e">${L[1]}</span><span class="w">${esc(L[2])}</span></button>
+      <button class="ltile num" data-act="number" aria-label="Number: ${N}"><span class="big">${N}</span><span class="frame">${dots}</span></button>
       <div class="hunt">
         <span class="hl">Find ${HUNT} things that start with <b>${L[0]}</b></span>
         <div class="hs">${Array.from({ length: HUNT }, (_, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? "Found" : "Found one"}">${i < found ? L[1] : "?"}</button>`).join("")}</div>
@@ -2773,11 +2782,11 @@ function renderParent() {
     <section class="psec">
       <h3>Learning corner</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (ages 4–6)</label>
-      ${s.learn.on ? (() => { const { L, N } = weekLearn(kid); return `
-      <p class="small">This week: letter <b>${L[0]}</b> (${esc(L[2])}) and number <b>${N}</b>. They move on every Monday, A to Z and ${kid.age === "growing" ? "11 to 20" : "1 to 10"}. Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. Help ${esc(firstName())} look around the house, then let them tap a "?" for each one found.</p>
+      ${s.learn.on ? (() => { const { L, N } = nowLearn(kid), b = numBase(kid); return `
+      <p class="small">Now: letter <b>${L[0]}</b> (${esc(L[2])}) and number <b>${N}</b>. They move on one at each part of the day (morning, daytime, evening): A to Z and ${b} to ${b + 9}, then round again. A part nobody opens is skipped, so ${esc(firstName())} carries on from where they left off. Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. Help ${esc(firstName())} look around the house, then let them tap a "?" for each one found.</p>
       <div class="frow">
-        <label class="field" style="max-width:200px">Letter this week<select data-f="learn-letter">${LETTERS.map((x, i) => `<option value="${i}"${x === L ? " selected" : ""}>${x[0]} · ${esc(x[2])}</option>`).join("")}</select></label>
-        <label class="field" style="max-width:160px">Number this week<select data-f="learn-number">${Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}"${i + 1 === N ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label>
+        <label class="field" style="max-width:200px">Letter now<select data-f="learn-letter">${LETTERS.map((x, i) => `<option value="${i}"${x === L ? " selected" : ""}>${x[0]} · ${esc(x[2])}</option>`).join("")}</select></label>
+        <label class="field" style="max-width:160px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
       </div>
       <p class="small">The weather and "Yesterday · Today · Tomorrow" check teaches the days of the week; the weather shows in Review and the day view. Tapping the star jar counts the stars aloud up to 20.${kid.age === "little" || kid.age === "growing" ? "" : " The corner shows for the 4–5 and 5–6 stages only."}</p>`; })() : ""}
     </section>
@@ -3785,17 +3794,17 @@ document.addEventListener("click", async (e) => {
       else say(mode().money ? `You have ${n} stars. That's ${money(n)}.` : `You have ${n} stars!`);
       break;
     }
-    case "letter": { const { L } = weekLearn(); say(`${L[0]}. ${L[0]} is for ${L[2].replace(/ \(.*\)/, "")}. Can you find ${HUNT} things that start with ${L[0]}?`); break; }
+    case "letter": { const { L } = nowLearn(); say(`${L[0]}. ${L[0]} is for ${L[2].replace(/ \(.*\)/, "")}. Can you find ${HUNT} things that start with ${L[0]}?`); break; }
     case "number": {
-      const { N } = weekLearn(), dots = [...document.querySelectorAll("#learn .frame i")];
+      const { N } = nowLearn(), dots = [...document.querySelectorAll("#learn .frame i")];
       dots.forEach((x) => x.classList.remove("lit"));
       say(countWords(N)); // counting up to it is enough: "1, 2, 3", not "1, 2, 3. 3!"
       countUp(N, (i) => dots[i - 1] && dots[i - 1].classList.add("lit"));
       break;
     }
     case "hunt": {
-      const { wk, L } = weekLearn();
-      if (!kid.hunt || kid.hunt.week !== wk) kid.hunt = { week: wk, found: 0 };
+      const { key, L } = nowLearn();
+      if (!kid.hunt || kid.hunt.at !== key) kid.hunt = { ...kid.hunt, at: key, found: 0 };
       if (kid.hunt.found >= HUNT) { say(`You found all ${HUNT} things for ${L[0]}! Clever you.`); break; }
       kid.hunt.found++;
       log("learning", `Found something for ${L[0]}`, { action: `${kid.hunt.found} of ${HUNT}` });
@@ -4047,9 +4056,9 @@ document.addEventListener("input", (e) => {
   }
   else if (f === "learn-on") { s.learn.on = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-letter" || f === "learn-number") {
-    // a grown-up's choice lasts until next Monday
-    const cur = weekLearn(), wk = mondayKey();
-    s.learn.pick = { week: wk, letter: f === "learn-letter" ? Number(el.value) : LETTERS.indexOf(cur.L), number: f === "learn-number" ? Number(el.value) : cur.N };
+    // a grown-up's choice shows for this part of the day, and the steps carry on from it
+    learnStep();
+    s.learn[f === "learn-letter" ? "letter" : "number"] = Number(el.value);
     save(); renderParent(); render(); return;
   }
   else if (f === "team-icon") s.team.icon = el.value.trim() || "🎉";

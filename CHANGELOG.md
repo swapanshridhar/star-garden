@@ -20,6 +20,13 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.7 (3 December 2026)
+
+- Learn with me moves on at every part of the day, not once a week: A and 1 in the morning, B and 2 in the
+  daytime, C and 3 in the evening, and so on (11 to 20 for the 5–6 stage). A part nobody opens is skipped, so a
+  child carries on from where they left off. It starts again at A and 1 with this update. A grown-up can still
+  choose the letter or number in the Grown-up corner, and the steps carry on from there.
+
 ## 1.2.6 (3 December 2026)
 
 - At night, a grown-up can open the children's screen: tap **Open for 30 minutes** on the sleep screen and answer
