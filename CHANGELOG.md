@@ -41,6 +41,9 @@ misses nothing.
 - **Age and learning**: the age stage and Learn with me are now one section of the Grown-up corner. Each age says
   what Learn with me gives at that age (Age 5: starts at letter sounds, counting 11 to 20), and changing the age
   offers that age's jobs and its usual Learn with me start, each as a separate choice.
+- **Also practise a three-letter word**, a switch in Age and learning: under the letter, a word made only of the
+  letters the child has met so far, to sound out and blend. In the US order the first is "map", once a, m, s, t, p
+  are done.
 - ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
   and ➜, the same as the card. It can be turned off in the Grown-up corner.
 - On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past

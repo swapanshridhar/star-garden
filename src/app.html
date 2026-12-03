@@ -1329,7 +1329,7 @@ function normKid(k) {
     redeemed: k.redeemed || 0, archived: k.archived || 0,
     photo: typeof k.photo === "string" && PHOTO.test(k.photo) ? k.photo : undefined,
     // Learn with me: the level, the item in it (i), the number (n, 0 = the first) and whether the number shows
-    learn: { level: startLevel(age), i: 0, n: 0, num: true, ...(k.learn || {}) },
+    learn: { level: startLevel(age), i: 0, n: 0, num: true, word: false, wi: 0, ...(k.learn || {}) },
   };
 }
 function normalize(raw) {
@@ -2350,7 +2350,19 @@ function learnStep() {
   l.at = now;
   return true;
 }
-function learnNext(k) { nextItem(k); k.hunt = null; k.learn.n = (k.learn.n + 1) % 10; }
+function learnNext(k) { nextItem(k); k.hunt = null; k.learn.n = (k.learn.n + 1) % 10; k.learn.wi = (k.learn.wi || 0) + 1; }
+// "Also practise a three-letter word": on the letter levels, a word made only of letters the child has already
+// met in this level, so it can really be sounded out ("map" once a, m, s, t, p are done, the way US classrooms
+// do it). None until there's one; the next one with each new part of the day or letter.
+function practiceWord(kid, n) {
+  if (!kid.learn.word || n.w) return null;
+  const met = new Set(itemsOf(n.lv).slice(0, n.i + 1)), ok = itemsOf(learnLevel("cvc")).filter((w) => w.parts.every((q) => met.has(q.g)));
+  return ok.length ? ok[(kid.learn.wi || 0) % ok.length] : null;
+}
+const wordNow = () => { const n = nowLearn(); return n.w || practiceWord(K(), n); };
+// a word to sound out: tap a letter for its sound, the picture to hear them blended
+const wordRow = (w, extra = "") => `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>
+      <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>${extra}</div>`;
 // the next letter or word; after a level's last one, the next level's first
 // back one, within the level: going back never undoes the level a grown-up chose
 function prevItem(k) { if (k.learn.i > 0) k.learn.i--; }
@@ -2400,10 +2412,10 @@ function renderLearn() {
     const w = now.w, lab = now.S ? now.S[0] : focusClips(now.g).map((c) => `/${c}/`).join(" ");
     first = `<div class="lcol"><button class="ltile" data-act="focus" aria-label="The sound: ${esc(now.g)}"><span class="big">${esc(now.g)}</span><span class="w">${esc(lab)}</span><span class="e" aria-hidden="true">🔊</span></button>
       <span class="lbtns">${backBtn("snd", "lprev", "word", kid.learn.i === 0)}<button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></span></div>`;
-    third = `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>
-      <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
-      </div>`;
+    third = wordRow(w);
   }
+  const pw = practiceWord(kid, now); // a word to sound out under a letter, when a grown-up has turned it on
+  if (pw) third += wordRow(pw);
   const big = state.settings.learn.big !== false ? `<button class="lbopen" data-act="learn-big" aria-label="Learn with me, big">⤢</button>` : "";
   el.innerHTML = `<div class="lhead"><h3>Learn with me</h3>${big}</div>
     <div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div>
@@ -2979,6 +2991,7 @@ function renderParent() {
         <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
       </div>
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
+      ${n.w ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word, made only of the letters ${nm} has met so far</label>${m.word && !practiceWord(kid, n) ? `<p class="small">The first word comes after a few more letters${n.lv.id === "sounds" ? (uk ? ": the first is \"pan\", once s, a, t, p, i, n are done" : ": the first is \"map\", once a, m, s, t, p are done") : ": the first is \"bed\", once A to E are done"}.</p>` : ""}`}
       <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
       <div class="frow">${accentField()}</div>
       <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
@@ -4140,15 +4153,15 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "wsnd": {
-      const n = nowLearn(), q = n.w.parts[+b.dataset.j];
+      const w = wordNow(), q = w.parts[+b.dataset.j];
       if (!q.s) { say("This e is silent. It makes the vowel say its name."); break; }
       lightLetters([+b.dataset.j]); playSounds([q.s]).then(() => lightLetters([]));
       break;
     }
     case "wblend": {
       // each sound in turn, lit as it plays, then the whole word
-      const n = nowLearn(), parts = n.w.parts.map((q, j) => [q, j]).filter(([q]) => q.s);
-      playSounds(parts.map(([q]) => q.s), 0.3, (k) => lightLetters([parts[k][1]])).then(() => { lightLetters(n.w.parts.map((q, j) => j)); say(`${n.w.w}!`); setTimeout(() => lightLetters([]), 1500); });
+      const w = wordNow(), parts = w.parts.map((q, j) => [q, j]).filter(([q]) => q.s);
+      playSounds(parts.map(([q]) => q.s), 0.3, (k) => lightLetters([parts[k][1]])).then(() => { lightLetters(w.parts.map((q, j) => j)); say(`${w.w}!`); setTimeout(() => lightLetters([]), 1500); });
       break;
     }
     case "number": {
@@ -4417,13 +4430,14 @@ document.addEventListener("input", (e) => {
   else if (f === "learn-on") { s.learn.on = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-bigview") { s.learn.big = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-accent") { s.learn.accent = el.value || null; voicePick = undefined; save(); renderParent(); render(); return; }
-  else if (f === "learn-level" || f === "learn-item" || f === "learn-number" || f === "learn-num") {
+  else if (f === "learn-level" || f === "learn-item" || f === "learn-number" || f === "learn-num" || f === "learn-word") {
     // a grown-up's choice shows for this part of the day, and the steps carry on from it
     learnStep();
     const m = K().learn;
     if (f === "learn-level") { m.level = learnLevel(el.value).id; m.i = 0; K().hunt = null; }
     else if (f === "learn-item") { m.i = Number(el.value); K().hunt = null; }
     else if (f === "learn-number") m.n = Number(el.value);
+    else if (f === "learn-word") m.word = el.checked;
     else m.num = el.checked;
     save(); renderParent(); render(); return;
   }

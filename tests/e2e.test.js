@@ -266,6 +266,25 @@ test("Age and learning: the age buttons say what Learn with me gives, and a new 
   await page.close();
 });
 
+test("Also practise a word: under a letter, made only of the letters met so far", { skip }, async () => {
+  const page = await freshApp(SIZES.phone);
+  await page.eval(SET_UP);
+  // off by default; turned on, nothing yet at a, m, s; "map" from p, in the US order
+  const r = await page.eval(`K().learn = { level: "sounds", i: 2, n: 0, num: true }; render();
+    const before = document.querySelectorAll("#learn .wordt").length;
+    pOpen.add("age"); renderParent(); open("parent"); const el = document.querySelector('[data-f="learn-word"]'); el.checked = true; el.dispatchEvent(new Event("input", { bubbles: true })); closeAll(); render();
+    const early = document.querySelectorAll("#learn .wordt").length;
+    K().learn.i = 4; render();
+    return [before, early, [...document.querySelectorAll("#learn .wordt .wlet")].map((x) => x.textContent).join(""), document.documentElement.scrollWidth <= innerWidth + 1]`);
+  assert.deepEqual(r, [0, 0, "map", true]);
+  await page.eval(`__clips.length = 0; __said.length = 0; return 1`);
+  await page.click('#learn .wordt [data-act="wblend"]');
+  await page.waitFor(`__said.length === 1`);
+  assert.deepEqual(await page.eval(`return [__clips, __said[0], nowLearn().big]`), [["m", "a", "p"], "map!", "P"]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up can turn it off", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
