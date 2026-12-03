@@ -204,6 +204,48 @@ test("the Grown-up corner's Done stays on screen while the settings scroll", { s
   }
 });
 
+test("the Grown-up corner's sections fold: a name and a line each, and they stay open while it redraws", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`renderParent(); open("parent");
+    const secs = [...document.querySelectorAll("#pBody section.psec[data-fold]")], shut = (k) => document.querySelector('#pBody [data-fold="' + k + '"]').classList.contains("shut");
+    const before = [secs.length > 10, secs.filter((x) => !x.classList.contains("shut")).map((x) => x.dataset.fold), !!document.querySelector('#pBody [data-fold="learn"] .pft small').textContent];
+    document.querySelector('#pBody [data-fold="learn"] .pfold').click();
+    const opened = !shut("learn") && document.querySelector('[data-f="learn-level"]').offsetParent !== null;
+    renderParent(); // any change redraws the corner; the open ones stay open
+    const kept = !shut("learn");
+    document.querySelector('#pBody [data-fold="learn"] .pfold').click();
+    return [...before, opened, kept, shut("learn")]`);
+  assert.deepEqual(r, [true, ["children"], true, true, true, true]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("the letter hunt: each find shows and says a different thing for the letter", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  // three different things for every letter, at both letter levels, American and British
+  const short = await page.eval(`const bad = [];
+    for (const acc of ["us", "uk"]) { state.settings.learn.accent = acc;
+      for (const lv of ["abc", "sounds"]) for (let i = 0; i < itemsOf(learnLevel(lv)).length; i++) {
+        K().learn = { level: lv, i, n: 0, num: true }; const th = huntThings(nowLearn());
+        if (th.length !== HUNT || new Set(th.map((x) => x.word)).size !== HUNT) bad.push(acc + ":" + lv + ":" + nowLearn().g);
+      } }
+    state.settings.learn.accent = null; return bad`);
+  assert.deepEqual(short, []);
+  await page.eval(`K().learn = { level: "abc", i: 0, n: 0, num: true }; K().hunt = null; render(); __said.length = 0; return 1`);
+  for (let i = 0; i < 3; i++) await page.click("#learn .hslot");
+  const r = await page.eval(`return [[...document.querySelectorAll("#learn .hslot")].map((x) => x.textContent), __said.slice(0, 3)]`);
+  assert.deepEqual(r[0], ["🍎", "🐜", "🐊"]);
+  assert.deepEqual(r[1].map((x) => x.split("!")[0]), ["A is for apple", "A is for ant", "A is for alligator"]);
+  // X is at the end of its words
+  await page.eval(`K().learn = { level: "abc", i: 23, n: 0, num: true }; K().hunt = null; render(); __said.length = 0; return 1`);
+  await page.click("#learn .hslot"); await page.click("#learn .hslot");
+  assert.deepEqual(await page.eval(`return __said.map((x) => x.split("!")[0])`), ["box ends in X", "fox ends in X"]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up can turn it off", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
@@ -389,7 +431,7 @@ test("updates: a newer version shows a dot, the count, the release notes, and Up
 test("updates: with the newest version, Check for updates says so", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
-  await page.eval(`upd.latest = { version: VERSION, notes: [] }; upd.checked = Date.now(); renderParent(); open("parent"); return 1`);
+  await page.eval(`upd.latest = { version: VERSION, notes: [] }; upd.checked = Date.now(); pOpen.add("aboutsg"); renderParent(); open("parent"); return 1`);
   assert.match(await page.text("#pBody"), /You have the newest version/);
   assert.equal(await page.text("#pVer"), "v" + (await page.eval(`return VERSION`)));
   await page.close();
