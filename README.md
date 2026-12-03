@@ -426,9 +426,9 @@ word or number to go on to the next one there and then, or ⬅ to go back one (w
 grown-up chose stays chosen). Tapping the number counts aloud, one number at a time, and each dot lights as its
 number is said. The ⤢ beside **Learn with me** opens it full
 screen: the same letter or word and number, as big as the screen allows, with the same 🔊 and ➜, for a few
-minutes of practice. A grown-up can hide the ⤢ in the Learning corner (**Big Learn screen**).
+minutes of practice. A grown-up can hide the ⤢ in **Age and learning** (**Big Learn screen**).
 
-In the Grown-up corner (**Learning corner**), each child gets their own level, so a child who already knows
+In the Grown-up corner (**Age and learning**), each child gets their own level, so a child who already knows
 their letters can start further on. Any level is open to any age, so a child who's ready can go ahead.
 
 | Level | What the child does | Usually learned in |
@@ -447,12 +447,12 @@ behind it [29]. Starting with a few common sounds, a vowel among them, lets a ch
 first week, rather than after all 26 letters. We also looked at England's *Letters and Sounds* [30], which works
 the same way with a different order (s, a, t, p, i, n).
 
-**American or British.** The Learning corner has **Sounds and words**: American English (US) or British English
+**American or British.** Age and learning has **Sounds and words**: American English (US) or British English
 (UK). British changes the order of the sounds to the UK one (s, a, t, p…), a few words (maths, chips), the
 recorded sounds (a British voice) and the app's voice. Until a grown-up chooses, it follows the country of the
 weather town, or else the device's region: UK, Ireland, Australia and New Zealand get British, everyone else
 American. The set-up guide shows the choice under the town, and it can be changed any time in the Grown-up
-corner → Learning corner. US is the focus; the UK set follows the same method.
+corner → Age and learning. US is the focus; the UK set follows the same method.
 
 **The sounds** are 35 short recordings in an American voice (and 35 in a British one), one for each sound, in
 [`src/phonics`](src/phonics). A voice can't say "b" on its own (it says "bee"), so each is cut from a short word,

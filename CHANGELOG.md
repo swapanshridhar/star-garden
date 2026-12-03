@@ -32,12 +32,15 @@ misses nothing.
   a ⬅ goes back one (within the level).
 - Counting is in step: each dot lights as its number is said, on the number tile and the star jar alike.
 - The Grown-up corner's title and **Done** stay at the top while you scroll, so Done is always one tap away.
-- The Grown-up corner's sections fold: each shows its name and a line on what's inside (Learning corner says
+- The Grown-up corner's sections fold: each shows its name and a line on what's inside (Age and learning says
   which level the child is on), and opens with a tap. Only Children starts open. While you scroll through an open
   section, its name stays at the top until the section ends.
 - The letter hunt: each of the three finds shows and says a different thing for the letter, "A is for apple", then
   ant, then alligator, starting with the tile's own word. Before, all three showed the same picture.
   Going on to another letter and back starts the hunt again, so it can be done again.
+- **Age and learning**: the age stage and Learn with me are now one section of the Grown-up corner. Each age says
+  what Learn with me gives at that age (Age 5: starts at letter sounds, counting 11 to 20), and changing the age
+  offers that age's jobs and its usual Learn with me start, each as a separate choice.
 - ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
   and ➜, the same as the card. It can be turned off in the Grown-up corner.
 - On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past

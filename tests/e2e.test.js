@@ -209,13 +209,13 @@ test("the Grown-up corner's sections fold: a name and a line each, and they stay
   await page.eval(SET_UP);
   const r = await page.eval(`renderParent(); open("parent");
     const secs = [...document.querySelectorAll("#pBody section.psec[data-fold]")], shut = (k) => document.querySelector('#pBody [data-fold="' + k + '"]').classList.contains("shut");
-    const before = [secs.length > 10, secs.filter((x) => !x.classList.contains("shut")).map((x) => x.dataset.fold), !!document.querySelector('#pBody [data-fold="learn"] .pft small').textContent];
-    document.querySelector('#pBody [data-fold="learn"] .pfold').click();
-    const opened = !shut("learn") && document.querySelector('[data-f="learn-level"]').offsetParent !== null;
+    const before = [secs.length > 10, secs.filter((x) => !x.classList.contains("shut")).map((x) => x.dataset.fold), !!document.querySelector('#pBody [data-fold="age"] .pft small').textContent];
+    document.querySelector('#pBody [data-fold="age"] .pfold').click();
+    const opened = !shut("age") && document.querySelector('[data-f="learn-level"]').offsetParent !== null;
     renderParent(); // any change redraws the corner; the open ones stay open
-    const kept = !shut("learn");
-    document.querySelector('#pBody [data-fold="learn"] .pfold').click();
-    return [...before, opened, kept, shut("learn")]`);
+    const kept = !shut("age");
+    document.querySelector('#pBody [data-fold="age"] .pfold').click();
+    return [...before, opened, kept, shut("age")]`);
   assert.deepEqual(r, [true, ["children"], true, true, true, true]);
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -245,6 +245,23 @@ test("the letter hunt: each find shows and says a different thing for the letter
   await page.eval(`K().learn = { level: "abc", i: 23, n: 0, num: true }; K().hunt = null; render(); __said.length = 0; return 1`);
   await page.click("#learn .hslot"); await page.click("#learn .hslot");
   assert.deepEqual(await page.eval(`return __said.map((x) => x.split("!")[0])`), ["box ends in X", "fox ends in X"]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("Age and learning: the age buttons say what Learn with me gives, and a new age offers its usual start", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`K().age = "little"; K().learn = { level: "abc", i: 4, n: 3, num: true }; pOpen.add("age"); renderParent(); open("parent");
+    const lines = [...document.querySelectorAll('#pBody [data-act="age"] .al')].map((x) => x.textContent);
+    document.querySelector('#pBody [data-act="age"][data-v="growing"]').click();
+    const box = document.querySelector("#pBody .confirm").innerText, offers = [...document.querySelectorAll("#pBody .confirm button")].map((x) => x.dataset.act);
+    document.querySelector('#pBody [data-act="ageset-learn"]').click();
+    const after = [nowLearn().lv.id, nowLearn().big, nowLearn().N, [...document.querySelectorAll("#pBody .confirm button")].map((x) => x.dataset.act)];
+    return [lines, /Age 5/.test(box) && /counts 11 to 20/.test(box), offers, after, !!document.querySelector('#pBody [data-fold="learn"]')]`);
+  assert.deepEqual(r[0], ["📚 Learn with me: not yet. It starts at age 4.", "📚 Learn with me: letters A to Z, and counting 1 to 10.",
+    "📚 Learn with me: starts at letter sounds, and counting 11 to 20.", "📚 Learn with me: starts at three-letter words, and counting 11 to 20."]);
+  assert.deepEqual(r.slice(1), [true, ["ageset-yes", "ageset-learn", "cancel"], ["sounds", "A", 14, ["ageset-yes", "cancel"]], false]);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
