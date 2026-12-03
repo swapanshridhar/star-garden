@@ -74,7 +74,7 @@ their own colours, a school morning, printouts and the real star jar.
   first.
 - Countdown timers, such as two minutes of tooth-brushing.
 - "How do you feel?", reading minutes, and *Learn with me*: first steps in reading the way US schools teach it,
-  from letter sounds to "c, a, t… cat!" (six levels, chosen for each child), a number to count, a letter hunt
+  from letter sounds to "c, a, t… cat!" (ten levels, chosen for each child), a number to count, a letter hunt
   and the days of the week. See [Learn with me](#learn-with-me-reading-the-us-way).
 - Today's date, a real clock face, and the weather with what to wear.
 
@@ -431,14 +431,22 @@ minutes of practice. A grown-up can hide the ⤢ in **Age and learning** (**Big 
 In the Grown-up corner (**Age and learning**), each child gets their own level, so a child who already knows
 their letters can start further on. Any level is open to any age, so a child who's ready can go ahead.
 
+**In the mix.** Each level has a tick. A child goes through the ticked levels in order, and after the last one
+starts again from the first ticked one, so learning never runs out. Untick a level a child has got, and tick it
+again a few weeks later to bring it back for practice. Picking a level that's unticked ticks it.
+
 | Level | What the child does | Usually learned in |
 |---|---|---|
 | **Letters A to Z** | Each letter's name ("A is for apple"); 🔊 under it plays its sound, then two words with it. | Pre-K (age 4) |
 | **Letter sounds** | The 26 sounds in the order UFLI Foundations teaches them: a, m, s, t, p, f, i, n, o, d… [27]. After four, a child can read "mat" and "sat". | Pre-K to kindergarten |
 | **Three-letter words** | Tap each letter to hear its sound, then the picture to blend them: "c, a, t… cat!" [28: RF.K.2d, RF.K.3] | Kindergarten (age 5) |
+| **Sight words** | 25 words learned by heart, as they don't sound out (the, said, was, you…), each said in a short phrase with a picture; 🔤 spells it [28: RF.K.3c]. | Kindergarten (ages 5–6) |
+| **Short sentences** | "The cat is big.": three-letter words and sight words read along, each word lighting up as it's said; tap a word to hear it alone [28: RF.K.4]. | Kindergarten |
 | **Two letters, one sound** | ck, sh, th, ch and ng: duck, ship, bath, chick, ring [27; 28: RF.1.3a]. | Kindergarten to grade 1 |
 | **Blends** | Two sounds side by side: frog, crab, hand, lamp [28: RF.1.2b]. | Grade 1 (ages 6–7) |
 | **Silent e** | The e that makes a vowel say its name: cake, bike, home, cube [28: RF.1.3c]. | Grade 1 |
+| **Vowel teams** | Two vowels, one sound: rain, play, bee, leaf, boat, snow, light [28: RF.1.3c]. | Grade 1 (ages 6–7) |
+| **Bossy r** | The r that changes the vowel: car, fork, bird, purse, fern [27]. | Grade 1 to 2 |
 
 The number counts 1 to 10 at age 4, and 11 to 20 from age 5, and can be turned off for a child.
 
@@ -454,7 +462,7 @@ weather town, or else the device's region: UK, Ireland, Australia and New Zealan
 American. The set-up guide shows the choice under the town, and it can be changed any time in the Grown-up
 corner → Age and learning. US is the focus; the UK set follows the same method.
 
-**The sounds** are 35 short recordings in an American voice (and 35 in a British one), one for each sound, in
+**The sounds** are 38 short recordings in an American voice (and 38 in a British one), one for each sound, in
 [`src/phonics`](src/phonics). A voice can't say "b" on its own (it says "bee"), so each is cut from a short word,
 which keeps stop sounds short: "b", not "buh". Any clip can be swapped for a better recording; the folder's
 README says how.
