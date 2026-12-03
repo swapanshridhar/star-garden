@@ -32,18 +32,28 @@ function serveFolder(root, overrides = {}) {
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((r) => server.close(r)), overrides })));
 }
 
-async function launch() {
-  const bin = findChrome();
-  if (!bin) return null;
+// Starts Chrome and waits for its DevTools address (printed on stderr once it's listening). A Chrome that
+// doesn't start in time is stopped, so it can't keep the test run open, and tried once more: a busy CI
+// machine sometimes stalls on the first start.
+function start(bin, ms) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sg-chrome-"));
   const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run",
     "--no-default-browser-check", "--hide-scrollbars", "--mute-audio", "--lang=en-US", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-  // Chrome prints its DevTools address on stderr once it's listening
-  const wsUrl = await new Promise((ok, no) => {
+  return new Promise((ok, no) => {
     let buf = "";
-    const t = setTimeout(() => no(new Error("Chrome didn't start")), 20000);
-    proc.stderr.on("data", (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); ok(m[1]); } });
+    const fail = (why) => { clearTimeout(t); proc.kill("SIGKILL"); proc.stderr.destroy(); fs.rmSync(dir, { recursive: true, force: true }); no(new Error(why)); };
+    const t = setTimeout(() => fail(`Chrome didn't start in ${ms / 1000}s`), ms);
+    proc.on("exit", (code) => fail(`Chrome stopped while starting (exit ${code})`));
+    proc.stderr.on("data", (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); proc.removeAllListeners("exit"); ok({ proc, dir, wsUrl: m[1] }); } });
   });
+}
+
+async function launch() {
+  const bin = findChrome();
+  if (!bin) return null;
+  let started;
+  try { started = await start(bin, 30000); } catch { started = await start(bin, 45000); }
+  const { proc, dir, wsUrl } = started;
   const ws = new WebSocket(wsUrl);
   await new Promise((ok) => (ws.onopen = ok));
   let seq = 0; const wait = new Map(), handlers = new Set();
