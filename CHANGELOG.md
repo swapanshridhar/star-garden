@@ -20,6 +20,19 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.0 (3 December 2026)
+
+- Learn with me teaches reading the way US schools do (phonics), in six levels: **Letters A to Z**, **Letter
+  sounds** (in the US school order: a, m, s, t…), **Three-letter words**, **Two letters, one sound** (sh, ch,
+  th…), **Blends** and **Silent e**. Each child has their own level, set in the Grown-up corner, and moves up by
+  themselves after a level's last one.
+- A 🔊 under each letter plays its sound, then two words with it. In the word levels, tap a letter to hear its
+  sound, or the picture to hear the sounds blended into the word: "c, a, t… cat!"
+- A ▶ under the letter, word or number goes on to the next one straight away, for a child who wants more.
+- American or British English, in the Grown-up corner: the order of the sounds, a few words (math or maths), the
+  recorded sounds and the voice. Until you choose, it follows your weather town's country, or else the device.
+- Learn with me now shows from age 4 up, ages 6–7 included. The number can be turned off for a child.
+
 ## 1.2.8 (3 December 2026)
 
 - Learn with me skips a part of the day with no jobs (often the daytime on a school day), so on those days the

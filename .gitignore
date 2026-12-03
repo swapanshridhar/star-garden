@@ -10,3 +10,5 @@ __pycache__/
 .DS_Store
 .claude/settings.local.json
 .env
+# made by tools/phonics_sounds.py (its recorded words)
+build/
