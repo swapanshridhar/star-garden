@@ -4,6 +4,9 @@ Star Garden's version is shown in the Grown-up corner, under **About Star Garden
 Every update only adds to what's saved; it never renames or removes anything. So a screen can skip versions
 (1.0 straight to 1.3), old backups always restore, and a screen not yet updated keeps working beside newer ones.
 
+Each version is also a [GitHub Release](https://github.com/swapanshridhar/star-garden/releases), with the same
+notes. On GitHub, **Watch → Custom → Releases** tells you when a new one comes out.
+
 Before an update, the Grown-up corner shows these notes for every version newer than yours, so skipping a few
 misses nothing.
 
