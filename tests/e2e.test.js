@@ -130,6 +130,59 @@ test("Learn with me: each tile says only its own thing", { skip }, async () => {
   assert.equal(said[1], wx[2], "a weather picture says its own sentence");
   assert.doesNotMatch(said[1], /today|yesterday|tomorrow|day\b|\d/i, "and never the date or the day");
   assert.match(said[2], /^Today is \w+\. Yesterday was \w+\. Tomorrow will be \w+\.$/);
+  // the 🔊 under the letter plays its sound twice, then says two words with it
+  await page.click('#learn [data-act="lsound"]');
+  await page.waitFor(`__said.length === 4`);
+  assert.deepEqual(await page.eval(`return [__clips, __said[3]]`), [["a", "a"], "ant. apple."]);
+  await page.close();
+});
+
+test("Learn with me levels: after Z come the letter sounds, words blend, and a grown-up picks the level", { skip }, async () => {
+  const page = await freshApp(SIZES.phone);
+  await page.eval(SET_UP);
+  // every letter, word and blend has its recorded sounds
+  const missing = await page.eval(`const need = new Set();
+    for (const lv of LEARN_LEVELS) { for (const g of lv.letters || []) need.add(CLIP_OF[g] || g); for (const it of lv.words || []) for (const w of it.us ? [it.us, it.uk] : [it]) { w.parts.forEach((q) => q.s && need.add(q.s)); focusClips(w.focus).forEach((c) => need.add(c)); } }
+    return ["us", "uk"].flatMap((a) => [...need].filter((c) => !PHONICS_AUDIO[a][c]).map((c) => a + ":" + c))`);
+  assert.deepEqual(missing, []);
+  // after Z, the next part of the day starts Letter sounds, in the US school order: a, m, s…
+  const step = () => page.eval(`state.settings.learn.at = todayKey() + " earlier"; renderLearn(); const n = nowLearn(); return [n.lv.id, n.big || n.w.w]`);
+  await page.eval(`K().learn.i = 25; renderLearn(); return 1`);
+  assert.deepEqual(await step(), ["sounds", "A"]);
+  assert.deepEqual(await step(), ["sounds", "M"]);
+  // a grown-up moves this child to three-letter words
+  await page.eval(`renderParent(); open("parent"); const el = document.querySelector('[data-f="learn-level"]'); el.value = "cvc"; el.dispatchEvent(new Event("input", { bubbles: true })); closeAll(); render(); return 1`);
+  assert.deepEqual(await page.eval(`return [...document.querySelectorAll("#learn .wlet")].map((x) => x.textContent)`), ["c", "a", "t"]);
+  const fits = await page.eval(`return document.documentElement.scrollWidth <= innerWidth + 1`);
+  assert.ok(fits, "the word fits a phone");
+  // the picture blends it: each sound, lit in turn, then the word
+  await page.eval(`__clips.length = 0; __said.length = 0; return 1`);
+  await page.click('#learn [data-act="wblend"]');
+  await page.waitFor(`__said.length === 1`);
+  assert.deepEqual(await page.eval(`return [__clips, __said[0]]`), [["c", "a", "t"], "cat!"]);
+  // silent e: cake's e plays nothing and says why; the a says its name
+  await page.eval(`K().learn.level = "silent"; K().learn.i = 0; render(); __clips.length = 0; __said.length = 0; return 1`);
+  await page.click('#learn .wlet[data-j="3"]');
+  assert.match(await page.eval(`return __said[0]`), /silent/);
+  await page.click('#learn [data-act="wblend"]');
+  await page.waitFor(`__said.length === 2`);
+  assert.deepEqual(await page.eval(`return __clips`), ["c", "a_e", "k"]);
+  // ▶ goes on to the next word, and says it
+  await page.eval(`K().learn.level = "cvc"; K().learn.i = 0; render(); __said.length = 0; return 1`);
+  await page.click('#learn .wordt [data-act="lnext"]');
+  assert.deepEqual(await page.eval(`return [nowLearn().w.w, __said[0]]`), ["hat", "hat."]);
+  // American or British: by the weather town's country until a grown-up chooses
+  const uk = await page.eval(`state.settings.weather.place = { name: "Leeds", lat: 53.8, lon: -1.55, cc: "GB" };
+    K().learn.level = "sounds"; K().learn.i = 0; const a = [accent(), nowLearn().big];
+    K().learn.level = "digraph"; K().learn.i = 11; a.push(nowLearn().w.w);
+    state.settings.learn.accent = "us"; a.push(accent(), nowLearn().w.w);
+    state.settings.weather.place = { name: "Austin", lat: 30.27, lon: -97.74, cc: "US" }; state.settings.learn.accent = null; a.push(accent());
+    state.settings.weather.place = { name: "This device's location", lat: 51.5, lon: -0.12 }; a.push(accent()); return a`);
+  assert.deepEqual(uk, ["uk", "S", "chips", "us", "chess", "us", "uk"]);
+  // the number can be hidden
+  await page.eval(`K().learn.num = false; render(); return 1`);
+  assert.equal(await page.exists('#learn [data-act="number"]'), false);
+  assert.deepEqual(page.errors, []);
   await page.close();
 });
 
@@ -137,7 +190,7 @@ test("Learn with me starts at A and 1 and moves on one at each new part of the d
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
   const base = await page.eval(`return numBase()`);
-  const now = () => page.eval(`renderLearn(); const { L, N } = nowLearn(); return [L[0], N, $("#learn .ltile .big").firstChild.textContent]`);
+  const now = () => page.eval(`renderLearn(); const { big, N } = nowLearn(); return [big, N, $("#learn .ltile .big").firstChild.textContent]`);
   assert.deepEqual(await now(), ["A", base, "A"], "a new family starts at A and the first number");
   assert.deepEqual(await now(), ["A", base, "A"], "and stays there for the rest of this part of the day");
   // the clock moves on to another part of the day (the screen saw the last one in the morning)
@@ -147,11 +200,11 @@ test("Learn with me starts at A and 1 and moves on one at each new part of the d
   assert.deepEqual(await now(), ["C", base + 2, "C"], "days nobody opened are skipped, not counted");
   // a part of the day with no jobs today doesn't move it on
   const kept = await page.eval(`const p = partForHour(), k = K(), saved = k.parts[p]; k.parts[p] = [];
-    state.settings.learn.at = todayKey() + " earlier"; renderLearn(); const r = nowLearn().L[0]; k.parts[p] = saved; return r`);
+    state.settings.learn.at = todayKey() + " earlier"; renderLearn(); const r = nowLearn().big; k.parts[p] = saved; return r`);
   assert.equal(kept, "C", "a part with no jobs is skipped");
   // data from 1.2.6, with a grown-up's weekly pick, starts again at A
-  const old = await page.eval(`const r = clone(state); r.settings.learn = { on: true, pick: { week: mondayKey(), letter: 22, number: 3 } };
-    state = normalize(r); renderLearn(); const { L, N } = nowLearn(); return [L[0], N]`);
+  const old = await page.eval(`const r = clone(state); r.settings.learn = { on: true, pick: { week: mondayKey(), letter: 22, number: 3 } }; delete r.kids[0].learn;
+    state = normalize(r); renderLearn(); const { big, N } = nowLearn(); return [big, N]`);
   assert.deepEqual(old, ["A", base]);
   await page.close();
 });

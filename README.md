@@ -73,8 +73,9 @@ their own colours, a school morning, printouts and the real star jar.
 - **"Which one first?"** At the start of each part of the day, they choose which of the next two jobs to do
   first.
 - Countdown timers, such as two minutes of tooth-brushing.
-- "How do you feel?", reading minutes, and *Learn with me*: a new letter and number for each part of the day
-  (A and 1 in the morning, B and 2 in the daytime, and on), a letter hunt and the days of the week.
+- "How do you feel?", reading minutes, and *Learn with me*: first steps in reading the way US schools teach it,
+  from letter sounds to "c, a, t… cat!" (six levels, chosen for each child), a number to count, a letter hunt
+  and the days of the week. See [Learn with me](#learn-with-me-reading-the-us-way).
 - Today's date, a real clock face, and the weather with what to wear.
 
 **For grown-ups**
@@ -412,6 +413,47 @@ With the jar off, none of these jobs appear.
 printer, or save a PDF. On an iPad, tap Print, then the share button, then **Save to Files**; on Android, choose
 **Save as PDF**.
 
+## Learn with me: reading, the US way
+
+*Learn with me* teaches the first steps of reading the way most US schools now do: with **phonics**, the sounds
+letters make, each step built on the one before. It's made for **American English**: American sounds, words
+and order.
+
+Each part of the day with jobs (morning, daytime, evening) brings the next letter or word, and the next
+number. A part with no jobs, or that nobody opens, is skipped, so a child carries on where they left off. After
+the last one of a level, the child moves up by themselves. A child who wants more can tap ▶ under the letter,
+word or number to go on to the next one there and then.
+
+In the Grown-up corner (**Learning corner**), each child gets their own level, so a child who already knows
+their letters can start further on. Any level is open to any age, so a child who's ready can go ahead.
+
+| Level | What the child does | Usually learned in |
+|---|---|---|
+| **Letters A to Z** | Each letter's name ("A is for apple"); 🔊 under it plays its sound, then two words with it. | Pre-K (age 4) |
+| **Letter sounds** | The 26 sounds in the order UFLI Foundations teaches them: a, m, s, t, p, f, i, n, o, d… [27]. After four, a child can read "mat" and "sat". | Pre-K to kindergarten |
+| **Three-letter words** | Tap each letter to hear its sound, then the picture to blend them: "c, a, t… cat!" [28: RF.K.2d, RF.K.3] | Kindergarten (age 5) |
+| **Two letters, one sound** | ck, sh, th, ch and ng: duck, ship, bath, chick, ring [27; 28: RF.1.3a]. | Kindergarten to grade 1 |
+| **Blends** | Two sounds side by side: frog, crab, hand, lamp [28: RF.1.2b]. | Grade 1 (ages 6–7) |
+| **Silent e** | The e that makes a vowel say its name: cake, bike, home, cube [28: RF.1.3c]. | Grade 1 |
+
+The number counts 1 to 10 at age 4, and 11 to 20 from age 5, and can be turned off for a child.
+
+**Why this order.** Teaching how sounds link to letters, and blending them into words, has strong evidence
+behind it [29]. Starting with a few common sounds, a vowel among them, lets a child read real words in their
+first week, rather than after all 26 letters. We also looked at England's *Letters and Sounds* [30], which works
+the same way with a different order (s, a, t, p, i, n).
+
+**American or British.** The Learning corner has **Sounds and words**: American English (US) or British English
+(UK). British changes the order of the sounds to the UK one (s, a, t, p…), a few words (maths, chips), the
+recorded sounds (a British voice) and the app's voice. Until a grown-up chooses, it follows the country of the
+weather town, or else the device's region: UK, Ireland, Australia and New Zealand get British, everyone else
+American. US is the focus; the UK set follows the same method.
+
+**The sounds** are 35 short recordings in an American voice (and 35 in a British one), one for each sound, in
+[`src/phonics`](src/phonics). A voice can't say "b" on its own (it says "bee"), so each is cut from a short word,
+which keeps stop sounds short: "b", not "buh". Any clip can be swapped for a better recording; the folder's
+README says how.
+
 ## Built to help, not to hook
 
 Star Garden is a habit-building tool, not an app to spend time in. A child does something real, taps, hears a
@@ -448,6 +490,7 @@ these kinds of design in 4 out of 5 of them [4].
 | **Routines and picture schedules** | Knight, Sartini & Spriggs (2015) [18]; NCAEP evidence-based practices (2020) [19]; Muñiz, Silver & Stein (2014) [20] | Pictures, the same order each day, and a printable chart. |
 | **Feelings** | Gottman, Katz & Hooven (1996) [21]; Havighurst et al., *Tuning in to Kids* trial (2010) [22] | "How do you feel?" with no right answer, and a nudge to talk after hard days. |
 | **Grown-ups alongside** | Strouse, O'Doherty & Troseth (2013) [23]; Tang et al. (2018) [13] | Activities done together; rewards that aren't screen time. |
+| **Early reading** | UFLI Foundations [27]; Common Core reading standards, K and grade 1 [28]; IES practice guide (2016) [29]; England's *Letters and Sounds* (2007) [30] | Sounds before names, in the US school order, then words built from them; one small step each part of the day. |
 
 ### Every choice, and why
 
@@ -511,6 +554,10 @@ media and would like to study it, we'd love to hear from you.
 24. Li Y, Bates TC. You can't change your basic ability, but you work at things. *J Exp Psychol Gen* 2019;148(9):1640–55. https://doi.org/10.1037/xge0000669
 25. Patall EA, Cooper H, Robinson JC. The effects of choice on intrinsic motivation and related outcomes: a meta-analysis of research findings. *Psychol Bull* 2008;134(2):270–300. https://doi.org/10.1037/0033-2909.134.2.270
 26. Koestner R, Ryan RM, Bernieri F, Holt K. Setting limits on children's behavior: the differential effects of controlling vs. informational styles on intrinsic motivation and creativity. *J Pers* 1984;52(3):233–48. https://doi.org/10.1111/j.1467-6494.1984.tb00879.x
+27. University of Florida Literacy Institute. UFLI Foundations: lesson order (Alphabet, and Digraphs units). https://ufli.education.ufl.edu/foundations/toolbox/
+28. Common Core State Standards. English Language Arts, Reading: Foundational Skills, Kindergarten (https://www.thecorestandards.org/ELA-Literacy/RF/K/) and Grade 1 (https://www.thecorestandards.org/ELA-Literacy/RF/1/).
+29. Foorman B, et al. Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade (NCEE 2016-4008). Institute of Education Sciences, What Works Clearinghouse, 2016. https://ies.ed.gov/ncee/wwc/PracticeGuide/21
+30. Department for Education and Skills (England). Letters and Sounds: Principles and Practice of High Quality Phonics. 2007. https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf
 
 </details>
 

@@ -9,6 +9,7 @@ This wraps it in a full HTML document for:
                          (https://swapanshridhar.github.io/star-garden/app/); it keeps its data on each device
   apps-script/Index.html Google Apps Script (served by the Sheet's own web app)
 """
+import base64
 import json
 import re
 import shutil
@@ -16,6 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 APP = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+# the phonics sounds (src/phonics/us/<sound>.mp3, and uk/) go inside the page, so every copy has them offline, the Google
+# Sheet's one-file copy too. They are made by tools/phonics_sounds.py; see src/phonics/README.md.
+PHONICS = ",".join(f'"{d.name}":{{' + ",".join(f'"{p.stem}":"{base64.b64encode(p.read_bytes()).decode()}"' for p in sorted(d.glob("*.mp3"))) + "}"
+                    for d in sorted((ROOT / "src" / "phonics").iterdir()) if d.is_dir())
+APP = APP.replace("/*PHONICS*/", PHONICS)
 
 HEAD = """<!doctype html>
 <html lang="en">
