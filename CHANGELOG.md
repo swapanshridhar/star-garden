@@ -17,6 +17,11 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.5 (2 December 2026)
+
+- A weather picture in Learn with me says a short, friendly sentence about that weather ("Sunny! The sun is
+  shining."), and never the date.
+
 ## 1.2.4 (1 December 2026)
 
 - Updating fades smoothly into the new version, with no white flash.
