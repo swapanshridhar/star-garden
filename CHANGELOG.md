@@ -17,6 +17,11 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.2.6 (3 December 2026)
+
+- At night, a grown-up can open the children's screen: tap **Open for 30 minutes** on the sleep screen and answer
+  the sum. It goes back to sleep after half an hour.
+
 ## 1.2.5 (2 December 2026)
 
 - A weather picture in Learn with me says a short, friendly sentence about that weather ("Sunny! The sun is
