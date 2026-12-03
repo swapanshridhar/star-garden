@@ -422,7 +422,9 @@ and order.
 Each part of the day with jobs (morning, daytime, evening) brings the next letter or word, and the next
 number. A part with no jobs, or that nobody opens, is skipped, so a child carries on where they left off. After
 the last one of a level, the child moves up by themselves. A child who wants more can tap ➜ under the letter,
-word or number to go on to the next one there and then. The ⤢ beside **Learn with me** opens it full
+word or number to go on to the next one there and then, or ⬅ to go back one (within the level, so a level a
+grown-up chose stays chosen). Tapping the number counts aloud, one number at a time, and each dot lights as its
+number is said. The ⤢ beside **Learn with me** opens it full
 screen: the same letter or word and number, as big as the screen allows, with the same 🔊 and ➜, for a few
 minutes of practice. A grown-up can hide the ⤢ in the Learning corner (**Big Learn screen**).
 

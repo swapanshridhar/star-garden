@@ -352,10 +352,12 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .snd { border: 2px solid var(--line); background: var(--card); border-radius: 999px; font-weight: 800; font-size: 15px; padding: 5px 10px; color: var(--night); white-space: nowrap; }
 .snd:active { transform: translateY(2px); }
 .lbtns { display: flex; gap: 6px; }
-.lbtns .snd:first-child { flex: 1; }
+.lbtns .snd:not(.nx) { flex: 1; }
+.lbtns .snd.nx { min-width: 44px; padding: 5px 8px; }
+.bk span { display: inline-block; transform: scaleX(-1); }
+.snd:disabled, .lbb:disabled { opacity: .3; }
 .snd { min-height: 42px; }
 .snd.nx { min-width: 50px; padding: 5px 12px; font-size: 18px; color: var(--night); }
-.wordt .nx { align-self: center; }
 .lhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lbopen { width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-size: 22px; line-height: 1; color: var(--night); }
 .lbopen:active { transform: translateY(2px); }
@@ -378,7 +380,7 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .lbrow { display: flex; gap: 12px; width: 100%; justify-content: center; }
 .lbb { min-height: 64px; padding: 6px 22px; border-radius: 999px; border: 3px solid var(--line); background: var(--card); font-weight: 800; font-size: clamp(20px, 3.4vmin, 30px); color: var(--night); white-space: nowrap; }
 .lbb:active { transform: translateY(3px); }
-.lbrow .lbb:first-child { flex: 1; max-width: 420px; }
+.lbrow .lbb:not(.nx) { flex: 1; max-width: 420px; }
 .lbb.nx { min-width: 92px; font-size: clamp(26px, 4.4vmin, 40px); }
 .lbnum .ltile { width: 100%; flex: 1; border-width: 4px; border-radius: 28px; padding: 14px; }
 .lbnum .ltile .big { font-size: clamp(90px, 22vmin, 220px); }
@@ -649,9 +651,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 }
 
 @media (orientation: landscape) and (min-width: 1100px) {
-  .hunt { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: center; }
-  .hs { flex-wrap: wrap; } /* in its own narrow column the three slots wrap rather than spill past the card */
-  .lcol { flex-direction: column; }
+  .lcol { flex-direction: column; } /* the hunt keeps its own row under the tiles, so the tiles and arrows have room */
 }
 
 @media (max-width: 520px) {
@@ -2314,6 +2314,10 @@ function learnStep() {
 }
 function learnNext(k) { nextItem(k); k.learn.n = (k.learn.n + 1) % 10; }
 // the next letter or word; after a level's last one, the next level's first
+// back one, within the level: going back never undoes the level a grown-up chose
+function prevItem(k) { if (k.learn.i > 0) k.learn.i--; }
+// ⬅ beside ➜: the same arrow turned round, so the two read as a pair; greyed out at the first one
+const backBtn = (cls, act, what, off) => `<button class="${cls} nx bk" data-act="${act}" aria-label="Back one ${what}"${off ? " disabled" : ""}><span>➜</span></button>`;
 function nextItem(k) {
   const m = k.learn, lv = learnLevel(m.level), j = LEARN_LEVELS.indexOf(lv);
   if (++m.i >= itemsOf(lv).length) { m.i = 0; if (j < LEARN_LEVELS.length - 1) m.level = LEARN_LEVELS[j + 1].id; }
@@ -2341,13 +2345,13 @@ function renderLearn() {
   const dots = Array.from({ length: N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
   // ➜ under a tile: a child who wants more can go on to the next one now; the steps carry on from there
   const num = showNum ? `<div class="lcol"><button class="ltile num" data-act="number" aria-label="Number: ${N}"><span class="big">${N}</span><span class="frame">${dots}</span></button>
-      <button class="snd nx" data-act="lnext-num" aria-label="Next number">➜</button></div>` : "";
+      <span class="lbtns">${backBtn("snd", "lprev-num", "number", kid.learn.n === 0)}<button class="snd nx" data-act="lnext-num" aria-label="Next number">➜</button></span></div>` : "";
   let first, third;
   if (!now.w) {
     // a letter: its name on the tile, its sound on the 🔊 button under it, and a hunt for things that start with it
     const found = kid.hunt && kid.hunt.at === now.key ? kid.hunt.found : 0, U = now.big;
     first = `<div class="lcol"><button class="ltile" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${now.pic}</span><span class="w">${esc(now.name)}</span></button>
-      <span class="lbtns"><button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">➜</button></span></div>`;
+      <span class="lbtns">${backBtn("snd", "lprev", "letter", kid.learn.i === 0)}<button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">➜</button></span></div>`;
     third = `<div class="hunt">
         <span class="hl">Find ${HUNT} things that start with <b>${U}</b></span>
         <div class="hs">${Array.from({ length: HUNT }, (_, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? "Found" : "Found one"}">${i < found ? now.pic : "?"}</button>`).join("")}</div>
@@ -2356,10 +2360,11 @@ function renderLearn() {
     // a word: the sound it practises on the first tile, then the word itself: tap a letter for its sound, the
     // picture to hear them blended ("c, a, t… cat!")
     const w = now.w, lab = now.S ? now.S[0] : focusClips(now.g).map((c) => `/${c}/`).join(" ");
-    first = `<div class="lcol"><button class="ltile" data-act="focus" aria-label="The sound: ${esc(now.g)}"><span class="big">${esc(now.g)}</span><span class="w">${esc(lab)}</span><span class="e" aria-hidden="true">🔊</span></button></div>`;
+    first = `<div class="lcol"><button class="ltile" data-act="focus" aria-label="The sound: ${esc(now.g)}"><span class="big">${esc(now.g)}</span><span class="w">${esc(lab)}</span><span class="e" aria-hidden="true">🔊</span></button>
+      <span class="lbtns">${backBtn("snd", "lprev", "word", kid.learn.i === 0)}<button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></span></div>`;
     third = `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>
       <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
-      <button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
+      </div>`;
   }
   const big = state.settings.learn.big !== false ? `<button class="lbopen" data-act="learn-big" aria-label="Learn with me, big">⤢</button>` : "";
   el.innerHTML = `<div class="lhead"><h3>Learn with me</h3>${big}</div>
@@ -2383,11 +2388,11 @@ function renderLearnBig() {
   let main;
   if (n.w) main = `<button class="lbpic" data-act="wblend" aria-label="Say the word: ${esc(n.w.w)}">${n.w.pic}</button>
       <div class="wl lbw">${n.w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
-      <div class="lbrow"><button class="lbb" data-act="wblend">🔊 ${esc(n.w.w)}</button><button class="lbb nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
+      <div class="lbrow">${backBtn("lbb", "lprev", "word", kid.learn.i === 0)}<button class="lbb" data-act="wblend">🔊 ${esc(n.w.w)}</button><button class="lbb nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
   else { const U = n.big; main = `<button class="lbl" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${n.pic}</span><span class="w">${esc(n.name)}</span></button>
-      <div class="lbrow"><button class="lbb" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${n.S[0]}</button><button class="lbb nx" data-act="lnext" aria-label="Next letter">➜</button></div>`; }
+      <div class="lbrow">${backBtn("lbb", "lprev", "letter", kid.learn.i === 0)}<button class="lbb" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${n.S[0]}</button><button class="lbb nx" data-act="lnext" aria-label="Next letter">➜</button></div>`; }
   const num = showNum ? `<div class="lbnum"><button class="ltile num" data-act="number" aria-label="Number: ${n.N}"><span class="big">${n.N}</span><span class="frame">${dots}</span></button>
-      <button class="lbb nx" data-act="lnext-num" aria-label="Next number">➜</button></div>` : "";
+      <div class="lbrow">${backBtn("lbb", "lprev-num", "number", kid.learn.n === 0)}<button class="lbb nx" data-act="lnext-num" aria-label="Next number">➜</button></div></div>` : "";
   $("#lbBody").innerHTML = `<div class="lbgrid${showNum ? "" : " nonum"}"><div class="lbmain">${main}</div>${num}</div>`;
 }
 let countTimer = null;
@@ -2399,6 +2404,31 @@ function countUp(n, onStep) {
   countTimer = setInterval(() => { i++; onStep(i); if (i >= n) clearInterval(countTimer); }, gap);
 }
 const countWords = (n) => Array.from({ length: n }, (_, i) => i + 1).join(", ");
+// counts aloud one number at a time, and calls onStep(i) as each number is said, so a dot lights with its word
+// rather than racing ahead of it or lagging behind (a timer can't know how fast a voice speaks). Then the tail,
+// if any. With the sound off, or no voice, the dots light on a timer instead.
+let countRun = 0;
+function sayCount(n, onStep, tail) {
+  const run = ++countRun;
+  clearInterval(countTimer);
+  if (!state.settings.sound || !("speechSynthesis" in window)) return countUp(n, onStep);
+  try {
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    const v = bestVoice(), lines = Array.from({ length: n }, (_, i) => String(i + 1));
+    if (tail) lines.push(tail);
+    lines.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = speechRate(); u.pitch = 1.05;
+      let done = i >= n; // the end of a number lights its dot too, in case a browser skips the start
+      const step = () => { if (!done && run === countRun) { done = true; onStep(i + 1); } };
+      u.onstart = () => { spokeAt = Date.now(); step(); };
+      u.onend = step;
+      speechSynthesis.speak(u);
+    });
+  } catch { countUp(n, onStep); }
+}
 
 /* ---------- looking back at a day ---------- */
 // A child often finishes the evening (teeth, a story) and falls asleep before ticking it. So a grown-up, behind
@@ -4014,19 +4044,20 @@ document.addEventListener("click", async (e) => {
     case "jar": {
       const n = bank(), el = $("#bank");
       burstAt(b, 20); chime();
-      if (n >= 1 && n <= 20 && !mode().money) { say(`${countWords(n)}! You have ${n} ${n === 1 ? "star" : "stars"}!`); countUp(n, (i) => { el.textContent = i; const t = document.querySelector("#reward .jarsvg text:last-of-type"); if (t) t.textContent = i; }); }
+      if (n >= 1 && n <= 20 && !mode().money) { sayCount(n, (i) => { el.textContent = i; const t = document.querySelector("#reward .jarsvg text:last-of-type"); if (t) t.textContent = i; }, `You have ${n} ${n === 1 ? "star" : "stars"}!`); }
       else say(mode().money ? `You have ${n} stars. That's ${money(n)}.` : `You have ${n} stars!`);
       break;
     }
     case "letter": { const n = nowLearn(), U = n.big === "Qu" ? "Q" : n.big; say(`${U}. ${U} is for ${n.name.replace(/ \(.*\)/, "")}. Can you find ${HUNT} things that start with ${U}?`); break; }
     case "learn-big": open("learnbig"); renderLearnBig(); break;
-    case "lnext": case "lnext-num": {
-      // on to the next one, and hear it
-      const a = b.dataset.act;
-      if (a === "lnext") nextItem(kid); else kid.learn.n = (kid.learn.n + 1) % 10;
+    case "lnext": case "lnext-num": case "lprev": case "lprev-num": {
+      // on to the next one (or back one), and hear it
+      const a = b.dataset.act, m = kid.learn;
+      if (a === "lnext") nextItem(kid); else if (a === "lprev") prevItem(kid);
+      else m.n = a === "lnext-num" ? (m.n + 1) % 10 : Math.max(0, m.n - 1);
       save(); renderLearn(); chime();
       const n = nowLearn();
-      if (a === "lnext-num") say(String(n.N));
+      if (a.endsWith("-num")) say(String(n.N));
       else if (n.w) say(`${n.w.w}.`);
       else { const U = n.big === "Qu" ? "Q" : n.big; say(`${U}. ${U} is for ${n.name.replace(/ \(.*\)/, "")}.`); }
       break;
@@ -4052,8 +4083,7 @@ document.addEventListener("click", async (e) => {
     case "number": {
       const { N } = nowLearn(), dots = [...document.querySelectorAll(b.closest("#learnbig") ? "#lbBody .frame i" : "#learn .frame i")];
       dots.forEach((x) => x.classList.remove("lit"));
-      say(countWords(N)); // counting up to it is enough: "1, 2, 3", not "1, 2, 3. 3!"
-      countUp(N, (i) => dots[i - 1] && dots[i - 1].classList.add("lit"));
+      sayCount(N, (i) => dots[i - 1] && dots[i - 1].classList.add("lit")); // counting up to it is enough: "1, 2, 3", not "1, 2, 3. 3!"
       break;
     }
     case "hunt": {

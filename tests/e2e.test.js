@@ -167,9 +167,9 @@ test("Learn with me levels: after Z come the letter sounds, words blend, and a g
   await page.click('#learn [data-act="wblend"]');
   await page.waitFor(`__said.length === 2`);
   assert.deepEqual(await page.eval(`return __clips`), ["c", "a_e", "k"]);
-  // ▶ goes on to the next word, and says it
+  // ➜ goes on to the next word, and says it
   await page.eval(`K().learn.level = "cvc"; K().learn.i = 0; render(); __said.length = 0; return 1`);
-  await page.click('#learn .wordt [data-act="lnext"]');
+  await page.click('#learn [data-act="lnext"]');
   assert.deepEqual(await page.eval(`return [nowLearn().w.w, __said[0]]`), ["hat", "hat."]);
   // American or British: by the weather town's country until a grown-up chooses
   const uk = await page.eval(`state.settings.weather.place = { name: "Leeds", lat: 53.8, lon: -1.55, cc: "GB" };
@@ -205,10 +205,19 @@ test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up
   await page.click('#lbBody [data-act="lnext"]');
   assert.equal(await page.text("#lbBody .lbl .big"), "Bb");
   assert.match(await page.text("#learn .ltile .big"), /^B/);
-  // the number counts with its own dots
-  await page.eval(`__said.length = 0; return 1`);
+  // ⬅ goes back one, and is greyed out at the first letter of the level
+  await page.click('#lbBody [data-act="lprev"]');
+  assert.deepEqual(await page.eval(`return [nowLearn().big, __said.at(-1), document.querySelector('#lbBody [data-act="lprev"]').disabled, document.querySelector('#learn [data-act="lprev"]').disabled]`), ["A", "A. A is for Apple.", true, true]);
+  await page.click('#lbBody [data-act="lnext"]');
+  // the number counts with its own dots, one number at a time: each dot lights as its number is said
+  await page.eval(`K().learn.n = 2; renderLearn(); __said.length = 0; window.__litAt = [];
+    speechSynthesis.speak = (u) => { __said.push(u.text); setTimeout(() => { u.onstart && u.onstart(); __litAt.push(document.querySelectorAll("#lbBody .frame i.lit").length); }, 0); }; return 1`);
   await page.click('#lbBody [data-act="number"]');
-  await page.waitFor(`document.querySelectorAll("#lbBody .frame i.lit").length === nowLearn().N`);
+  await page.waitFor(`__litAt.length === 3`);
+  assert.deepEqual(await page.eval(`return [__said, __litAt]`), [["1", "2", "3"], [1, 2, 3]]);
+  // ⬅ under the number goes back one; at 1 it's greyed out
+  await page.click('#lbBody [data-act="lprev-num"]'); await page.click('#lbBody [data-act="lprev-num"]');
+  assert.deepEqual(await page.eval(`return [nowLearn().N, __said.at(-1), document.querySelector('#lbBody [data-act="lprev-num"]').disabled]`), [1, "1", true]);
   // a word: tap the picture and its big letters light up as they're sounded
   await page.eval(`K().learn.level = "cvc"; K().learn.i = 0; renderLearn(); __clips.length = 0; __said.length = 0; return 1`);
   assert.deepEqual(await page.eval(`return [...document.querySelectorAll("#lbBody .wlet")].map((x) => x.textContent)`), ["c", "a", "t"]);

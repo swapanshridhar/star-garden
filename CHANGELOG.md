@@ -28,10 +28,13 @@ misses nothing.
   themselves after a level's last one.
 - A 🔊 under each letter plays its sound, then two words with it. In the word levels, tap a letter to hear its
   sound, or the picture to hear the sounds blended into the word: "c, a, t… cat!"
-- A ➜ under the letter, word or number goes on to the next one straight away, for a child who wants more.
+- A ➜ under the letter, word or number goes on to the next one straight away, for a child who wants more, and
+  a ⬅ goes back one (within the level).
+- Counting is in step: each dot lights as its number is said, on the number tile and the star jar alike.
 - ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
   and ➜, the same as the card. It can be turned off in the Grown-up corner.
-- On a wide tablet, the three hunt slots no longer spill past the edge of the Learn with me card.
+- On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past
+  the edge of the Learn with me card.
 - American or British English, in the Grown-up corner: the order of the sounds, a few words (math or maths), the
   recorded sounds and the voice. Until you choose, it follows your weather town's country, or else the device.
   The set-up guide shows it under the town.
