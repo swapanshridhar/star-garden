@@ -37,6 +37,7 @@ misses nothing.
   section, its name stays at the top until the section ends.
 - The letter hunt: each of the three finds shows and says a different thing for the letter, "A is for apple", then
   ant, then alligator, starting with the tile's own word. Before, all three showed the same picture.
+  Going on to another letter and back starts the hunt again, so it can be done again.
 - ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
   and ➜, the same as the card. It can be turned off in the Grown-up corner.
 - On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past
