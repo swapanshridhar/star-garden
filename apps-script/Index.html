@@ -1212,7 +1212,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.7";
+const VERSION = "1.2.8";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2136,9 +2136,12 @@ const mondayKey = (k = todayKey()) => { const d = new Date(k + "T12:00:00"); d.s
 const learnOn = (kid = K()) => state.settings.learn.on && (kid.age === "little" || kid.age === "growing");
 // A new letter and number at each part of the day (morning, daytime, evening): A, B, C… and 1, 2, 3…, starting
 // at A and 1. A part nobody opens is skipped, not counted, so the next one carries on where the child left off.
+// So is a part with no jobs today (often the daytime on a school day): the letter waits for the next one.
 function learnStep() {
-  const l = state.settings.learn, now = `${todayKey()} ${partForHour()}`;
+  const l = state.settings.learn, p = partForHour(), now = `${todayKey()} ${p}`;
   if (l.at === now) return false;
+  const kids = state.kids.filter((k) => learnOn(k));
+  if (l.at && !(kids.length ? kids : state.kids).some((k) => tasksFor(k, p).length)) return false;
   if (l.at) { l.letter = (l.letter + 1) % 26; l.number = (l.number + 1) % 10; }
   l.at = now;
   return true;
@@ -2777,7 +2780,7 @@ function renderParent() {
       <h3>Learning corner</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (ages 4–6)</label>
       ${s.learn.on ? (() => { const { L, N } = nowLearn(kid), b = numBase(kid); return `
-      <p class="small">Now: letter <b>${L[0]}</b> (${esc(L[2])}) and number <b>${N}</b>. They move on one at each part of the day (morning, daytime, evening): A to Z and ${b} to ${b + 9}, then round again. A part nobody opens is skipped, so ${esc(firstName())} carries on from where they left off. Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. Help ${esc(firstName())} look around the house, then let them tap a "?" for each one found.</p>
+      <p class="small">Now: letter <b>${L[0]}</b> (${esc(L[2])}) and number <b>${N}</b>. They move on one at each part of the day that has jobs (morning, daytime, evening): A to Z and ${b} to ${b + 9}, then round again. A part with no jobs, or that nobody opens, is skipped, so ${esc(firstName())} carries on from where they left off. Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. Help ${esc(firstName())} look around the house, then let them tap a "?" for each one found.</p>
       <div class="frow">
         <label class="field" style="max-width:200px">Letter now<select data-f="learn-letter">${LETTERS.map((x, i) => `<option value="${i}"${x === L ? " selected" : ""}>${x[0]} · ${esc(x[2])}</option>`).join("")}</select></label>
         <label class="field" style="max-width:160px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
