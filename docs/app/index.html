@@ -1136,6 +1136,14 @@ function autoAccent() {
   return UK_LIKE.test(region) ? "uk" : "us";
 }
 const accent = () => state.settings.learn.accent || autoAccent();
+// the choice, in the set-up guide and the Grown-up corner: Automatic until a grown-up picks one
+function accentField() {
+  const s = state.settings, auto = autoAccent() === "uk" ? "British" : "American";
+  return `<label class="field" style="max-width:340px">Sounds and words<select data-f="learn-accent">
+      <option value=""${s.learn.accent ? "" : " selected"}>Automatic: ${auto} (from ${s.weather.place ? "your town" : "this device"})</option>
+      <option value="us"${s.learn.accent === "us" ? " selected" : ""}>American English (US)</option>
+      <option value="uk"${s.learn.accent === "uk" ? " selected" : ""}>British English (UK)</option></select></label>`;
+}
 const soundOf = (g) => (accent() === "uk" && SOUNDS_UK[g]) || SOUNDS[g];
 const lettersOf = (lv) => (lv.id === "sounds" && accent() === "uk" ? PHONICS_ORDER_UK : lv.letters);
 const itemsOf = (lv) => (lv.words ? lv.words.map((w) => w[accent()] || w) : lettersOf(lv));
@@ -2010,6 +2018,7 @@ async function loadWeather(force = false) {
 }
 function setWxPlace(place) {
   state.settings.weather.place = place;
+  voicePick = undefined; // on Automatic, the town can change American or British, and with it the voice
   wxFound = []; wxQuery = "";
   save(); renderParent(); loadWeather(true);
 }
@@ -2943,7 +2952,7 @@ function renderParent() {
     <section class="psec">
       <h3>Learning corner</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4)</label>
-      ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk", auto = autoAccent() === "uk" ? "British" : "American"; return `
+      ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk"; return `
       <p class="small">${nm} is on <b>${n.lv.name}</b>: ${n.w ? `the word <b>${esc(n.w.w)}</b>` : `<b>${n.big}</b>, ${n.S[0]}`}${m.num === false ? "" : `, and the number <b>${n.N}</b>`}. Each part of the day with jobs (morning, daytime, evening) brings the next one; a part with no jobs, or that nobody opens, is skipped, so ${nm} carries on from where they left off. After the last one of a level, ${nm} moves up to the next level by themselves.</p>
       <div class="frow">
         <label class="field" style="max-width:280px">Level for ${nm}<select data-f="learn-level">${LEARN_LEVELS.map((x) => `<option value="${x.id}"${x === n.lv ? " selected" : ""}>${x.name} (${x.ages})</option>`).join("")}</select></label>
@@ -2951,12 +2960,7 @@ function renderParent() {
         <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
       </div>
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
-      <div class="frow">
-        <label class="field" style="max-width:340px">Sounds and words<select data-f="learn-accent">
-          <option value=""${s.learn.accent ? "" : " selected"}>Automatic: ${auto} (from ${s.weather.place ? "your town" : "this device"})</option>
-          <option value="us"${s.learn.accent === "us" ? " selected" : ""}>American English (US)</option>
-          <option value="uk"${s.learn.accent === "uk" ? " selected" : ""}>British English (UK)</option></select></label>
-      </div>
+      <div class="frow">${accentField()}</div>
       <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
       <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ▶ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
         <b>Letters A to Z:</b> each letter's name on the tile, and its sound on 🔊.<br>
@@ -3752,6 +3756,10 @@ function renderWelcome(top) {
         ${wxFound.length ? `<div class="frow">${wxFound.map((p, i) => `<button class="pbtn" data-act="wx-pick" data-i="${i}">${esc(p.label)}</button>`).join("")}</div>` : ""}
         ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
       </section>
+      ${s.learn.on ? `<section class="psec"><h3>Learning to read</h3>
+        <p class="small">Learn with me teaches letters, their sounds and first words, the way ${accent() === "uk" ? "UK" : "US"} schools do. It follows your town${s.weather.place ? "" : ", or this device until you choose one"}; change it here, or any time in the Grown-up corner → Learning corner.</p>
+        <div class="frow">${accentField()}</div>
+      </section>` : ""}
       <section class="psec"><h3>This screen</h3>
         <label class="toggle"><input type="checkbox" data-f="wall"${s.wall.on ? " checked" : ""}> It's a tablet on the wall</label>
         <p class="small">Keeps the screen awake in the day, goes back to the main view after a minute, and shows a calm sleep screen from ${fmtTime(s.wall.sleep)} at night to ${fmtTime(s.wall.wake)} in the morning (change the hours in the Grown-up corner).</p>

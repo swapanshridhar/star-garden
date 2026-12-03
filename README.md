@@ -447,7 +447,8 @@ the same way with a different order (s, a, t, p, i, n).
 (UK). British changes the order of the sounds to the UK one (s, a, t, p…), a few words (maths, chips), the
 recorded sounds (a British voice) and the app's voice. Until a grown-up chooses, it follows the country of the
 weather town, or else the device's region: UK, Ireland, Australia and New Zealand get British, everyone else
-American. US is the focus; the UK set follows the same method.
+American. The set-up guide shows the choice under the town, and it can be changed any time in the Grown-up
+corner → Learning corner. US is the focus; the UK set follows the same method.
 
 **The sounds** are 35 short recordings in an American voice (and 35 in a British one), one for each sound, in
 [`src/phonics`](src/phonics). A voice can't say "b" on its own (it says "bee"), so each is cut from a short word,

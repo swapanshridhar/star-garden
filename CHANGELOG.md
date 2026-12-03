@@ -31,6 +31,7 @@ misses nothing.
 - A ▶ under the letter, word or number goes on to the next one straight away, for a child who wants more.
 - American or British English, in the Grown-up corner: the order of the sounds, a few words (math or maths), the
   recorded sounds and the voice. Until you choose, it follows your weather town's country, or else the device.
+  The set-up guide shows it under the town.
 - Learn with me now shows from age 4 up, ages 6–7 included. The number can be turned off for a child.
 
 ## 1.2.8 (3 December 2026)
