@@ -524,12 +524,21 @@ requests you can paste in.
 
 ## Updates
 
-The version is in the Grown-up corner, under **About Star Garden**, with **Check for updates** and
-[what's new](CHANGELOG.md). The copy at swapanshridhar.github.io updates itself the next time it's opened online;
-a screen left open, like a wall tablet, offers **Update now** and takes it on its own while it's asleep. A home
-server gets a new version when you update it: `git pull`, then `docker compose up -d --build`. Updates only ever
-add to what's saved, so screens can skip versions, old backups always restore, and a screen not yet updated keeps
-working beside newer ones.
+The version is in the Grown-up corner, under **About Star Garden**, with **Check for updates**. Before updating,
+it shows what's new in every version since yours. How each copy gets a new version:
+
+- **The copy at swapanshridhar.github.io** (just this screen, or with a Google Sheet): by itself, the next time
+  it's opened online. A screen left open, like a wall tablet, checks once a day, shows a small dot on the 🔒 and
+  **Update now** in the Grown-up corner, and takes the update on its own while it's asleep.
+- **A home server:** when you update it: `git pull`, then `docker compose up -d --build`. The data folder is kept.
+  It never asks GitHub by itself; **Check for updates** in the Grown-up corner says when there's a newer version.
+- **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
+  `apps-script/Code.gs` and deploy a new version.
+
+Updates only ever add to what's saved, so screens can skip versions, old backups always restore, and a screen not
+yet updated keeps working beside newer ones. Every version and its notes are in [CHANGELOG.md](CHANGELOG.md) and
+on the [Releases page](https://github.com/swapanshridhar/star-garden/releases); on GitHub, **Watch → Custom →
+Releases** tells you when a new one comes out.
 
 ## Privacy and safety
 
