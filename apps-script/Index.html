@@ -2313,15 +2313,15 @@ function renderLearn() {
   if (learnStep()) save();
   const now = nowLearn(kid), { N } = now, d = dayRec(), showNum = kid.learn.num !== false;
   const dots = Array.from({ length: N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
-  // ▶ under a tile: a child who wants more can go on to the next one now; the steps carry on from there
+  // ➜ under a tile: a child who wants more can go on to the next one now; the steps carry on from there
   const num = showNum ? `<div class="lcol"><button class="ltile num" data-act="number" aria-label="Number: ${N}"><span class="big">${N}</span><span class="frame">${dots}</span></button>
-      <button class="snd nx" data-act="lnext-num" aria-label="Next number">▶</button></div>` : "";
+      <button class="snd nx" data-act="lnext-num" aria-label="Next number">➜</button></div>` : "";
   let first, third;
   if (!now.w) {
     // a letter: its name on the tile, its sound on the 🔊 button under it, and a hunt for things that start with it
     const found = kid.hunt && kid.hunt.at === now.key ? kid.hunt.found : 0, U = now.big;
     first = `<div class="lcol"><button class="ltile" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${now.pic}</span><span class="w">${esc(now.name)}</span></button>
-      <span class="lbtns"><button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">▶</button></span></div>`;
+      <span class="lbtns"><button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">➜</button></span></div>`;
     third = `<div class="hunt">
         <span class="hl">Find ${HUNT} things that start with <b>${U}</b></span>
         <div class="hs">${Array.from({ length: HUNT }, (_, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? "Found" : "Found one"}">${i < found ? now.pic : "?"}</button>`).join("")}</div>
@@ -2331,9 +2331,9 @@ function renderLearn() {
     // picture to hear them blended ("c, a, t… cat!")
     const w = now.w, lab = now.S ? now.S[0] : focusClips(now.g).map((c) => `/${c}/`).join(" ");
     first = `<div class="lcol"><button class="ltile" data-act="focus" aria-label="The sound: ${esc(now.g)}"><span class="big">${esc(now.g)}</span><span class="w">${esc(lab)}</span><span class="e" aria-hidden="true">🔊</span></button></div>`;
-    third = `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>▶ ${esc(w.w)}</small></button>
+    third = `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>
       <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
-      <button class="snd nx" data-act="lnext" aria-label="Next word">▶</button></div>`;
+      <button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
   }
   el.innerHTML = `<h3>Learn with me</h3>
     <div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div>
@@ -2956,7 +2956,7 @@ function renderParent() {
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
       <div class="frow">${accentField()}</div>
       <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
-      <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ▶ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
+      <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ➜ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
         <b>Letters A to Z:</b> each letter's name on the tile, and its sound on 🔊.<br>
         <b>Letter sounds:</b> the sounds in the order many ${uk ? "UK" : "US"} schools teach them (${lettersOf(LEARN_LEVELS[1]).slice(0, 4).join(", ")}…), so ${nm} can read ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} after just four.<br>
         <b>Three-letter words:</b> tap each letter for its sound, then the picture to blend them: "c, a, t… cat!"<br>

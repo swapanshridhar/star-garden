@@ -421,7 +421,7 @@ and order.
 
 Each part of the day with jobs (morning, daytime, evening) brings the next letter or word, and the next
 number. A part with no jobs, or that nobody opens, is skipped, so a child carries on where they left off. After
-the last one of a level, the child moves up by themselves. A child who wants more can tap ▶ under the letter,
+the last one of a level, the child moves up by themselves. A child who wants more can tap ➜ under the letter,
 word or number to go on to the next one there and then.
 
 In the Grown-up corner (**Learning corner**), each child gets their own level, so a child who already knows
