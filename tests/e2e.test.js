@@ -120,7 +120,7 @@ test("Learn with me: each tile says only its own thing", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
   await page.eval(`__said.length = 0; return 1`);
-  const N = await page.eval(`return weekLearn().N`);
+  const N = await page.eval(`return nowLearn().N`);
   await page.click('#learn [data-act="number"]');
   await page.click('#learn [data-act="wx"]');
   await page.click('#learn [data-act="days"]');
@@ -130,6 +130,25 @@ test("Learn with me: each tile says only its own thing", { skip }, async () => {
   assert.equal(said[1], wx[2], "a weather picture says its own sentence");
   assert.doesNotMatch(said[1], /today|yesterday|tomorrow|day\b|\d/i, "and never the date or the day");
   assert.match(said[2], /^Today is \w+\. Yesterday was \w+\. Tomorrow will be \w+\.$/);
+  await page.close();
+});
+
+test("Learn with me starts at A and 1 and moves on one at each new part of the day", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const base = await page.eval(`return numBase()`);
+  const now = () => page.eval(`renderLearn(); const { L, N } = nowLearn(); return [L[0], N, $("#learn .ltile .big").firstChild.textContent]`);
+  assert.deepEqual(await now(), ["A", base, "A"], "a new family starts at A and the first number");
+  assert.deepEqual(await now(), ["A", base, "A"], "and stays there for the rest of this part of the day");
+  // the clock moves on to another part of the day (the screen saw the last one in the morning)
+  await page.eval(`state.settings.learn.at = todayKey() + " earlier"; return 1`);
+  assert.deepEqual(await now(), ["B", base + 1, "B"], "the next part of the day has the next letter and number");
+  await page.eval(`state.settings.learn.at = shiftKey(todayKey(), -3) + " evening"; return 1`);
+  assert.deepEqual(await now(), ["C", base + 2, "C"], "days nobody opened are skipped, not counted");
+  // data from 1.2.6, with a grown-up's weekly pick, starts again at A
+  const old = await page.eval(`const r = clone(state); r.settings.learn = { on: true, pick: { week: mondayKey(), letter: 22, number: 3 } };
+    state = normalize(r); renderLearn(); const { L, N } = nowLearn(); return [L[0], N]`);
+  assert.deepEqual(old, ["A", base]);
   await page.close();
 });
 
