@@ -471,6 +471,8 @@ button.bed:active { transform: translateY(2px); }
 .sheet.parent h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 19px; }
 .psec { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .psec.shut > :not(.pfold) { display: none !important; }
+.psec h3.psub { margin-top: 8px; padding-top: 12px; border-top: 2px dashed var(--line); }
+.age .al { display: block; margin-top: 4px; font-weight: 800; color: var(--night); }
 .psec[data-fold] > h3:first-of-type { display: none; } /* the fold button carries the name */
 .pfold { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: auto; min-height: 44px; margin: -4px -14px; padding: 4px 14px; border: 0; background: var(--card); text-align: left; color: inherit; cursor: pointer; }
 .psec:not(.shut) > .pfold { position: sticky; top: calc(var(--phead, 80px) - 24px); z-index: 1; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 0; }
@@ -2845,6 +2847,24 @@ function openGate(then = null) {
 }
 
 /* ---------- grown-up corner ---------- */
+// what Learn with me gives at each age, said on the age buttons so a grown-up sees what changing it does
+function learnLine(age) {
+  if (age === "tiny") return "📚 Learn with me: not yet. It starts at age 4.";
+  const nm = learnLevel(startLevel(age)).name, lv = nm[0].toLowerCase() + nm.slice(1), b = age === "little" ? 1 : 11;
+  return `📚 Learn with me: ${age === "little" ? lv : `starts at ${lv}`}, and counting ${b} to ${b + 9}.`;
+}
+// After the age changes: the suggestions for the new age, each one a grown-up's choice (the jobs are replaced,
+// so it asks), and Learn with me's usual start for the age. The counting range follows the age by itself.
+let ageDone = {};
+function ageBox(kid) {
+  if (pendingConfirm !== "ageset") return "";
+  const A = AGES[kid.age], nm = esc(firstName()), lv = learnLevel(startLevel(kid.age));
+  const jobs = !ageDone.jobs, learn = !ageDone.learn && learnOn(kid) && kid.learn.level !== lv.id;
+  const now = kid.age === "tiny" ? `Learn with me is hidden for ${nm} now: it starts at age 4.` : state.settings.learn.on ? `Learn with me now counts ${numBase(kid)} to ${numBase(kid) + 9}.` : "";
+  return `<div class="confirm"><strong>${nm} is now ${A.label} · ${A.name}. ${now}</strong>
+    ${jobs || learn ? `<p class="small">Use the suggestions for this age too?${jobs ? ` The suggested jobs replace ${nm}'s jobs; today's ticks for removed jobs still count.` : ""}</p>` : ""}
+    <div class="frow">${jobs ? `<button class="pbtn primary" data-act="ageset-yes">Use the suggested ${esc(A.label)} jobs</button>` : ""}${learn ? `<button class="pbtn primary" data-act="ageset-learn">Start Learn with me at ${esc(lv.name)}</button>` : ""}<button class="pbtn" data-act="cancel">${jobs || learn ? "Keep the rest as it is" : "Done"}</button></div></div>`;
+}
 function confirmBox(key, text, yesAct, yesLabel, danger) {
   return pendingConfirm === key ? `<div class="confirm"><strong>${text}</strong><div class="frow"><button class="pbtn ${danger ? "danger" : "primary"}" data-act="${yesAct}">${yesLabel}</button><button class="pbtn" data-act="cancel">Cancel</button></div></div>` : "";
 }
@@ -2961,10 +2981,32 @@ function renderParent() {
       <div class="frow"><button class="pbtn" data-act="wz-again">🧭 Open the set-up guide</button></div>
     </section>
     <section class="psec" ${fold("review", "How the week went", "Each job, day by day, and habits learned")}>${reviewHtml(kid)}</section>
-    <section class="psec" ${fold("age", "Age stage", `${AGES[kid.age].label} · ${AGES[kid.age].name}: the jobs and words fit the age`)}>
-      <h3>Age stage</h3>
-      <div class="ages">${Object.entries(AGES).map(([k, a]) => `<button class="age" data-act="age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${a.label} · ${a.name}</b><span>${a.desc}</span></button>`).join("")}</div>
-      ${confirmBox("ageset", `Swap to the suggested ${esc(M.label)} jobs too? ${esc(kid.name)}'s current jobs will be replaced. Today's ticks for removed jobs still count.`, "ageset-yes", "Use suggested jobs")}
+    <section class="psec" ${fold("age", "Age and learning", `${AGES[kid.age].label} · ${AGES[kid.age].name}${learnOn(kid) ? ` · ${nowLearn(kid).lv.name}` : kid.age === "tiny" ? " · Learn with me from age 4" : ""}`)}>
+      <h3>Age and learning</h3>
+      <p class="small">The age sets how the jobs, the stars and Learn with me look for ${esc(firstName())}. Pick the one that fits ${esc(firstName())} now; it doesn't have to match the birthday.</p>
+      <div class="ages">${Object.entries(AGES).map(([k, a]) => `<button class="age" data-act="age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${a.label} · ${a.name}</b><span>${a.desc}</span>${s.learn.on ? `<span class="al">${learnLine(k)}</span>` : ""}</button>`).join("")}</div>
+      ${ageBox(kid)}
+      <h3 class="psub">📚 Learn with me</h3>
+      <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4, for every child)</label>
+      ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk"; return `
+      <p class="small">${nm} is on <b>${n.lv.name}</b>: ${n.w ? `the word <b>${esc(n.w.w)}</b>` : `<b>${n.big}</b>, ${n.S[0]}`}${m.num === false ? "" : `, and the number <b>${n.N}</b>`}. Each part of the day with jobs (morning, daytime, evening) brings the next one; a part with no jobs, or that nobody opens, is skipped, so ${nm} carries on from where they left off. After the last one of a level, ${nm} moves up to the next level by themselves.</p>
+      <div class="frow">
+        <label class="field" style="max-width:280px">Level for ${nm}<select data-f="learn-level">${LEARN_LEVELS.map((x) => `<option value="${x.id}"${x === n.lv ? " selected" : ""}>${x.name} (${x.ages})</option>`).join("")}</select></label>
+        <label class="field" style="max-width:200px">${n.w ? "Word" : "Letter"} now<select data-f="learn-item">${items.map((x, i) => `<option value="${i}"${i === n.i ? " selected" : ""}>${esc(learnItem(n.lv, i))}</option>`).join("")}</select></label>
+        <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
+      </div>
+      <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
+      <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
+      <div class="frow">${accentField()}</div>
+      <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
+      <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ➜ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
+        <b>Letters A to Z:</b> each letter's name on the tile, and its sound on 🔊.<br>
+        <b>Letter sounds:</b> the sounds in the order many ${uk ? "UK" : "US"} schools teach them (${lettersOf(LEARN_LEVELS[1]).slice(0, 4).join(", ")}…), so ${nm} can read ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} after just four.<br>
+        <b>Three-letter words:</b> tap each letter for its sound, then the picture to blend them: "c, a, t… cat!"<br>
+        <b>Two letters, one sound:</b> ck, sh, th, ch and ng, as in duck and ship.<br>
+        <b>Blends:</b> two sounds side by side, as in frog and hand.<br>
+        <b>Silent e:</b> the e that makes a vowel say its name, as in cake and bike.</p>
+      <p class="small">Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. The weather and "Yesterday · Today · Tomorrow" check teaches the days of the week; the weather shows in Review and the day view. Tapping the star jar counts the stars aloud up to 20.${kid.age === "tiny" ? ` Learn with me shows from age 4: pick Age 4 above when ${nm} is ready.` : ""}</p>`; })() : ""}
     </section>
     <section class="psec" ${fold("about", `About ${kid.name}`, "Birthday, picture, colour and secret picture")}>
       <h3>About ${esc(kid.name)}</h3>
@@ -3083,29 +3125,6 @@ function renderParent() {
       <p class="small">The screen moves to the right part of the day on its own, and a red NOW tag shows which part it is. Your child can still tap another part to look.</p>
       <div class="wdays"><span>School or nursery days</span>${WEEK.map(([n, l]) => `<button data-act="school" data-d="${n}" aria-pressed="${sc.includes(n)}" aria-label="${DAYNAMES[n]}">${l}</button>`).join("")}</div>
       <p class="small">Jobs set to "School days" show on these days, and "Weekend" jobs on the others. Untick them all if there's no school yet.</p>
-    </section>
-    <section class="psec" ${fold("learn", "Learning corner", (learnOn(kid) ? `${firstName()} is on ${nowLearn(kid).lv.name} · ${accent() === "uk" ? "British" : "American"}` : s.learn.on ? "On, from age 4" : "Off"))}>
-      <h3>Learning corner</h3>
-      <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4)</label>
-      ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk"; return `
-      <p class="small">${nm} is on <b>${n.lv.name}</b>: ${n.w ? `the word <b>${esc(n.w.w)}</b>` : `<b>${n.big}</b>, ${n.S[0]}`}${m.num === false ? "" : `, and the number <b>${n.N}</b>`}. Each part of the day with jobs (morning, daytime, evening) brings the next one; a part with no jobs, or that nobody opens, is skipped, so ${nm} carries on from where they left off. After the last one of a level, ${nm} moves up to the next level by themselves.</p>
-      <div class="frow">
-        <label class="field" style="max-width:280px">Level for ${nm}<select data-f="learn-level">${LEARN_LEVELS.map((x) => `<option value="${x.id}"${x === n.lv ? " selected" : ""}>${x.name} (${x.ages})</option>`).join("")}</select></label>
-        <label class="field" style="max-width:200px">${n.w ? "Word" : "Letter"} now<select data-f="learn-item">${items.map((x, i) => `<option value="${i}"${i === n.i ? " selected" : ""}>${esc(learnItem(n.lv, i))}</option>`).join("")}</select></label>
-        <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
-      </div>
-      <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
-      <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
-      <div class="frow">${accentField()}</div>
-      <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
-      <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ➜ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
-        <b>Letters A to Z:</b> each letter's name on the tile, and its sound on 🔊.<br>
-        <b>Letter sounds:</b> the sounds in the order many ${uk ? "UK" : "US"} schools teach them (${lettersOf(LEARN_LEVELS[1]).slice(0, 4).join(", ")}…), so ${nm} can read ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} after just four.<br>
-        <b>Three-letter words:</b> tap each letter for its sound, then the picture to blend them: "c, a, t… cat!"<br>
-        <b>Two letters, one sound:</b> ck, sh, th, ch and ng, as in duck and ship.<br>
-        <b>Blends:</b> two sounds side by side, as in frog and hand.<br>
-        <b>Silent e:</b> the e that makes a vowel say its name, as in cake and bike.</p>
-      <p class="small">Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. The weather and "Yesterday · Today · Tomorrow" check teaches the days of the week; the weather shows in Review and the day view. Tapping the star jar counts the stars aloud up to 20.${kid.age === "tiny" ? " The corner shows from age 4." : ""}</p>`; })() : ""}
     </section>
     <section class="psec" ${fold("today", "Today", "Clear today's ticks, if they went wrong")}>
       <h3>Today</h3>
@@ -3759,7 +3778,7 @@ function setStage(age) {
   const kid = K();
   if (!AGES[age] || kid.age === age) return;
   kid.age = age;
-  if (wz && wz.fresh.has(kid.id)) { kid.parts = buildSet(age); startRewards(kid); }
+  if (wz && wz.fresh.has(kid.id)) { kid.parts = buildSet(age); startRewards(kid); kid.learn = { ...kid.learn, level: startLevel(age), i: 0 }; kid.hunt = null; }
   save(); render();
 }
 // one tab per child, on the steps that are per child
@@ -3832,7 +3851,7 @@ function renderWelcome(top) {
       <p class="small">The screen turns this soft colour when it's ${name}'s turn, so children see at a glance whose jobs are showing.</p>
       <h3>Stage</h3>
       <p class="small">The stage decides how much reading, counting and clock-telling the screen expects, and suggests jobs and reward prices to match.</p>
-      <div class="ages">${Object.entries(AGES).map(([k, v]) => `<button class="age" data-act="wz-age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${v.label} · ${v.name}</b><span>${v.desc}</span></button>`).join("")}</div>
+      <div class="ages">${Object.entries(AGES).map(([k, v]) => `<button class="age" data-act="wz-age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${v.label} · ${v.name}</b><span>${v.desc}</span>${state.settings.learn.on ? `<span class="al">${learnLine(k)}</span>` : ""}</button>`).join("")}</div>
       ${state.kids.length > 1 ? confirmBox("wzkiddel", `Remove ${unnamed(kid) ? "this child" : name}${Object.keys(kid.days).length ? " and all their stars, stickers and history" : ""}?`, "wzkiddel-yes", "Remove", true) || `<div class="frow"><button class="pbtn danger" data-act="wz-kiddel">Remove ${unnamed(kid) ? "this child" : name}</button></div>` : ""}`;
   } else if (step === "Jobs") {
     const most = kid.age === "tiny" ? 3 : kid.age === "little" ? 5 : 0, sugg = wz.fresh.has(kid.id);
@@ -3894,7 +3913,7 @@ function renderWelcome(top) {
         ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
       </section>
       ${s.learn.on ? `<section class="psec"><h3>Learning to read</h3>
-        <p class="small">Learn with me teaches letters, their sounds and first words, the way ${accent() === "uk" ? "UK" : "US"} schools do. It follows your town${s.weather.place ? "" : ", or this device until you choose one"}; change it here, or any time in the Grown-up corner → Learning corner.</p>
+        <p class="small">Learn with me teaches letters, their sounds and first words, the way ${accent() === "uk" ? "UK" : "US"} schools do. It follows your town${s.weather.place ? "" : ", or this device until you choose one"}; change it here, or any time in the Grown-up corner → Age and learning.</p>
         <div class="frow">${accentField()}</div>
       </section>` : ""}
       <section class="psec"><h3>This screen</h3>
@@ -4210,8 +4229,9 @@ document.addEventListener("click", async (e) => {
     case "kid-add": { const k = newKid("little"); k.avatar = freeAvatar(); k.color = freeColor(); k.name = "New child"; state.kids.push(k); setKid(k.id); pendingConfirm = null; save(); renderParent(); render(); $("#pName")?.select(); break; }
     case "kid-del": pendingConfirm = "kid-del"; renderParent(); break;
     case "kid-del-yes": state.kids = state.kids.filter((k) => k.id !== kid.id); setKid(state.kids[0].id); pendingConfirm = null; save(); renderParent(); render(); break;
-    case "age": if (kid.age !== b.dataset.v) { kid.age = b.dataset.v; save(); render(); pendingConfirm = "ageset"; renderParent(); } break;
-    case "ageset-yes": kid.parts = buildSet(kid.age); pendingConfirm = null; save(); renderParent(); render(); break;
+    case "age": if (kid.age !== b.dataset.v) { kid.age = b.dataset.v; ageDone = {}; save(); render(); pendingConfirm = "ageset"; renderParent(); } break;
+    case "ageset-yes": kid.parts = buildSet(kid.age); ageDone.jobs = true; save(); renderParent(); render(); break;
+    case "ageset-learn": learnStep(); kid.learn.level = startLevel(kid.age); kid.learn.i = 0; kid.hunt = null; ageDone.learn = true; save(); renderParent(); render(); break;
     case "avatar": kid.avatar = b.dataset.v; delete kid.photo; save(); renderParent(); render(); break;
     case "photo-pick": $("#pPhoto").click(); break; // the guide clears the corner's copy, so this is the one on screen
     case "photo-del": delete kid.photo; save(); renderParent(); render(); break;
