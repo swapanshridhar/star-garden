@@ -285,6 +285,73 @@ test("Also practise a word: under a letter, made only of the letters met so far"
   await page.close();
 });
 
+test("more levels: vowel teams and bossy r after silent e, sight words and sentences read along", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  // the order, and the last silent-e word goes on to vowel teams, the last vowel team to bossy r
+  const order = await page.eval(`return LEARN_LEVELS.map((l) => l.id)`);
+  assert.deepEqual(order, ["abc", "sounds", "cvc", "sight", "sentence", "digraph", "blend", "silent", "team", "rctrl"]);
+  const steps = await page.eval(`const k = K(), seen = [];
+    k.learn = { ...k.learn, level: "silent", i: itemsOf(learnLevel("silent")).length - 1 }; nextItem(k); seen.push(k.learn.level, nowLearn().w.w);
+    k.learn.i = itemsOf(learnLevel("team")).length - 1; nextItem(k); seen.push(k.learn.level, nowLearn().w.w);
+    k.learn.i = itemsOf(learnLevel("rctrl")).length - 1; nextItem(k); seen.push(k.learn.level);
+    return seen`);
+  assert.deepEqual(steps, ["team", "rain", "rctrl", "car", "abc"], "the last level goes round to the first");
+  // a vowel team says its long vowel, bossy r its own sound
+  await page.eval(`K().learn = { ...K().learn, level: "team", i: 0 }; render(); __clips.length = 0; return 1`);
+  await page.click('#learn .wordt [data-act="wblend"]');
+  await page.waitFor(`__said.length > 0`);
+  assert.deepEqual(await page.eval(`return __clips`), ["r", "a_e", "n"]);
+  await page.eval(`K().learn.level = "rctrl"; K().learn.i = 0; render(); __clips.length = 0; return 1`);
+  await page.click('#learn .wordt [data-act="wblend"]');
+  await page.waitFor(`__clips.length === 2`);
+  assert.deepEqual(await page.eval(`return __clips`), ["c", "ar"]);
+  // a sight word: the word, then its phrase; 🔤 spells it
+  await page.eval(`K().learn.level = "sight"; K().learn.i = 0; render(); __said.length = 0; return 1`);
+  assert.equal(await page.text("#learn .ltile.sightw .big"), "the");
+  await page.click('#learn .ltile.sightw');
+  await page.click('#learn [data-act="spell"]');
+  assert.deepEqual(await page.eval(`return __said`), ["the. the sun.", "t, h, e. the."]);
+  // a sentence: each word lit as it's said, then the whole sentence
+  await page.eval(`K().learn.level = "sentence"; K().learn.i = 0; render(); __said.length = 0; window.__lit = [];
+    speechSynthesis.speak = (u) => { __said.push(u.text); setTimeout(() => { u.onstart && u.onstart(); __lit.push([...document.querySelectorAll("#learn .sword")].findIndex((x) => x.classList.contains("lit"))); }, 0); }; return 1`);
+  assert.equal(await page.eval(`return [...document.querySelectorAll("#learn .sword")].map((x) => x.textContent).join(" ")`), "The cat is big.");
+  await page.click('#learn [data-act="sread"]');
+  await page.waitFor(`__said.length === 5`);
+  assert.deepEqual(await page.eval(`return [__said, __lit.slice(0, 4)]`), [["The", "cat", "is", "big", "The cat is big."], [0, 1, 2, 3]]);
+  // the big screen shows them too
+  await page.eval(`open("learnbig"); renderLearnBig(); return 1`);
+  assert.equal(await page.eval(`return document.querySelectorAll("#lbBody .lbsent .sword").length`), 4);
+  await page.eval(`K().learn.level = "sight"; renderLearnBig(); return 1`);
+  assert.equal(await page.text("#lbBody .lbl .big"), "the");
+  assert.equal(await page.eval(`return document.documentElement.scrollWidth <= innerWidth + 1`), true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("in the mix: untick a level that's done, the child goes round the rest, tick it to bring it back", { skip }, async () => {
+  const page = await freshApp(SIZES.phone);
+  await page.eval(SET_UP);
+  const tick = (id, on) => `{ const el = document.querySelector('#pBody [data-f="learn-mix"][data-v="${id}"]'); el.checked = ${on}; el.dispatchEvent(new Event("input", { bubbles: true })); }`;
+  const r = await page.eval(`K().learn = { ...K().learn, level: "abc", i: 3 }; pOpen.add("age"); open("parent"); renderParent();
+    const all = document.querySelectorAll('#pBody [data-f="learn-mix"]:checked').length, here = document.querySelector("#pBody .mixl .now").closest("label").querySelector("b").textContent;
+    ${tick("abc", false)} const moved = [K().learn.level, K().learn.i];
+    ${tick("sounds", false)} ${tick("digraph", false)} ${tick("blend", false)} ${tick("silent", false)} ${tick("team", false)} ${tick("rctrl", false)}
+    const k = K(); k.learn.level = "sentence"; k.learn.i = itemsOf(learnLevel("sentence")).length - 1; nextItem(k); const round = k.learn.level;
+    ${tick("abc", true)} const back = K().learn.mix;
+    return [all, here, moved, round, back, document.querySelectorAll('#pBody [data-f="learn-word"]').length]`);
+  assert.deepEqual(r, [10, "Letters A to Z", ["sounds", 0], "cvc", ["abc", "cvc", "sight", "sentence"], 0]);
+  // the last one can't be unticked; picking a level that's out of the mix ticks it
+  const r2 = await page.eval(`K().learn.mix = ["cvc"]; K().learn.level = "cvc"; renderParent(); ${tick("cvc", false)}
+    const kept = [K().learn.mix, notice];
+    const sel = document.querySelector('#pBody [data-f="learn-level"]'); sel.value = "team"; sel.dispatchEvent(new Event("input", { bubbles: true }));
+    return [kept, K().learn.level, K().learn.mix]`);
+  assert.deepEqual(r2, [[["cvc"], "Keep at least one level ticked."], "team", ["cvc", "team"]]);
+  assert.equal(await page.eval(`return document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector("#parent .sheet").scrollWidth <= document.querySelector("#parent .sheet").clientWidth + 1`), true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up can turn it off", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

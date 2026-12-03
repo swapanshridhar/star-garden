@@ -395,6 +395,20 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .wlet { min-width: 46px; height: 56px; padding: 0 8px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); font-family: var(--display); font-weight: 700; font-size: 32px; color: var(--night); transition: background .15s, transform .15s; }
 .wlet.sil { color: var(--ink-soft); border-style: dashed; }
 .wlet.lit { border-color: var(--leaf); background: var(--leaf-soft); transform: scale(1.08); }
+/* sight words and short sentences */
+.ltile .big.sightw, .lbl .big.sightw { font-size: 40px; text-transform: none; }
+.lbl .big.sightw { font-size: clamp(72px, 18vmin, 180px); }
+.sightex { display: flex; align-items: center; gap: 10px; border: 3px solid var(--line); background: var(--card); border-radius: 20px; padding: 8px 14px; font-weight: 800; font-size: 22px; color: var(--night); text-align: left; min-width: 0; }
+.sightex .e { font-size: 34px; line-height: 1; }
+.sent { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; align-content: center; min-width: 0; }
+.sword { min-height: 52px; padding: 0 12px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); font-family: var(--display); font-weight: 700; font-size: 28px; color: var(--night); transition: background .15s, transform .15s; }
+.sword.lit { border-color: var(--leaf); background: var(--leaf-soft); transform: scale(1.08); }
+.lbsent .sent { justify-content: center; gap: 10px; }
+.lbsent .sword { min-height: clamp(64px, 13vmin, 120px); padding: 0 18px; border-width: 4px; border-radius: 22px; font-size: clamp(40px, 9vmin, 90px); }
+.mixl { display: flex; flex-direction: column; gap: 10px; }
+.mixl .toggle { align-items: flex-start; font-weight: 600; }
+.mixl .toggle input { margin-top: 4px; flex: none; width: 20px; height: 20px; }
+.mixl .now { background: var(--leaf-soft); border-radius: 999px; padding: 1px 8px; font-size: 13px; font-weight: 800; }
 .wx { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .days3 { display: flex; gap: 4px; border: 0; background: var(--paper); border-radius: 16px; padding: 6px; }
 .days3 > span { display: flex; flex-direction: column; align-items: center; padding: 2px 8px; border-radius: 12px; font-weight: 800; font-size: 14px; color: var(--ink-soft); }
@@ -624,6 +638,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
   #mood .face:not(body[data-age="tiny"] .face) { width: 56px; min-height: 56px; }
   #mood .face:not(body[data-age="tiny"] .face) .e { font-size: 32px; }
   .lrow { grid-template-columns: auto auto minmax(0, 1fr); }
+  .sightex, .sent { grid-column: 1 / -1; }
   .hunt { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
   .wlet { min-width: 40px; height: 46px; font-size: 26px; }
   .lcol { flex-direction: row; } .snd { align-self: center; }
@@ -692,7 +707,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
   .dvjob .l { font-size: 13px; }
   .dvhead h2 { font-size: 21px; }
   .lrow { grid-template-columns: auto auto; }
-  .hunt { grid-column: 1 / -1; }
+  .hunt, .sightex, .sent { grid-column: 1 / -1; }
   .wlet { min-width: 40px; height: 46px; font-size: 26px; }
   .ltile { min-width: 0; }
   .wxb .face { width: 40px; min-height: 40px; }
@@ -1116,6 +1131,10 @@ const SOUNDS = {
   ck: ["/k/", "🦆", "duck", "sock"], sh: ["/sh/", "🚢", "ship", "fish"], th: ["/th/", "🛁", "bath", "math"], ch: ["/ch/", "🐤", "chick", "chess"],
   ng: ["/ng/", "💍", "ring", "king"], a_e: ["/ā/", "🎂", "cake", "game"], i_e: ["/ī/", "🚲", "bike", "kite"], o_e: ["/ō/", "🏠", "home", "bone"],
   u_e: ["/ū/", "🧊", "cube", "cute"],
+  // vowel teams: two letters, one long vowel ("the first one does the talking"); bossy r: the r changes the vowel
+  ai: ["/ā/", "🌧️", "rain", "snail"], ay: ["/ā/", "🌾", "hay", "play"], ee: ["/ē/", "🐝", "bee", "tree"], ea: ["/ē/", "🍃", "leaf", "seal"],
+  oa: ["/ō/", "⛵", "boat", "goat"], ow: ["/ō/", "❄️", "snow", "bowl"], igh: ["/ī/", "💡", "light", "night"],
+  ar: ["/ar/", "🚗", "car", "star"], or: ["/or/", "🍴", "fork", "corn"], er: ["/er/", "🌿", "fern", "her"], ir: ["/er/", "🐦", "bird", "girl"], ur: ["/er/", "👛", "purse", "nurse"],
 };
 // The letter hunt: each find shows and says a different thing for the letter ("A is for apple", then ant, then
 // alligator), starting with the tile's own word. These are the extra ones, each starting with the letter's usual
@@ -1141,7 +1160,7 @@ const huntSay = (U, t) => (t.ends ? `${t.word} ends in ${U}` : `${U} is for ${t.
 const SOUNDS_UK = { th: ["/th/", "🛁", "bath", "maths"], ch: ["/ch/", "🐤", "chick", "chips"] };
 // the recorded sounds, one short clip each, American (us) and British (uk), built into the page from src/phonics
 const PHONICS_AUDIO = {/*PHONICS*/};
-const CLIP_OF = { ck: "k", ll: "l", ss: "s", ff: "f" };
+const CLIP_OF = { ck: "k", ll: "l", ss: "s", ff: "f", ai: "a_e", ay: "a_e", ee: "e_e", ea: "e_e", oa: "o_e", ow: "o_e", igh: "i_e", ir: "er", ur: "er" };
 // a word as its sound parts, "c.a.t/🐱": "a=a_e" gives a part another sound, and "e_" is a silent e.
 // "ch.e.ss/♟️|ch.i.p.s/🍟" is the American word, then the British one.
 const wordOf = (focus, x) => {
@@ -1179,7 +1198,26 @@ const LEARN_LEVELS = [
     ...wordsOf("a_e", "c.a=a_e.k.e_/🎂 g.a=a_e.m.e_/🎮"), ...wordsOf("i_e", "b.i=i_e.k.e_/🚲 k.i=i_e.t.e_/🪁 f.i=i_e.v.e_/5️⃣"),
     ...wordsOf("o_e", "h.o=o_e.m.e_/🏠 b.o=o_e.n.e_/🦴 r.o=o_e.s=z.e_/🌹"), ...wordsOf("u_e", "c.u=u_e.b.e_/🧊"),
   ] },
+  { id: "team", name: "Vowel teams", ages: "ages 6–7", words: [
+    ...wordsOf("ai", "r.ai.n/🌧️ s.n.ai.l/🐌 t.r.ai.n/🚆 p.ai.n.t/🎨"), ...wordsOf("ay", "h.ay/🌾 p.l.ay/🛝"),
+    ...wordsOf("ee", "b.ee/🐝 t.r.ee/🌳 f.ee.t/🦶 sh.ee.p/🐑"), ...wordsOf("ea", "l.ea.f/🍃 t.ea/🍵 s.ea.l/🦭 p.ea.ch/🍑"),
+    ...wordsOf("oa", "b.oa.t/⛵ g.oa.t/🐐 s.oa.p/🧼 c.oa.t/🧥"), ...wordsOf("ow", "s.n.ow/❄️ b.ow/🎀 b.ow.l/🥣"),
+    ...wordsOf("igh", "l.igh.t/💡 n.igh.t/🌙"),
+  ] },
+  { id: "rctrl", name: "Bossy r", ages: "ages 6–7", words: [
+    ...wordsOf("ar", "c.ar/🚗 s.t.ar/⭐ f.ar.m/🚜 sh.ar.k/🦈 j.ar/🫙"), ...wordsOf("or", "f.or.k/🍴 c.or.n/🌽 h.or.s.e_/🐴 s.t.or.m/⛈️"),
+    ...wordsOf("ir", "b.ir.d/🐦 g.ir.l/👧"), ...wordsOf("ur", "p.ur.s.e_/👛 n.ur.s.e_/🧑‍⚕️"), ...wordsOf("er", "f.er.n/🌿"),
+  ] },
 ];
+// Sight words, the common words children learn by heart because they don't sound out as written (the, said, was),
+// each in a short phrase with a picture. Then short sentences of three-letter words and sight words, read along:
+// each word lights up as it's said. Both go in after three-letter words, the way kindergarten does them.
+const SIGHT = "the/☀️/the sun a/🐱/a cat I/🏃/I can run is/🔥/it is hot to/🛏️/go to bed and/🐶/a cat and a dog you/👀/I see you it/⚽/kick it in/📦/in a box said/👋/I said hi was/🎉/it was fun he/🐘/he is big she/🏊/she can swim we/🛝/we play my/🧸/my bear of/🥛/a cup of milk for/🎁/a gift for you are/💛/you are kind they/🏃/they run look/⬆️/look up see/🐦/I see a bird go/🚪/go out can/🦘/I can jump like/🎂/I like cake here/🙋/I am here"
+  .split(" ").reduce((a, x) => { if (x.includes("/")) a.push(x); else a[a.length - 1] += " " + x; return a; }, []).map((x) => { const [w, pic, ex] = x.split("/"); return { w, pic, ex }; });
+const SENTENCES = ["🐱 The cat is big.", "🐶 A dog can run.", "☀️ The sun is hot.", "🐔 I see a red hen.", "🐷 The pig is in the mud.", "🪵 We can sit on a log.",
+  "🦊 The fox is in a box.", "🥤 My cup is red.", "🎩 He has a big hat.", "🐛 Look at the bug!", "🛏️ I like my bed.", "🐇 She can hop and run.", "🚌 Ten men sat on a bus.",
+  "✈️ The jet is up and up.", "🖊️ You can get a pen."].map((x) => ({ pic: x.split(" ")[0], s: x.slice(x.indexOf(" ") + 1) }));
+LEARN_LEVELS.splice(3, 0, { id: "sight", name: "Sight words", ages: "ages 5–6", sight: SIGHT }, { id: "sentence", name: "Short sentences", ages: "ages 5–6", sentences: SENTENCES });
 const learnLevel = (id) => LEARN_LEVELS.find((x) => x.id === id) || LEARN_LEVELS[0];
 const startLevel = (age) => ({ growing: "sounds", big: "cvc" })[age] || "abc";
 // American or British English for Learn with me: the order of the sounds, a few words (math, maths), the recorded
@@ -1203,7 +1241,7 @@ function accentField() {
 }
 const soundOf = (g) => (accent() === "uk" && SOUNDS_UK[g]) || SOUNDS[g];
 const lettersOf = (lv) => (lv.id === "sounds" && accent() === "uk" ? PHONICS_ORDER_UK : lv.letters);
-const itemsOf = (lv) => (lv.words ? lv.words.map((w) => w[accent()] || w) : lettersOf(lv));
+const itemsOf = (lv) => (lv.words ? lv.words.map((w) => w[accent()] || w) : lv.sight || lv.sentences || lettersOf(lv));
 const START_SHOP = ["Extra bedtime story", "I choose dinner", "Trip to the park", "Family movie night"];
 const POOL = ["🦖","🦄","🐙","🦋","🐢","🦊","🐼","🐳","🦕","🐝","🐬","🦉","🐸","🦒","🐧","🐯","🐨","🦜","🐞","🦀","🐠","🦔","🐘","🦩","🚀","🚂","🚒","🛸","🚜","🌈","🍓","🍉","🍩","🧁","🎈","🪁","⚽","🎸","🏰","🌋"];
 // each child's colour: light pastels, so the screen says whose turn it is without shouting. [id, name, tint, edge]
@@ -2355,11 +2393,14 @@ function learnNext(k) { nextItem(k); k.hunt = null; k.learn.n = (k.learn.n + 1) 
 // met in this level, so it can really be sounded out ("map" once a, m, s, t, p are done, the way US classrooms
 // do it). None until there's one; the next one with each new part of the day or letter.
 function practiceWord(kid, n) {
-  if (!kid.learn.word || n.w) return null;
+  if (!kid.learn.word || !n.lv.letters) return null;
   const met = new Set(itemsOf(n.lv).slice(0, n.i + 1)), ok = itemsOf(learnLevel("cvc")).filter((w) => w.parts.every((q) => met.has(q.g)));
   return ok.length ? ok[(kid.learn.wi || 0) % ok.length] : null;
 }
 const wordNow = () => { const n = nowLearn(); return n.w || practiceWord(K(), n); };
+const sentRow = (words) => `<div class="sent">${words.map((x, j) => `<button class="sword" data-act="sword" data-j="${j}">${esc(x)}</button>`).join("")}</div>`;
+// lights a sentence's words, on the card and on the big Learn screen alike
+const lightWords = (js) => ["#learn", "#lbBody"].forEach((c) => document.querySelectorAll(c + " .sword").forEach((x, j) => x.classList.toggle("lit", js.includes(j))));
 // a word to sound out: tap a letter for its sound, the picture to hear them blended
 const wordRow = (w, extra = "") => `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>
       <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>${extra}</div>`;
@@ -2369,8 +2410,17 @@ function prevItem(k) { if (k.learn.i > 0) k.learn.i--; }
 // ⬅ beside ➜: the same arrow turned round, so the two read as a pair; greyed out at the first one
 const backBtn = (cls, act, what, off) => `<button class="${cls} nx bk" data-act="${act}" aria-label="Back one ${what}"${off ? " disabled" : ""}><span>➜</span></button>`;
 function nextItem(k) {
-  const m = k.learn, lv = learnLevel(m.level), j = LEARN_LEVELS.indexOf(lv);
-  if (++m.i >= itemsOf(lv).length) { m.i = 0; if (j < LEARN_LEVELS.length - 1) m.level = LEARN_LEVELS[j + 1].id; }
+  const m = k.learn, lv = learnLevel(m.level);
+  if (++m.i >= itemsOf(lv).length) { m.i = 0; m.level = nextLevel(k, lv.id); }
+}
+// The levels in a child's mix: a grown-up ticks which ones (all by default). After a level's last item the child
+// goes on to the next ticked one, and after the last ticked one, round to the first again: a level that's done can
+// be unticked, and ticked again later to bring it back.
+const mixOf = (k) => { const m = k.learn.mix, ids = LEARN_LEVELS.map((l) => l.id).filter((id) => !m || m.includes(id)); return ids.length ? ids : LEARN_LEVELS.map((l) => l.id); };
+function nextLevel(k, id) {
+  const order = LEARN_LEVELS.map((l) => l.id), mix = mixOf(k), j = order.indexOf(id);
+  for (let d = 1; d <= order.length; d++) { const c = order[(j + d) % order.length]; if (mix.includes(c)) return c; }
+  return id;
 }
 const numBase = (kid = K()) => (kid.age === "little" ? 1 : 11); // 1–10 at 4, 11–20 from 5
 const capital = (g) => g[0].toUpperCase() + g.slice(1);
@@ -2380,10 +2430,12 @@ function nowLearn(kid = K()) {
   // key: what the letter hunt belongs to, so it starts again with each new letter
   const base = { lv, i, key: `${state.settings.learn.at}|${lv.id}|${i}`, N: numBase(kid) + (m.n % 10) };
   if (lv.words) { const w = items[i]; return { ...base, w, g: w.focus, S: soundOf(w.focus) }; }
+  if (lv.sight) return { ...base, sw: items[i] };
+  if (lv.sentences) return { ...base, sn: items[i], words: items[i].s.split(" ") };
   const g = items[i], S = soundOf(g), L = lv.id === "abc" ? LETTERS[i] : null;
   return { ...base, g, S, big: L ? L[0] : capital(g), pic: L ? L[1] : S[1], name: L ? L[2] : capital(S[2]) };
 }
-const learnItem = (lv, i) => { const x = itemsOf(lv)[i]; return lv.words ? x.w : lv.id === "abc" ? `${LETTERS[i][0]} · ${LETTERS[i][2]}` : `${capital(x)} · ${soundOf(x)[2]}`; };
+const learnItem = (lv, i) => { const x = itemsOf(lv)[i]; return lv.words || lv.sight ? x.w : lv.sentences ? x.s : lv.id === "abc" ? `${LETTERS[i][0]} · ${LETTERS[i][2]}` : `${capital(x)} · ${soundOf(x)[2]}`; };
 const dayName = (offset, o = { weekday: "long" }) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toLocaleDateString(undefined, o); };
 function daysSentence() { return `Today is ${dayName(0)}. Yesterday was ${dayName(-1)}. Tomorrow will be ${dayName(1)}.`; }
 function renderLearn() {
@@ -2397,7 +2449,18 @@ function renderLearn() {
   const num = showNum ? `<div class="lcol"><button class="ltile num" data-act="number" aria-label="Number: ${N}"><span class="big">${N}</span><span class="frame">${dots}</span></button>
       <span class="lbtns">${backBtn("snd", "lprev-num", "number", kid.learn.n === 0)}<button class="snd nx" data-act="lnext-num" aria-label="Next number">➜</button></span></div>` : "";
   let first, third;
-  if (!now.w) {
+  if (now.sw) {
+    // a sight word: the word on the tile (tap: the word, then its phrase), 🔤 spells it, and the phrase with its picture
+    const t = now.sw;
+    first = `<div class="lcol"><button class="ltile sightw" data-act="sight" aria-label="The word: ${esc(t.w)}"><span class="big">${esc(t.w)}</span><span class="e">${t.pic}</span></button>
+      <span class="lbtns">${backBtn("snd", "lprev", "word", kid.learn.i === 0)}<button class="snd" data-act="spell" aria-label="Spell ${esc(t.w)}">🔤 spell</button><button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></span></div>`;
+    third = `<button class="sightex" data-act="sight"><span class="e">${t.pic}</span><span>${esc(t.ex)}</span></button>`;
+  } else if (now.sn) {
+    // a sentence: the picture reads it along (each word lit as it's said); tap a word to hear just that one
+    first = `<div class="lcol"><button class="ltile" data-act="sread" aria-label="Read the sentence"><span class="e big">${now.sn.pic}</span><span class="w">🔊 read it</span></button>
+      <span class="lbtns">${backBtn("snd", "lprev", "sentence", kid.learn.i === 0)}<button class="snd nx" data-act="lnext" aria-label="Next sentence">➜</button></span></div>`;
+    third = sentRow(now.words);
+  } else if (!now.w) {
     // a letter: its name on the tile, its sound on the 🔊 button under it, and a hunt for things that start with it
     const found = kid.hunt && kid.hunt.at === now.key ? kid.hunt.found : 0, U = now.big;
     first = `<div class="lcol"><button class="ltile" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${now.pic}</span><span class="w">${esc(now.name)}</span></button>
@@ -2436,7 +2499,12 @@ function renderLearnBig() {
   const kid = K(), n = nowLearn(kid), showNum = kid.learn.num !== false;
   const dots = Array.from({ length: n.N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
   let main;
-  if (n.w) main = `<button class="lbpic" data-act="wblend" aria-label="Say the word: ${esc(n.w.w)}">${n.w.pic}</button>
+  if (n.sw) main = `<button class="lbl" data-act="sight" aria-label="The word: ${esc(n.sw.w)}"><span class="big sightw">${esc(n.sw.w)}</span><span class="e">${n.sw.pic}</span><span class="w">${esc(n.sw.ex)}</span></button>
+      <div class="lbrow">${backBtn("lbb", "lprev", "word", kid.learn.i === 0)}<button class="lbb" data-act="spell">🔤 spell</button><button class="lbb nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
+  else if (n.sn) main = `<button class="lbpic" data-act="sread" aria-label="Read the sentence">${n.sn.pic}</button>
+      <div class="lbsent">${sentRow(n.words)}</div>
+      <div class="lbrow">${backBtn("lbb", "lprev", "sentence", kid.learn.i === 0)}<button class="lbb" data-act="sread">🔊 read it</button><button class="lbb nx" data-act="lnext" aria-label="Next sentence">➜</button></div>`;
+  else if (n.w) main = `<button class="lbpic" data-act="wblend" aria-label="Say the word: ${esc(n.w.w)}">${n.w.pic}</button>
       <div class="wl lbw">${n.w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
       <div class="lbrow">${backBtn("lbb", "lprev", "word", kid.learn.i === 0)}<button class="lbb" data-act="wblend">🔊 ${esc(n.w.w)}</button><button class="lbb nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
   else { const U = n.big; main = `<button class="lbl" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${n.pic}</span><span class="w">${esc(n.name)}</span></button>
@@ -2458,14 +2526,16 @@ const countWords = (n) => Array.from({ length: n }, (_, i) => i + 1).join(", ");
 // rather than racing ahead of it or lagging behind (a timer can't know how fast a voice speaks). Then the tail,
 // if any. With the sound off, or no voice, the dots light on a timer instead.
 let countRun = 0;
-function sayCount(n, onStep, tail) {
-  const run = ++countRun;
+const sayCount = (n, onStep, tail) => sayLines(Array.from({ length: n }, (_, i) => String(i + 1)), onStep, tail);
+// says each line in turn and calls onStep(i) as line i starts (counting, or reading a sentence word by word)
+function sayLines(steps, onStep, tail) {
+  const run = ++countRun, n = steps.length;
   clearInterval(countTimer);
   if (!state.settings.sound || !("speechSynthesis" in window)) return countUp(n, onStep);
   try {
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume();
-    const v = bestVoice(), lines = Array.from({ length: n }, (_, i) => String(i + 1));
+    const v = bestVoice(), lines = [...steps];
     if (tail) lines.push(tail);
     lines.forEach((t, i) => {
       const u = new SpeechSynthesisUtterance(t);
@@ -2851,6 +2921,19 @@ function learnLine(age) {
 // After the age changes: the suggestions for the new age, each one a grown-up's choice (the jobs are replaced,
 // so it asks), and Learn with me's usual start for the age. The counting range follows the age by itself.
 let ageDone = {};
+// one line for each level in the Grown-up corner's mix
+function levelHelp(lv, uk) {
+  return ({ abc: "Each letter's name on the tile, and its sound on 🔊.",
+    sounds: `The sounds in the order many ${uk ? "UK" : "US"} schools teach them (${lettersOf(learnLevel("sounds")).slice(0, 4).join(", ")}…), so ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} can be read after just four.`,
+    cvc: "Tap each letter for its sound, then the picture to blend them: \"c, a, t… cat!\"",
+    sight: "Words to know by heart, as they don't sound out (the, said, was…), each said in a short phrase.",
+    sentence: "Short sentences (\"The cat is big.\"): each word lights up as it's read.",
+    digraph: "ck, sh, th, ch and ng, as in duck and ship.",
+    blend: "Two sounds side by side, as in frog and hand.",
+    silent: "The e that makes a vowel say its name, as in cake and bike.",
+    team: "Two vowels, one sound: ai, ee, oa, igh…, as in rain, bee, boat and light.",
+    rctrl: "The r that changes the vowel: ar, or, er…, as in car, fork and bird." })[lv.id] || "";
+}
 function ageBox(kid) {
   if (pendingConfirm !== "ageset") return "";
   const A = AGES[kid.age], nm = esc(firstName()), lv = learnLevel(startLevel(kid.age));
@@ -2984,24 +3067,20 @@ function renderParent() {
       <h3 class="psub">📚 Learn with me</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4, for every child)</label>
       ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk"; return `
-      <p class="small">${nm} is on <b>${n.lv.name}</b>: ${n.w ? `the word <b>${esc(n.w.w)}</b>` : `<b>${n.big}</b>, ${n.S[0]}`}${m.num === false ? "" : `, and the number <b>${n.N}</b>`}. Each part of the day with jobs (morning, daytime, evening) brings the next one; a part with no jobs, or that nobody opens, is skipped, so ${nm} carries on from where they left off. After the last one of a level, ${nm} moves up to the next level by themselves.</p>
+      <p class="small">${nm} is on <b>${n.lv.name}</b>: ${n.w ? `the word <b>${esc(n.w.w)}</b>` : n.sw ? `the word <b>${esc(n.sw.w)}</b>` : n.sn ? `"<b>${esc(n.sn.s)}</b>"` : `<b>${n.big}</b>, ${n.S[0]}`}${m.num === false ? "" : `, and the number <b>${n.N}</b>`}. Each part of the day with jobs (morning, daytime, evening) brings the next one; a part with no jobs, or that nobody opens, is skipped, so ${nm} carries on from where they left off. After the last one of a level, ${nm} moves on to the next level ticked below, and after the last ticked level starts again from the first.</p>
       <div class="frow">
         <label class="field" style="max-width:280px">Level for ${nm}<select data-f="learn-level">${LEARN_LEVELS.map((x) => `<option value="${x.id}"${x === n.lv ? " selected" : ""}>${x.name} (${x.ages})</option>`).join("")}</select></label>
-        <label class="field" style="max-width:200px">${n.w ? "Word" : "Letter"} now<select data-f="learn-item">${items.map((x, i) => `<option value="${i}"${i === n.i ? " selected" : ""}>${esc(learnItem(n.lv, i))}</option>`).join("")}</select></label>
+        <label class="field" style="max-width:200px">${n.w || n.sw ? "Word" : n.sn ? "Sentence" : "Letter"} now<select data-f="learn-item">${items.map((x, i) => `<option value="${i}"${i === n.i ? " selected" : ""}>${esc(learnItem(n.lv, i))}</option>`).join("")}</select></label>
         <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
       </div>
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
-      ${n.w ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word, made only of the letters ${nm} has met so far</label>${m.word && !practiceWord(kid, n) ? `<p class="small">The first word comes after a few more letters${n.lv.id === "sounds" ? (uk ? ": the first is \"pan\", once s, a, t, p, i, n are done" : ": the first is \"map\", once a, m, s, t, p are done") : ": the first is \"bed\", once A to E are done"}.</p>` : ""}`}
+      ${!n.lv.letters ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word, made only of the letters ${nm} has met so far</label>${m.word && !practiceWord(kid, n) ? `<p class="small">The first word comes after a few more letters${n.lv.id === "sounds" ? (uk ? ": the first is \"pan\", once s, a, t, p, i, n are done" : ": the first is \"map\", once a, m, s, t, p are done") : ": the first is \"bed\", once A to E are done"}.</p>` : ""}`}
       <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
       <div class="frow">${accentField()}</div>
       <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
-      <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ➜ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
-        <b>Letters A to Z:</b> each letter's name on the tile, and its sound on 🔊.<br>
-        <b>Letter sounds:</b> the sounds in the order many ${uk ? "UK" : "US"} schools teach them (${lettersOf(LEARN_LEVELS[1]).slice(0, 4).join(", ")}…), so ${nm} can read ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} after just four.<br>
-        <b>Three-letter words:</b> tap each letter for its sound, then the picture to blend them: "c, a, t… cat!"<br>
-        <b>Two letters, one sound:</b> ck, sh, th, ch and ng, as in duck and ship.<br>
-        <b>Blends:</b> two sounds side by side, as in frog and hand.<br>
-        <b>Silent e:</b> the e that makes a vowel say its name, as in cake and bike.</p>
+      <h3 class="psub">In the mix</h3>
+      <p class="small">The levels follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} goes through the ticked ones in this order, and can tap ➜ to go on whenever they like. Untick a level ${nm} has got, and tick it again later to bring it back for practice.</p>
+      <div class="mixl">${LEARN_LEVELS.map((x) => { const on = mixOf(kid).includes(x.id); return `<label class="toggle"><input type="checkbox" data-f="learn-mix" data-v="${x.id}"${on ? " checked" : ""}> <span><b>${x.name}</b> <span class="small">(${x.ages})</span>${x === n.lv ? ` <span class="now">${nm} is here</span>` : ""}<br><span class="small">${levelHelp(x, uk)}</span></span></label>`; }).join("")}</div>
       <p class="small">Finding ${HUNT} things that start with the letter gets a cheer, not stars: it's fun on its own, and paying for it could make it a chore. The weather and "Yesterday · Today · Tomorrow" check teaches the days of the week; the weather shows in Review and the day view. Tapping the star jar counts the stars aloud up to 20.${kid.age === "tiny" ? ` Learn with me shows from age 4: pick Age 4 above when ${nm} is ready.` : ""}</p>`; })() : ""}
     </section>
     <section class="psec" ${fold("about", `About ${kid.name}`, "Birthday, picture, colour and secret picture")}>
@@ -4131,6 +4210,16 @@ document.addEventListener("click", async (e) => {
       else say(mode().money ? `You have ${n} stars. That's ${money(n)}.` : `You have ${n} stars!`);
       break;
     }
+    case "sight": { const t = nowLearn().sw; say(`${t.w}. ${t.ex}.`); break; }
+    case "spell": { const t = nowLearn().sw; say(`${t.w.split("").join(", ")}. ${t.w}.`); break; }
+    case "sword": { const j = +b.dataset.j, w = nowLearn().words[j]; lightWords([j]); say(w.replace(/[.!?]/g, "")); setTimeout(() => lightWords([]), 900); break; }
+    case "sread": {
+      // read along: each word lit as it's said, then the whole sentence at its own pace
+      const n = nowLearn(), ws = n.words.map((x) => x.replace(/[.!?]/g, ""));
+      sayLines(ws, (i) => lightWords([i - 1]), n.sn.s);
+      setTimeout(() => lightWords([]), 900 * ws.length + 2500);
+      break;
+    }
     case "letter": { const n = nowLearn(), U = n.big === "Qu" ? "Q" : n.big; say(`${U}. ${U} is for ${n.name.replace(/ \(.*\)/, "")}. Can you find ${HUNT} things that start with ${U}?`); break; }
     case "learn-big": open("learnbig"); renderLearnBig(); break;
     case "lnext": case "lnext-num": case "lprev": case "lprev-num": {
@@ -4143,6 +4232,8 @@ document.addEventListener("click", async (e) => {
       const n = nowLearn();
       if (a.endsWith("-num")) say(String(n.N));
       else if (n.w) say(`${n.w.w}.`);
+      else if (n.sw) say(`${n.sw.w}.`);
+      else if (n.sn) say(n.sn.s);
       else { const U = n.big === "Qu" ? "Q" : n.big; say(`${U}. ${U} is for ${n.name.replace(/ \(.*\)/, "")}.`); }
       break;
     }
@@ -4430,11 +4521,20 @@ document.addEventListener("input", (e) => {
   else if (f === "learn-on") { s.learn.on = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-bigview") { s.learn.big = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-accent") { s.learn.accent = el.value || null; voicePick = undefined; save(); renderParent(); render(); return; }
+  else if (f === "learn-mix") {
+    // the levels a child goes round: untick one that's done, tick it again to bring it back
+    const k = K(), all = LEARN_LEVELS.map((l) => l.id), mix = new Set(mixOf(k));
+    if (el.checked) mix.add(el.dataset.v); else mix.delete(el.dataset.v);
+    if (!mix.size) { notice = "Keep at least one level ticked."; renderParent(); return; }
+    k.learn.mix = mix.size === all.length ? null : all.filter((id) => mix.has(id));
+    if (!mix.has(k.learn.level)) { learnStep(); k.learn.level = nextLevel(k, k.learn.level); k.learn.i = 0; k.hunt = null; }
+    save(); renderParent(); render(); return;
+  }
   else if (f === "learn-level" || f === "learn-item" || f === "learn-number" || f === "learn-num" || f === "learn-word") {
     // a grown-up's choice shows for this part of the day, and the steps carry on from it
     learnStep();
     const m = K().learn;
-    if (f === "learn-level") { m.level = learnLevel(el.value).id; m.i = 0; K().hunt = null; }
+    if (f === "learn-level") { m.level = learnLevel(el.value).id; m.i = 0; K().hunt = null; if (m.mix && !m.mix.includes(m.level)) m.mix = LEARN_LEVELS.map((l) => l.id).filter((id) => id === m.level || m.mix.includes(id)); }
     else if (f === "learn-item") { m.i = Number(el.value); K().hunt = null; }
     else if (f === "learn-number") m.n = Number(el.value);
     else if (f === "learn-word") m.word = el.checked;

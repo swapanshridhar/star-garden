@@ -9,7 +9,8 @@ A text-to-speech voice can't say a sound on its own ("b" comes out as "bee"), so
 short word ("bat") with ElevenLabs and cut out by its shape: the burst of a b, the hiss of an s, the voiced part
 of a vowel. Sounds a teacher stretches (mmm, nnn, shhh) are recorded held. Long vowels (a_e…) are the vowel
 saying its name. Names: lower case for the short vowels and consonants, a_e i_e o_e u_e for the long vowels
-(a Mac's disk doesn't tell A.mp3 from a.mp3). The voices are ElevenLabs' stock voices: "Rachel" (American)
+(a Mac's disk doesn't tell A.mp3 from a.mp3). Bossy r (ar, or, er) is the vowel and its r as one sound;
+vowel teams (ai, ee, oa, igh…) use the long vowels, so they need no clips of their own. The voices are ElevenLabs' stock voices: "Rachel" (American)
 and "Alice" (British).
 
 Needs ffmpeg, and an ElevenLabs API key in the macOS Keychain (service "elevenlabs-api-key"), read at each
@@ -34,6 +35,8 @@ PLAN = {  # id: (source, kind)  source "w:<word>" = a recorded word, "h:<text>" 
  "b": ("w:bat", "stop"), "d": ("w:dip", "stop"), "g": ("w:gap", "stop"), "p": ("w:pat", "stop"), "t": ("w:tap", "stop"), "k": ("w:kit", "stop"),
  "j": ("w:jet", "glide"), "w": ("w:wet", "glide"), "y": ("w:yes", "glide"), "qu": ("w:quit", "glide"),
  "x": ("w:box", "xend"), "ng": ("w:sing", "ngend"),
+ # bossy r: the vowel and its r together, as the words "are" and "or" say them, and the "er" of "her"
+ "ar": ("w:are", "held"), "or": ("w:or", "held"), "er": ("w:her", "vend"),
 }
 ONLY = sys.argv[1].split(",") if len(sys.argv) > 1 else None
 WORK = HERE / "build" / "phonics" / ACCENT; WORK.mkdir(parents=True, exist_ok=True); OUT.mkdir(exist_ok=True)
