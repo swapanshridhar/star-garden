@@ -1013,7 +1013,10 @@ const BADGES = [
 ];
 // learning corner (ages 4–6): one letter and one number a week, in order, plus a weather and days-of-the-week check
 const LETTERS = [["A", "🍎", "Apple"], ["B", "⚽", "Ball"], ["C", "🐱", "Cat"], ["D", "🐶", "Dog"], ["E", "🥚", "Egg"], ["F", "🐟", "Fish"], ["G", "🍇", "Grapes"], ["H", "🎩", "Hat"], ["I", "🍦", "Ice cream"], ["J", "🧃", "Juice"], ["K", "🪁", "Kite"], ["L", "🦁", "Lion"], ["M", "🌙", "Moon"], ["N", "👃", "Nose"], ["O", "🐙", "Octopus"], ["P", "🐧", "Penguin"], ["Q", "👑", "Queen"], ["R", "🌈", "Rainbow"], ["S", "☀️", "Sun"], ["T", "🐢", "Turtle"], ["U", "☂️", "Umbrella"], ["V", "🚐", "Van"], ["W", "🍉", "Watermelon"], ["X", "📦", "Box (ends in x)"], ["Y", "🪀", "Yo-yo"], ["Z", "🦓", "Zebra"]];
-const WEATHER = [["☀️", "sunny"], ["⛅", "cloudy"], ["🌧️", "rainy"], ["💨", "windy"], ["🥵", "hot"], ["🥶", "cold"]];
+// the picture, its word, and what it says when tapped: the word first, then a short sentence about it (never the date)
+const WEATHER = [["☀️", "sunny", "Sunny! The sun is shining."], ["⛅", "cloudy", "Cloudy! Clouds are hiding the sun."],
+  ["🌧️", "rainy", "Rainy! The rain is falling."], ["💨", "windy", "Windy! The wind is blowing."],
+  ["🥵", "hot", "Hot! It's very hot outside."], ["🥶", "cold", "Cold! Brrr, it's very cold outside."]];
 // things to find for the letter of the week. Finding them gets a cheer, not stars: it's fun on its own, and paying
 // for it could turn it into a chore. (Older days may still hold stars from it, in d.learn.)
 const HUNT = 3;
@@ -1195,7 +1198,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.2.4";
+const VERSION = "1.2.5";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -3811,7 +3814,7 @@ document.addEventListener("click", async (e) => {
       if (d.weather) log("weather", w[0], { action: w[1] });
       save(); renderLearn();
       // the face says only what it is; the days of the week have their own tile, and the date its own
-      if (d.weather) say(`This is ${w[1]}.`);
+      if (d.weather) say(w[2]);
       break;
     }
     case "stickers": openBook(); break;

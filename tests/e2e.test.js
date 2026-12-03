@@ -126,7 +126,9 @@ test("Learn with me: each tile says only its own thing", { skip }, async () => {
   await page.click('#learn [data-act="days"]');
   const said = await page.eval(`return __said`);
   assert.equal(said[0], Array.from({ length: N }, (_, i) => i + 1).join(", "), "counts up and stops");
-  assert.match(said[1], /^This is \w+\.$/, "a weather picture says just the weather");
+  const wx = await page.eval(`return WEATHER[0]`);
+  assert.equal(said[1], wx[2], "a weather picture says its own sentence");
+  assert.doesNotMatch(said[1], /today|yesterday|tomorrow|day\b|\d/i, "and never the date or the day");
   assert.match(said[2], /^Today is \w+\. Yesterday was \w+\. Tomorrow will be \w+\.$/);
   await page.close();
 });
