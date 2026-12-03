@@ -31,6 +31,7 @@ misses nothing.
 - A ➜ under the letter, word or number goes on to the next one straight away, for a child who wants more, and
   a ⬅ goes back one (within the level).
 - Counting is in step: each dot lights as its number is said, on the number tile and the star jar alike.
+- The Grown-up corner's title and **Done** stay at the top while you scroll, so Done is always one tap away.
 - ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
   and ➜, the same as the card. It can be turned off in the Grown-up corner.
 - On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past
