@@ -356,6 +356,35 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .snd { min-height: 42px; }
 .snd.nx { min-width: 50px; padding: 5px 12px; font-size: 18px; color: var(--night); }
 .wordt .nx { align-self: center; }
+.lhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lbopen { width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-size: 22px; line-height: 1; color: var(--night); }
+.lbopen:active { transform: translateY(2px); }
+/* the big Learn screen: one letter or word and one number, as large as the screen allows */
+.sheet.lbig { position: relative; width: min(96vw, 1100px); max-width: none; max-height: 94vh; padding: 56px 20px 20px; }
+#lbBody { width: 100%; }
+.lbx { position: absolute; top: 10px; right: 10px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--line); background: var(--card); font-size: 24px; font-weight: 800; color: var(--night); }
+.lbgrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: stretch; }
+.lbgrid.nonum { grid-template-columns: minmax(0, 1fr); }
+.lbmain, .lbnum { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 0; }
+.lbl { width: 100%; border: 4px solid var(--line); background: var(--paper); border-radius: 28px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 6px 0 var(--line); }
+.lbl:active, .lbpic:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line); }
+.lbl .big { font-family: var(--display); font-weight: 700; font-size: clamp(90px, 22vmin, 220px); line-height: 1; color: var(--night); }
+.lbl .big small { font-size: .65em; margin-left: 4px; }
+.lbl .e { font-size: clamp(48px, 11vmin, 110px); line-height: 1; }
+.lbl .w { font-weight: 800; font-size: clamp(20px, 3.6vmin, 34px); color: var(--ink-soft); }
+.lbpic { border: 4px solid var(--line); background: var(--paper); border-radius: 28px; padding: 10px 28px; font-size: clamp(70px, 16vmin, 160px); line-height: 1.1; box-shadow: 0 6px 0 var(--line); }
+.lbw { gap: 10px; flex-wrap: wrap; justify-content: center; }
+.lbw .wlet { min-width: clamp(64px, 13vmin, 120px); height: clamp(80px, 16vmin, 150px); border-radius: 22px; border-width: 4px; font-size: clamp(48px, 11vmin, 110px); }
+.lbrow { display: flex; gap: 12px; width: 100%; justify-content: center; }
+.lbb { min-height: 64px; padding: 6px 22px; border-radius: 999px; border: 3px solid var(--line); background: var(--card); font-weight: 800; font-size: clamp(20px, 3.4vmin, 30px); color: var(--night); white-space: nowrap; }
+.lbb:active { transform: translateY(3px); }
+.lbrow .lbb:first-child { flex: 1; max-width: 420px; }
+.lbb.nx { min-width: 92px; font-size: clamp(26px, 4.4vmin, 40px); }
+.lbnum .ltile { width: 100%; flex: 1; border-width: 4px; border-radius: 28px; padding: 14px; }
+.lbnum .ltile .big { font-size: clamp(90px, 22vmin, 220px); }
+.lbnum .frame { grid-template-columns: repeat(5, clamp(18px, 4vmin, 34px)); gap: 6px; margin-top: 10px; }
+.lbnum .frame i { width: clamp(18px, 4vmin, 34px); height: clamp(18px, 4vmin, 34px); }
+@media (orientation: portrait) { .lbgrid { grid-template-columns: minmax(0, 1fr); } .lbnum .ltile { flex: none; } }
 .wordt { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .wpic { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--line); background: var(--paper); border-radius: 20px; padding: 6px 12px; font-size: 40px; line-height: 1; box-shadow: 0 4px 0 var(--line); }
 .wpic:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
@@ -621,6 +650,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
 
 @media (orientation: landscape) and (min-width: 1100px) {
   .hunt { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .hs { flex-wrap: wrap; } /* in its own narrow column the three slots wrap rather than spill past the card */
   .lcol { flex-direction: column; }
 }
 
@@ -886,6 +916,12 @@ button.dvjob.fix.on { border-style: solid; }
   </div>
 </div>
 
+<div class="overlay" id="learnbig" hidden>
+  <div class="sheet center lbig" role="dialog" aria-modal="true" aria-label="Learn with me">
+    <button class="lbx" data-act="close" aria-label="Close">✕</button>
+    <div id="lbBody"></div>
+  </div>
+</div>
 <div class="overlay" id="book" hidden>
   <div class="sheet center" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
     <h2 id="bookTitle">My stickers</h2>
@@ -1281,7 +1317,7 @@ function normalize(raw) {
       rate: s.rate || 0.8,
       // learning corner: on, and at = the day and part of the day each child's step belongs to (the steps
       // themselves are in each child's learn). letter and number were 1.2.7's, kept for screens not yet updated.
-      learn: { on: true, at: null, letter: 0, number: 0, accent: null, ...(s.learn || {}) },
+      learn: { on: true, at: null, letter: 0, number: 0, accent: null, big: true, ...(s.learn || {}) },
       wall: { on: false, sleep: "20:30", wake: "06:30", ...(s.wall || {}) },
       times: { day: "12:00", evening: "17:00", ...(s.times || {}) },
       school: Array.isArray(s.school) ? s.school : [1, 2, 3, 4, 5],
@@ -2086,7 +2122,8 @@ async function playSounds(ids, gap = 0.3, onStep) {
     await new Promise((r) => setTimeout(r, (t - actx.currentTime) * 1000));
   } catch {}
 }
-const lightLetters = (js) => document.querySelectorAll("#learn .wlet").forEach((x, j) => x.classList.toggle("lit", js.includes(j)));
+// lights a word's letters, on the card and on the big Learn screen alike
+const lightLetters = (js) => ["#learn", "#lbBody"].forEach((c) => document.querySelectorAll(c + " .wlet").forEach((x, j) => x.classList.toggle("lit", js.includes(j))));
 // calm evenings: from when the evening starts by the clock, quieter sounds, no confetti and a dimmer screen,
 // so the routine helps a child wind down rather than wind up before bed
 const calmNow = () => state.settings.calm && partForHour() === "evening";
@@ -2298,7 +2335,7 @@ function daysSentence() { return `Today is ${dayName(0)}. Yesterday was ${dayNam
 function renderLearn() {
   const el = $("#learn"), kid = K();
   el.hidden = !learnOn(kid);
-  if (el.hidden) return;
+  if (el.hidden) { $("#learnbig").hidden = true; return; }
   if (learnStep()) save();
   const now = nowLearn(kid), { N } = now, d = dayRec(), showNum = kid.learn.num !== false;
   const dots = Array.from({ length: N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
@@ -2324,7 +2361,8 @@ function renderLearn() {
       <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
       <button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
   }
-  el.innerHTML = `<h3>Learn with me</h3>
+  const big = state.settings.learn.big !== false ? `<button class="lbopen" data-act="learn-big" aria-label="Learn with me, big">⤢</button>` : "";
+  el.innerHTML = `<div class="lhead"><h3>Learn with me</h3>${big}</div>
     <div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div>
     <div class="wx">
       <button class="days3" data-act="days" aria-label="Days of the week">
@@ -2334,6 +2372,23 @@ function renderLearn() {
       </button>
       <div class="wxb" role="group" aria-label="Today's weather">${WEATHER.map(([e, w]) => `<button class="face" data-act="wx" data-v="${e}" aria-pressed="${d.weather === e}" aria-label="${w}"><span class="e">${e}</span></button>`).join("")}</div>
     </div>`;
+  renderLearnBig();
+}
+// Learn with me, full screen: the same letter or word and number, big, for a child who wants a few minutes of it.
+// A grown-up can turn the ⤢ off. It closes like the other children's screens: ✕, or by itself on an idle wall tablet.
+function renderLearnBig() {
+  if ($("#learnbig").hidden) return;
+  const kid = K(), n = nowLearn(kid), showNum = kid.learn.num !== false;
+  const dots = Array.from({ length: n.N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
+  let main;
+  if (n.w) main = `<button class="lbpic" data-act="wblend" aria-label="Say the word: ${esc(n.w.w)}">${n.w.pic}</button>
+      <div class="wl lbw">${n.w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>
+      <div class="lbrow"><button class="lbb" data-act="wblend">🔊 ${esc(n.w.w)}</button><button class="lbb nx" data-act="lnext" aria-label="Next word">➜</button></div>`;
+  else { const U = n.big; main = `<button class="lbl" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${n.pic}</span><span class="w">${esc(n.name)}</span></button>
+      <div class="lbrow"><button class="lbb" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${n.S[0]}</button><button class="lbb nx" data-act="lnext" aria-label="Next letter">➜</button></div>`; }
+  const num = showNum ? `<div class="lbnum"><button class="ltile num" data-act="number" aria-label="Number: ${n.N}"><span class="big">${n.N}</span><span class="frame">${dots}</span></button>
+      <button class="lbb nx" data-act="lnext-num" aria-label="Next number">➜</button></div>` : "";
+  $("#lbBody").innerHTML = `<div class="lbgrid${showNum ? "" : " nonum"}"><div class="lbmain">${main}</div>${num}</div>`;
 }
 let countTimer = null;
 // lights the dots one by one, in step with the voice counting
@@ -2672,7 +2727,7 @@ function updTimer() {
 function fmt(ms) { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${pad(s % 60)}`; }
 
 /* ---------- overlays ---------- */
-const OVERLAYS = ["celebrate", "timer", "book", "badges", "dayview", "shop", "gate", "parent", "welcome", "join", "who", "code"];
+const OVERLAYS = ["celebrate", "timer", "learnbig", "book", "badges", "dayview", "shop", "gate", "parent", "welcome", "join", "who", "code"];
 function open(id) { OVERLAYS.forEach((o) => ($("#" + o).hidden = o !== id)); }
 function closeAll() {
   if ($("#celPrint")) $("#celPrint").hidden = true;
@@ -2943,6 +2998,7 @@ function renderParent() {
         <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
       </div>
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
+      <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
       <div class="frow">${accentField()}</div>
       <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
       <p class="small"><b>The levels</b> follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} can also tap ➜ to go on to the next one whenever they like. Start ${nm} where they are: a child who knows their letters can start at Letter sounds or Three-letter words.<br>
@@ -3963,6 +4019,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "letter": { const n = nowLearn(), U = n.big === "Qu" ? "Q" : n.big; say(`${U}. ${U} is for ${n.name.replace(/ \(.*\)/, "")}. Can you find ${HUNT} things that start with ${U}?`); break; }
+    case "learn-big": open("learnbig"); renderLearnBig(); break;
     case "lnext": case "lnext-num": {
       // on to the next one, and hear it
       const a = b.dataset.act;
@@ -3993,7 +4050,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "number": {
-      const { N } = nowLearn(), dots = [...document.querySelectorAll("#learn .frame i")];
+      const { N } = nowLearn(), dots = [...document.querySelectorAll(b.closest("#learnbig") ? "#lbBody .frame i" : "#learn .frame i")];
       dots.forEach((x) => x.classList.remove("lit"));
       say(countWords(N)); // counting up to it is enough: "1, 2, 3", not "1, 2, 3. 3!"
       countUp(N, (i) => dots[i - 1] && dots[i - 1].classList.add("lit"));
@@ -4252,6 +4309,7 @@ document.addEventListener("input", (e) => {
     save(); renderParent(); render(); return;
   }
   else if (f === "learn-on") { s.learn.on = el.checked; save(); renderParent(); render(); return; }
+  else if (f === "learn-bigview") { s.learn.big = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-accent") { s.learn.accent = el.value || null; voicePick = undefined; save(); renderParent(); render(); return; }
   else if (f === "learn-level" || f === "learn-item" || f === "learn-number" || f === "learn-num") {
     // a grown-up's choice shows for this part of the day, and the steps carry on from it
@@ -4391,7 +4449,7 @@ function wallTick() {
   }
 }
 function closeKidOverlays() {
-  ["celebrate", "timer", "book", "badges", "dayview", "shop", "code"].forEach((o) => ($("#" + o).hidden = true));
+  ["celebrate", "timer", "learnbig", "book", "badges", "dayview", "shop", "code"].forEach((o) => ($("#" + o).hidden = true));
   clearInterval(tmTimer); tmTimer = null;
 }
 /* About how long a child spends on the screen, for the weekly review. A tap counts the time since the one before

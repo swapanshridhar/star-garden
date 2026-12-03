@@ -192,6 +192,39 @@ test("Learn with me levels: after Z come the letter sounds, words blend, and a g
   await page.close();
 });
 
+test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up can turn it off", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  await page.click('#learn [data-act="learn-big"]');
+  assert.ok(await page.exists("#learnbig"), "it opens");
+  assert.equal(await page.text("#lbBody .lbl .big"), "Aa");
+  // big enough to fill the screen, and nothing hangs off it
+  const size = await page.eval(`const r = document.querySelector("#learnbig .sheet").getBoundingClientRect(); return [r.width > innerWidth * 0.8, r.bottom <= innerHeight + 1]`);
+  assert.deepEqual(size, [true, true]);
+  // ➜ goes on, on both the big screen and the card
+  await page.click('#lbBody [data-act="lnext"]');
+  assert.equal(await page.text("#lbBody .lbl .big"), "Bb");
+  assert.match(await page.text("#learn .ltile .big"), /^B/);
+  // the number counts with its own dots
+  await page.eval(`__said.length = 0; return 1`);
+  await page.click('#lbBody [data-act="number"]');
+  await page.waitFor(`document.querySelectorAll("#lbBody .frame i.lit").length === nowLearn().N`);
+  // a word: tap the picture and its big letters light up as they're sounded
+  await page.eval(`K().learn.level = "cvc"; K().learn.i = 0; renderLearn(); __clips.length = 0; __said.length = 0; return 1`);
+  assert.deepEqual(await page.eval(`return [...document.querySelectorAll("#lbBody .wlet")].map((x) => x.textContent)`), ["c", "a", "t"]);
+  await page.click('#lbBody [data-act="wblend"]');
+  await page.waitFor(`__said.length === 1`);
+  assert.deepEqual(await page.eval(`return [__clips, __said[0]]`), [["c", "a", "t"], "cat!"]);
+  // ✕ closes it
+  await page.click('#learnbig [data-act="close"]');
+  assert.equal(await page.exists("#learnbig"), false);
+  // turned off in the Grown-up corner: no ⤢
+  await page.eval(`renderParent(); open("parent"); const el = document.querySelector('[data-f="learn-bigview"]'); el.checked = false; el.dispatchEvent(new Event("input", { bubbles: true })); closeAll(); render(); return 1`);
+  assert.deepEqual(await page.eval(`return [state.settings.learn.big, !!document.querySelector('#learn [data-act="learn-big"]')]`), [false, false]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("Learn with me starts at A and 1 and moves on one at each new part of the day", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
