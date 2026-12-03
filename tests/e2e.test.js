@@ -192,6 +192,18 @@ test("Learn with me levels: after Z come the letter sounds, words blend, and a g
   await page.close();
 });
 
+test("the Grown-up corner's Done stays on screen while the settings scroll", { skip }, async () => {
+  for (const size of [SIZES.tablet, SIZES.phone]) {
+    const page = await freshApp(size);
+    await page.eval(SET_UP);
+    const r = await page.eval(`renderParent(); open("parent"); const sh = document.querySelector("#parent .sheet"); sh.scrollTop = sh.scrollHeight; await new Promise((r) => setTimeout(r, 100));
+      const d = document.querySelector('#parent .phead [data-act="close"]').getBoundingClientRect();
+      return [sh.scrollTop > 500, document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2).textContent]`);
+    assert.deepEqual(r, [true, "Done"]);
+    await page.close();
+  }
+});
+
 test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up can turn it off", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

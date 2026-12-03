@@ -448,6 +448,9 @@ button.bed:active { transform: translateY(2px); }
 /* grown-up corner */
 .sheet.parent { width: min(780px, 100%); gap: 20px; }
 .sheet.parent h2 { font-size: 26px; }
+/* the title and Done stay at the top while the settings scroll under them, so Done is always one tap away */
+.frow.phead { position: sticky; top: -24px; z-index: 2; justify-content: space-between; align-items: center; margin: -24px -24px 0; padding: 18px 24px 12px; background: var(--paper); border-bottom: 2px solid var(--line); }
+.phead h2 { margin: 0; }
 .sheet.parent h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 19px; }
 .psec { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: 14px; color: var(--ink-soft); min-width: 0; flex: 1 1 140px; }
@@ -698,6 +701,8 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
   .rwpick .e { font-size: 42px; }
   .rwpick .l { font-size: 16px; }
   .sheet { padding: 18px 14px; border-radius: 26px; }
+  .frow.phead { top: -18px; margin: -18px -14px 0; padding: 14px 14px 10px; flex-wrap: nowrap; }
+  .sheet.parent .phead h2 { font-size: 21px; }
   .psec { padding: 12px; }
 }
 
@@ -945,7 +950,7 @@ button.dvjob.fix.on { border-style: solid; }
 
 <div class="overlay" id="parent" hidden>
   <div class="sheet parent" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-    <div class="frow" style="justify-content:space-between;align-items:center">
+    <div class="frow phead">
       <h2 id="pTitle">Grown-up corner</h2>
       <span class="pver"><span id="pVer"></span><button class="pbtn primary" data-act="close">Done</button></span>
     </div>
