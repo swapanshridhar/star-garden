@@ -21,6 +21,12 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.7 (4 December 2026)
+
+- The grown-ups' sum: the right answer works on the first tap of **Open**. On a full-screen tablet, that tap used
+  to go into putting the screen back to full screen, so nothing seemed to happen until a second try.
+- A wrong answer now stays in the box, in red and selected, so the next number you type replaces it.
+
 ## 1.3.6 (4 December 2026)
 
 - The Grown-up corner's button is easier to find: a dark blue button with a white lock and the word "Grown-ups" under it, as tall as the buttons beside it. The sum still keeps children out.

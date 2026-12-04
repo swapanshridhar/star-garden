@@ -281,7 +281,7 @@ work, a wall tablet, updating, moving your data, and backups.
 
 A new Star Garden explains itself, then walks you through the steps below. **None of it has to be right the first
 time:** the suggested jobs and rewards are ready to use as they are, and everything can be changed later in the
-**Grown-up corner** (tap the 🔒 lock and answer a sum). On an iPhone or iPad that hasn't added it to the Home
+**Grown-up corner** (tap **🔒 Grown-ups** and answer a sum). On an iPhone or iPad that hasn't added it to the Home
 Screen yet, the first screen is how to do that; everything stays on the device, and the guide says so up front.
 
 1. **Where it's saved.** Shown only when nothing is syncing yet. Keep it on this screen (and install it), or
@@ -304,7 +304,7 @@ The last screen shows a QR code so phones can open the same Star Garden.
 | ![Set-up guide: school days, times, weather and wall tablet](docs/screenshots/setup-week.png) | ![Set-up guide: all set, with a QR code for phones](docs/screenshots/setup-ready.png) |
 | **Your week:** school days, times, weather, wall tablet. | **All set:** a summary, and a QR code for phones. |
 
-Everything can be changed later in the **Grown-up corner**: tap the 🔒 lock and answer the sum.
+Everything can be changed later in the **Grown-up corner**: tap **🔒 Grown-ups** and answer the sum.
 
 ## Your own jobs and pictures
 
