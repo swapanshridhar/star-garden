@@ -412,6 +412,13 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .wlet { min-width: 46px; height: 56px; padding: 0 8px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); font-family: var(--display); font-weight: 700; font-size: 32px; color: var(--night); transition: background .15s, transform .15s; }
 .wlet.sil { color: var(--ink-soft); border-style: dashed; }
 .wlet.lit { border-color: var(--leaf); background: var(--leaf-soft); transform: scale(1.08); }
+/* the Learn card's three blocks, each softly tinted: letter and number, a word to read, and today */
+.lsec { border-radius: 20px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.lsec h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.lsec.l1 { background: #F3F3FC; }
+.lsec.l2 { background: #EEF8EC; }
+.lsec.l3 { background: #FFF6DE; }
+.lsec.l3 .days3 { background: var(--card); }
 /* sight words and short sentences */
 .ltile .big.sightw, .lbl .big.sightw { font-size: 40px; text-transform: none; }
 .lbl .big.sightw { font-size: clamp(72px, 18vmin, 180px); }
@@ -2486,7 +2493,7 @@ function renderLearn() {
     first = `<div class="lcol"><button class="ltile" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${now.pic}</span><span class="w">${esc(now.name)}</span></button>
       <span class="lbtns">${backBtn("snd", "lprev", "letter", kid.learn.i === 0)}<button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">➜</button></span></div>`;
     third = `<div class="hunt">
-        <span class="hl">Find ${HUNT} things that start with <b>${U}</b></span>
+        <span class="hl">Find ${HUNT} things that start with&nbsp;<b>${U}</b></span>
         <div class="hs">${huntThings(now).map((t, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? esc(t.word) : "Found one"}">${i < found ? t.pic : "?"}</button>`).join("")}</div>
       </div>`;
   } else {
@@ -2498,18 +2505,20 @@ function renderLearn() {
     third = wordRow(w);
   }
   const pw = practiceWord(kid, now); // a word to sound out under a letter, when a grown-up has turned it on
-  if (pw) third += wordRow(pw);
   const big = state.settings.learn.big !== false ? `<button class="lbopen" data-act="learn-big" aria-label="Learn with me, big">⤢</button>` : "";
+  // three blocks, so the parts read apart: the letter (or word) and number, a word to read, and today
+  const what = now.sn ? "Sentence" : now.sw || now.w ? "Word" : "Letter";
   el.innerHTML = `<div class="lhead"><h3>Learn with me</h3>${big}</div>
-    <div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div>
-    <div class="wx">
+    <section class="lsec l1"><h4>${what}${showNum ? " and number" : ""}</h4><div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div></section>
+    ${pw ? `<section class="lsec l2"><h4>Read a word</h4>${wordRow(pw)}</section>` : ""}
+    <section class="lsec l3"><h4>Today</h4><div class="wx">
       <button class="days3" data-act="days" aria-label="Days of the week">
         <span><small>Yesterday</small>${dayName(-1, { weekday: "short" })}</span>
         <span class="t"><small>Today</small>${dayName(0)}</span>
         <span><small>Tomorrow</small>${dayName(1, { weekday: "short" })}</span>
       </button>
       <div class="wxb" role="group" aria-label="Today's weather">${WEATHER.map(([e, w]) => `<button class="face" data-act="wx" data-v="${e}" aria-pressed="${d.weather === e}" aria-label="${w}"><span class="e">${e}</span></button>`).join("")}</div>
-    </div>`;
+    </div></section>`;
   renderLearnBig();
 }
 // Learn with me, full screen: the same letter or word and number, big, for a child who wants a few minutes of it.
