@@ -128,7 +128,9 @@ Open `http://<that computer's IP address>:8080` on the tablet. The set-up guide 
 - **Port 8080 already in use** on that computer (another app has it)? Choose another before starting:
   `echo STAR_GARDEN_PORT=8090 > .env`, then open `http://<that computer's IP address>:8090`. The `.env` file
   isn't in git, so updates keep it.
-- To update: `git pull`, then `docker compose up -d --build`. The data folder is kept. The Grown-up corner → About Star Garden → **Check for updates** says when a new version is out.
+- To update: `git pull`, then `docker compose up -d --build`. The data folder is kept. Screens open on it reload into
+  the new version by themselves within a minute or two, once nobody's tapping. The Grown-up corner → About Star Garden
+  → **Check for updates** says when a new version is out.
 - Moving from another computer? Copy its `data` folder here first, then `sudo chown -R 10001:10001 data`.
 - It needs about 30 MB of memory and almost no CPU.
 

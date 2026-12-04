@@ -266,7 +266,8 @@ Desktop): the data stays in your house, it works when the internet is down, and 
 
 - **Port 8080 already taken?** `echo STAR_GARDEN_PORT=8090 > .env`, run `docker compose up -d --build` again, and
   use `:8090`.
-- **Update:** `git pull && docker compose up -d --build`. The data in `./data` is kept.
+- **Update:** `git pull && docker compose up -d --build`. The data in `./data` is kept. Screens open on it reload into
+  the new version by themselves within a minute or two, once nobody's tapping.
 - **Reserve the computer's address** on your router, so it never changes.
 - **Keep it on your home network:** don't open the port to the internet. Away from home, use Tailscale or WireGuard.
 - On a plain `http://` address browsers add a home-screen shortcut rather than a full install; it works the same.
@@ -593,7 +594,8 @@ it shows what's new in every version since yours. How each copy gets a new versi
   it's opened online. A screen left open, like a wall tablet, checks once a day, shows a small dot on the 🔒 and
   **Update now** in the Grown-up corner, and takes the update on its own while it's asleep.
 - **A home server:** when you update it: `git pull`, then `docker compose up -d --build`. The data folder is kept.
-  It never asks GitHub by itself; **Check for updates** in the Grown-up corner says when there's a newer version.
+  Screens open on it reload into the new version by themselves within a minute or two, once nobody's tapping. It never
+  asks GitHub by itself; **Check for updates** in the Grown-up corner says when there's a newer version.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 

@@ -72,6 +72,24 @@ class ServerTest(unittest.TestCase):
         self.assertIn("text/html", headers["Content-Type"])
         self.assertIn(TOKEN, body.decode())
 
+    def test_the_page_build_changes_when_the_page_does(self):
+        # an open screen compares the build its page came with to the one each load reports, and reloads when
+        # the server was updated; here the page is a stand-in, so dist/ is left alone
+        real = server.PAGE
+        server.PAGE = Path(self.tmp.name) / "index.html"
+        try:
+            server.PAGE.write_text("<script>window.STAR_GARDEN_CONFIG = {/*CONFIG*/};</script>one")
+            _, body, _ = self.get("/")
+            first = json.loads(body.decode().split("STAR_GARDEN_CONFIG = ", 1)[1].split(";</script>", 1)[0])["build"]
+            self.assertRegex(first, r"^[0-9a-f]{12}$")
+            self.assertEqual(self.post({"op": "load", "token": TOKEN})[1]["build"], first)
+            server.PAGE.write_text("<script>window.STAR_GARDEN_CONFIG = {/*CONFIG*/};</script>two, a new version")
+            second = self.post({"op": "load", "token": TOKEN})[1]["build"]
+            self.assertNotEqual(second, first)
+            self.assertIn(f'"build": "{second}"', self.get("/")[1].decode())
+        finally:
+            server.PAGE = real
+
     def test_offline_helper_manifest_and_version_are_served(self):
         if not server.PAGE.exists():
             self.skipTest("run python3 build.py first")
