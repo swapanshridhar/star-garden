@@ -20,6 +20,12 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.5 (4 December 2026)
+
+- The grown-up's sum: after a wrong answer the box is empty again, so the next try isn't added to the last one (22, then 24, read as 2224).
+- On a tablet or phone, the sum's box and Open move up above the on-screen keyboard instead of hiding behind it.
+- The 1-minute set-up video and the 3-minute demo on the Star Garden page show the new top of the screen.
+
 ## 1.3.4 (4 December 2026)
 
 - The top of the screen is bigger for a child to read: the picture for morning, daytime, evening or night is about three times bigger, beside the word, and the M T W T F S S of the week are bigger too (on a phone they keep their size, to fit).
