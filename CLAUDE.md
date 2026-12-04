@@ -25,6 +25,10 @@ in the same shape as what is here.
   does: if a change alters a feature, a count (jobs, pictures, rewards) or a screen, update them too. Before every
   push and every release, check the README's screenshots and captions against what changed, and retake any that
   now look different (same demo family, 1180×820 at 2×, saved 1400 wide).
+- Before every release, check everything a family sees about the app against what changed, and update it first;
+  only then release: the README's words, its screenshots, the two videos in `docs/demo/` (the 1-minute set-up and
+  the 3-minute demo) with their cover pictures (`docs/screenshots/*-video.png`), and `docs/install.md`. A change
+  to the videos or the README alone needs no release: pushing it updates the GitHub page.
 
 ## Versions and updates
 
