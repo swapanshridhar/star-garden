@@ -448,7 +448,8 @@ again a few weeks later to bring it back for practice. Picking a level that's un
 | **Vowel teams** | Two vowels, one sound: rain, play, bee, leaf, boat, snow, light [28: RF.1.3c]. | Grade 1 (ages 6–7) |
 | **Bossy r** | The r that changes the vowel: car, fork, bird, purse, fern [27]. | Grade 1 to 2 |
 
-The number counts 1 to 10 at age 4, and 11 to 20 from age 5, and can be turned off for a child.
+The number starts at 1 at age 4 and at 11 from age 5, and goes on up to 20 before starting again; a grown-up can
+pick either start for a child (Count, in Age and learning), and it can be turned off for a child.
 
 **Why this order.** Teaching how sounds link to letters, and blending them into words, has strong evidence
 behind it [29]. Starting with a few common sounds, a vowel among them, lets a child read real words in their

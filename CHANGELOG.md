@@ -20,6 +20,13 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.1 (3 December 2026)
+
+- Learn with me: the number keeps going up to 20 instead of going back after 10, so a child who starts at 1
+  goes on to 11, 12 and up to 20, then starts again at 1.
+- A grown-up can choose where each child's number starts, 1 or 11 (Grown-up corner → Age and learning → Count).
+  Until then it follows the age, as before; choosing the age's learning again goes back to the age's start.
+
 ## 1.3.0 (3 December 2026)
 
 - Learn with me teaches reading the way US schools do (phonics), in ten levels: **Letters A to Z**, **Letter

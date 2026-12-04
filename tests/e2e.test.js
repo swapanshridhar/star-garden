@@ -259,7 +259,7 @@ test("Age and learning: the age buttons say what Learn with me gives, and a new 
     document.querySelector('#pBody [data-act="ageset-learn"]').click();
     const after = [nowLearn().lv.id, nowLearn().big, nowLearn().N, [...document.querySelectorAll("#pBody .confirm button")].map((x) => x.dataset.act)];
     return [lines, /Age 5/.test(box) && /counts 11 to 20/.test(box), offers, after, !!document.querySelector('#pBody [data-fold="learn"]')]`);
-  assert.deepEqual(r[0], ["📚 Learn with me: not yet. It starts at age 4.", "📚 Learn with me: letters A to Z, and counting 1 to 10.",
+  assert.deepEqual(r[0], ["📚 Learn with me: not yet. It starts at age 4.", "📚 Learn with me: letters A to Z, and counting 1 to 20.",
     "📚 Learn with me: starts at letter sounds, and counting 11 to 20.", "📚 Learn with me: starts at three-letter words, and counting 11 to 20."]);
   assert.deepEqual(r.slice(1), [true, ["ageset-yes", "ageset-learn", "cancel"], ["sounds", "A", 14, ["ageset-yes", "cancel"]], false]);
   assert.deepEqual(page.errors, []);
@@ -439,6 +439,28 @@ test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up
   // turned off in the Grown-up corner: no ⤢
   await page.eval(`renderParent(); open("parent"); const el = document.querySelector('[data-f="learn-bigview"]'); el.checked = false; el.dispatchEvent(new Event("input", { bubbles: true })); closeAll(); render(); return 1`);
   assert.deepEqual(await page.eval(`return [state.settings.learn.big, !!document.querySelector('#learn [data-act="learn-big"]')]`), [false, false]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("Count: a grown-up picks a start of 1 or 11, the number goes on past 10 up to 20, and the age's learning goes back to the age's start", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`K().age = "growing"; K().learn.n = 4; render();
+    const before = [numBase(), nowLearn().N];
+    const pick = (v) => { pOpen.add("age"); renderParent(); open("parent"); const el = document.querySelector('#pBody [data-f="learn-from"]'); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+    pick("1"); const one = [numBase(), nowLearn().N, document.querySelector('#pBody [data-f="learn-number"]').options[0].textContent,
+      document.querySelector('#pBody [data-f="learn-from"]').value];
+    closeAll(); render(); const kept = [K().learn.from, nowLearn().N];
+    const nx = () => { document.querySelector('#learn [data-act="lnext-num"]').click(); return nowLearn().N; };
+    K().learn.n = 9; render(); const past = [nowLearn().N, nx(), nx()];
+    K().learn.n = 19; render(); const round = [nowLearn().N, nx()];
+    learnNext(K()); const auto = nowLearn().N;
+    pick("11"); const eleven = [numBase(), nowLearn().N];
+    pick("1"); document.querySelector('#pBody [data-act="age"][data-v="little"]').click(); document.querySelector('#pBody [data-act="age"][data-v="growing"]').click();
+    const btn = document.querySelector('#pBody [data-act="ageset-learn"]'); if (btn) btn.click(); else { K().learn.level = startLevel(K().age); delete K().learn.from; }
+    return [before, one, kept, past, round, auto, eleven, document.querySelectorAll('#pBody [data-f="learn-number"] option').length, numBase(), K().learn.from]`);
+  assert.deepEqual(r, [[11, 15], [1, 1, "1", "1"], [1, 1], [10, 11, 12], [20, 1], 2, [11, 11], 10, 11, null]);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
