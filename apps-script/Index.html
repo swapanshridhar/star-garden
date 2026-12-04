@@ -1723,7 +1723,9 @@ function merge3(b, l, r, noBase) {
   return noBase ? r : l; // both changed the same thing: this screen's newer change wins
 }
 function mergeIn(remote) {
-  state = normalize(merge3(base, state, remote, !base));
+  // A screen that never had the saved copy and still holds only the starter child (same id, k1) takes the saved
+  // copy as it is. Merged, its starter jobs, with ids of their own, would be added to the real child's lists.
+  state = normalize(!base && isFresh() ? remote : merge3(base, state, remote, !base));
   setBase(remote);
   state.updated = Date.now();
   cacheLocal(); refreshAll();
@@ -3914,7 +3916,9 @@ function setPic(icon, photo) {
 const wzSteps = () => ["Welcome", ...(wz && wz.first && store.kind === "device" ? ["Saving"] : []), "Children", "Jobs", "Rewards", "Your week", "Ready"];
 // wz: { step (index into wzSteps()), first, fresh (ids of children whose jobs and rewards are still the suggestions), addPart }
 let wz = null, wzChecked = false;
-const isFresh = () => state.kids.length === 1 && state.kids[0].name === "Little Star" && !state.kids[0].photo && !Object.keys(state.kids[0].days).length;
+// a day with nothing in it but screen time (a fresh screen counts its own taps from the start)
+const quietDay = (d) => Object.entries(d || {}).every(([k, v]) => k === "use" || !v || (typeof v === "object" && !Object.keys(v).length));
+const isFresh = () => state.kids.length === 1 && state.kids[0].name === "Little Star" && !state.kids[0].photo && Object.values(state.kids[0].days).every(quietDay);
 const unnamed = (k) => k.name === "Little Star" || k.name === "New child";
 function maybeWelcome() {
   if (wzChecked) return;
