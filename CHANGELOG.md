@@ -20,6 +20,14 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.2 (4 December 2026)
+
+- A new screen (a new phone, or a browser that was cleared) joining a home server or a Google Sheet no longer
+  adds its starter jobs to a child's lists. Before, if it was tapped before it had loaded the family's copy,
+  jobs like Brush teeth could show twice, and a day list that had been emptied came back. If you see that, the
+  extra copies are the ones with no ticks: delete them in the Grown-up corner.
+- A home server's update now shows these notes too ("what's new" was empty there).
+
 ## 1.3.1 (3 December 2026)
 
 - Learn with me: the number keeps going up to 20 instead of going back after 10, so a child who starts at 1
