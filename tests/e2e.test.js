@@ -269,14 +269,17 @@ test("Age and learning: the age buttons say what Learn with me gives, and a new 
 test("Also practise a word: under a letter, made only of the letters met so far", { skip }, async () => {
   const page = await freshApp(SIZES.phone);
   await page.eval(SET_UP);
-  // off by default; turned on, nothing yet at a, m, s; "map" from p, in the US order
+  // off by default; turned on at a, m, s (too few letters for a word), a word with the s in it; "map" from p, in
+  // the US order. On Letters A to Z at B, a word with b in it
   const r = await page.eval(`K().learn = { level: "sounds", i: 2, n: 0, num: true }; render();
     const before = document.querySelectorAll("#learn .wordt").length;
     pOpen.add("age"); renderParent(); open("parent"); const el = document.querySelector('[data-f="learn-word"]'); el.checked = true; el.dispatchEvent(new Event("input", { bubbles: true })); closeAll(); render();
-    const early = document.querySelectorAll("#learn .wordt").length;
-    K().learn.i = 4; render();
-    return [before, early, [...document.querySelectorAll("#learn .wordt .wlet")].map((x) => x.textContent).join(""), document.documentElement.scrollWidth <= innerWidth + 1]`);
-  assert.deepEqual(r, [0, 0, "map", true]);
+    const wd = () => [...document.querySelectorAll("#learn .wordt .wlet")].map((x) => x.textContent).join("");
+    const early = wd();
+    K().learn.level = "abc"; K().learn.i = 1; render(); const abc = wd();
+    K().learn.level = "sounds"; K().learn.i = 4; render();
+    return [before, early, abc, wd(), document.documentElement.scrollWidth <= innerWidth + 1]`);
+  assert.deepEqual(r, [0, "six", "bat", "map", true]);
   await page.eval(`__clips.length = 0; __said.length = 0; return 1`);
   await page.click('#learn .wordt [data-act="wblend"]');
   await page.waitFor(`__said.length === 1`);

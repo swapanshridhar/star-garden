@@ -1193,10 +1193,10 @@ const LEARN_LEVELS = [
   { id: "sounds", name: "Letter sounds", ages: "ages 4–5", letters: PHONICS_ORDER },
   { id: "cvc", name: "Three-letter words", ages: "age 5", words: [
     ...wordsOf("a", "c.a.t/🐱 h.a.t/🎩 b.a.t/🦇 m.a.p/🗺️ v.a.n/🚐 p.a.n/🍳 c.a.p/🧢 b.a.g/👜 r.a.t/🐀"),
-    ...wordsOf("i", "p.i.g/🐷 p.i.n/📌 l.i.p/👄 s.i.x/6️⃣ z.i.p/🤐"),
+    ...wordsOf("i", "p.i.g/🐷 p.i.n/📌 l.i.p/👄 s.i.x/6️⃣ z.i.p/🤐 k.i.d/🧒 qu.i.z/❓"),
     ...wordsOf("o", "d.o.g/🐶 p.o.t/🍲 b.o.x/📦 f.o.x/🦊 l.o.g/🪵 h.o.t/🔥"),
     ...wordsOf("u", "s.u.n/☀️ b.u.s/🚌 c.u.p/🥤 b.u.g/🐛 m.u.g/☕ n.u.t/🥜 t.u.b/🛁"),
-    ...wordsOf("e", "b.e.d/🛏️ h.e.n/🐔 n.e.t/🥅 p.e.n/🖊️ t.e.n/🔟 j.e.t/✈️ w.e.b/🕸️ l.e.g/🦵 r.e.d/🔴"),
+    ...wordsOf("e", "b.e.d/🛏️ h.e.n/🐔 n.e.t/🥅 p.e.n/🖊️ t.e.n/🔟 j.e.t/✈️ w.e.b/🕸️ l.e.g/🦵 r.e.d/🔴 y.e.s/✅"),
   ] },
   { id: "digraph", name: "Two letters, one sound", ages: "ages 5–6", words: [
     ...wordsOf("ck", "d.u.ck/🦆 s.o.ck/🧦 r.o.ck/🪨 l.o.ck/🔒"),
@@ -2411,7 +2411,10 @@ function learnNext(k) { nextItem(k); k.hunt = null; k.learn.n = (k.learn.n + 1) 
 // do it). None until there's one; the next one with each new part of the day or letter.
 function practiceWord(kid, n) {
   if (!kid.learn.word || !n.lv.letters) return null;
-  const met = new Set(itemsOf(n.lv).slice(0, n.i + 1)), ok = itemsOf(learnLevel("cvc")).filter((w) => w.parts.every((q) => met.has(q.g)));
+  // a word made only of the letters met so far; before there are enough of those, a word with today's letter in it
+  const all = itemsOf(learnLevel("cvc")), met = new Set(itemsOf(n.lv).slice(0, n.i + 1)), now = itemsOf(n.lv)[n.i];
+  let ok = all.filter((w) => w.parts.every((q) => met.has(q.g)));
+  if (!ok.length) ok = all.filter((w) => w.parts.some((q) => q.g === now));
   return ok.length ? ok[(kid.learn.wi || 0) % ok.length] : null;
 }
 const wordNow = () => { const n = nowLearn(); return n.w || practiceWord(K(), n); };
@@ -3091,7 +3094,7 @@ function renderParent() {
         <label class="field" style="max-width:140px">Number now<select data-f="learn-number">${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${b + i === n.N ? " selected" : ""}>${b + i}</option>`).join("")}</select></label>
       </div>
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
-      ${!n.lv.letters ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word, made only of the letters ${nm} has met so far</label>${m.word && !practiceWord(kid, n) ? `<p class="small">The first word comes after a few more letters${n.lv.id === "sounds" ? (uk ? ": the first is \"pan\", once s, a, t, p, i, n are done" : ": the first is \"map\", once a, m, s, t, p are done") : ": the first is \"bed\", once A to E are done"}.</p>` : ""}`}
+      ${!n.lv.letters ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word under the letter: one made only of the letters ${nm} has met so far, or until there are enough of those, one with the letter of the day in it</label>`}
       <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
       <div class="frow">${accentField()}</div>
       <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
