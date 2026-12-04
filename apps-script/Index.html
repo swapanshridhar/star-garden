@@ -51,6 +51,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .avatar { font-size: 44px; width: 64px; height: 64px; display: grid; place-items: center; background: var(--card); border: 3px solid var(--line); border-radius: 50%; flex: none; position: relative; padding: 0; }
 .avatar .lvl { position: absolute; right: -6px; bottom: -4px; font-size: 22px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--leaf-soft); border: 2px solid var(--leaf); border-radius: 50%; }
 .avatar .lvl:empty { display: none; }
+/* on a photo the badge sits just outside the circle (and the child's colour ring), so it never covers a face */
+.avatar:has(.avimg) { margin-right: 6px; }
+.avatar:has(.avimg) .lvl { width: 24px; height: 24px; font-size: 15px; right: -15px; bottom: -15px; }
 .avimg { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .avatar .avimg { position: absolute; inset: 0; }
 .who .avimg, .ptabs .avimg { display: inline-block; width: 26px; height: 26px; vertical-align: middle; }
