@@ -523,8 +523,13 @@ test("at night, a grown-up can open the sleeping screen for 30 minutes behind th
   assert.equal(await page.text("#gateTitle"), "A grown-up opens the screen");
   await page.eval(`$("#gateIn").value = "0"; $("#gateForm").requestSubmit(); await new Promise((r) => setTimeout(r, 200)); wallTick(); return 1`);
   assert.equal(await page.exists("#gate"), true, "a wrong answer keeps it asleep");
-  const box = await page.eval(`return { boxes: document.querySelectorAll("#gateIn").length, value: $("#gateIn").value, focused: document.activeElement === $("#gateIn") }`);
-  assert.deepEqual(box, { boxes: 1, value: "", focused: true }, "after a wrong answer the box is empty and ready for the next try");
+  const box = await page.eval(`const el = $("#gateIn"); return { boxes: document.querySelectorAll("#gateIn").length, value: el.value, focused: document.activeElement === el, red: el.classList.contains("wrong"), selected: el.selectionStart === 0 && el.selectionEnd === el.value.length }`);
+  assert.deepEqual(box, { boxes: 1, value: "0", focused: true, red: true, selected: true }, "after a wrong answer it stays in the box, red and selected, ready for the next try");
+  const typed = await page.eval(`const el = $("#gateIn"); el.setRangeText("2", 0, el.value.length, "end"); el.dispatchEvent(new InputEvent("input", { bubbles: true, data: "2", inputType: "insertText" }));
+    const a = { value: el.value, red: el.classList.contains("wrong") };
+    el.value = "0"; el.classList.add("wrong"); el.setSelectionRange(1, 1); el.setRangeText("5", 1, 1, "end"); el.dispatchEvent(new InputEvent("input", { bubbles: true, data: "5", inputType: "insertText" }));
+    return [a, el.value]`);
+  assert.deepEqual(typed, [{ value: "2", red: false }, "5"], "the next digit typed replaces the wrong answer, even with the caret beside it");
   await gateIn(page);
   await page.eval(`wallTick(); return 1`);
   assert.equal(await page.exists("#sleep"), false, "the right answer opens the children's screen");

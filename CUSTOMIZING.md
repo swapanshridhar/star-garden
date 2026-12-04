@@ -2,7 +2,7 @@
 
 ## Without code
 
-Most things are in the app. Tap the 🔒 lock and answer the sum to open the Grown-up corner:
+Most things are in the app. Tap **🔒 Grown-ups** and answer the sum to open the Grown-up corner:
 
 | To change | Where |
 |---|---|
