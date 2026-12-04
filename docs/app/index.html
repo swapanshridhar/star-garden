@@ -148,6 +148,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .wxnow .wxtemp { font-size: 20px; line-height: 1.05; }
 }
 @media (max-width: 899px) { .midtop { flex-wrap: wrap; } .midtop > .tile { flex: 1 1 0; } .midtop > .wxnow { flex: 1 1 100%; } }
+/* a landscape tablet 1180px wide or more: all on one line. The name and the kind of day go under the photo, and the
+   tiles sit between it and the stars. Up to 1420px wide the stars go above the other buttons, and the tiles are a little
+   tighter. */
+@media (orientation: landscape) and (min-width: 1180px) {
+  .top { flex-wrap: nowrap; align-items: center; }
+  /* the tiles never squeeze: a long name wraps instead */
+  .hello { flex-direction: column; align-items: center; gap: 12px; flex: 0 1 150px; min-width: 96px; text-align: center; }
+  .top .hello h1 { font-size: 24px; overflow-wrap: anywhere; }
+  .todayrow { justify-content: center; }
+  .midtop { order: 0; flex: none; }
+  .top-actions { flex: none; }
+}
+@media (orientation: landscape) and (min-width: 1180px) and (max-width: 1419px) {
+  .top-actions { display: grid; grid-template-columns: repeat(3, auto); align-items: center; justify-items: center; }
+  .top-actions .jar { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
+  .midtop { gap: 6px; }
+  .wxnow .wxsky { width: 100px; height: 66px; }
+  .wxnow .wxkid { width: 60px; height: 62px; }
+  .calweek { gap: 1px; }
+  .calweek i { width: 16px; }
+  .wxwear { column-gap: 8px; }
+}
 /* on a phone the week's letters keep their small size (two tiles share the row), and the clothes go under the sky,
    three to a row */
 @media (max-width: 640px) { .calweek { gap: 1px; } .calweek i { font-size: 10.5px; width: 12.5px; height: 16px; border-radius: 5px; } }
@@ -1993,6 +2015,12 @@ function outfitFor(kind, feel, rainLater, day) {
   // most telling first: the top, the hat, what's in hand, then legs and feet
   o.keys = [o.top, o.head, ...o.extra, o.legs, o.feet].filter((k) => k && WEAR[k][1]);
   o.items = o.keys.map((k) => WEAR[k]);
+  // on screen, two columns of three at most: past six, the last things in hand go first (snow with rain later
+  // leaves out the umbrella). The sentence still says them all, "Take an umbrella" included.
+  const extra = o.extra.filter((k) => WEAR[k][1]);
+  o.shown = o.keys.slice();
+  while (o.shown.length > 6 && extra.length) o.shown.splice(o.shown.indexOf(extra.pop()), 1);
+  o.shown = o.shown.slice(0, 6);
   return o;
 }
 // the child: a toddler's shape for every outfit (a head as big as the body and legs, round tummy,
@@ -2149,7 +2177,7 @@ function renderWeather() {
   // left to right: the sky with the child dressed for it, the thermometer, then the word, the temperature
   // and the temperature, then everything to wear (all of what's said), in columns of up to three
   tile.innerHTML = `<span class="wxsky k-${n.kind}" aria-hidden="true">${wxBackdrop(n.kind, n.code, n.windy, n.day)}${bits}${kidSVG(n.outfit)}</span>${thermoSVG(n.c, n.fk)}
-    <span class="wxt"><b>${n.word}</b><span class="wxtemp f-${n.fk}">${n.deg}°<em>${n.fw}</em></span></span><span class="wxwear">${n.outfit.keys.map((k) => `<span>${wearIcon(k)}${WEAR[k][1]}</span>`).join("")}</span>`;
+    <span class="wxt"><b>${n.word}</b><span class="wxtemp f-${n.fk}">${n.deg}°<em>${n.fw}</em></span></span><span class="wxwear">${n.outfit.shown.map((k) => `<span>${wearIcon(k)}${WEAR[k][1]}</span>`).join("")}</span>`;
 }
 // a request that stalls on weak Wi-Fi gives up after 12 seconds, so the next try isn't held up behind it
 async function wxFetch(url) {
