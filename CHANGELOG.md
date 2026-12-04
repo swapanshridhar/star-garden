@@ -20,6 +20,12 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.4 (4 December 2026)
+
+- The top of the screen is bigger for a child to read: the picture for morning, daytime, evening or night is about three times bigger, beside the word, and the M T W T F S S of the week are bigger too (on a phone they keep their size, to fit).
+- The weather shows everything it says to wear, each with its picture (raincoat, umbrella, long pants and rain boots for rain; a warm coat, warm hat, mittens, scarf, long pants and boots for snow), in two columns of three at most. Before, it showed only the first two. Snow with rain later leaves the umbrella off the list, but the child in the picture holds it and the sentence still says "Take an umbrella".
+- On a landscape tablet (1180 wide or more), the whole top is on one line: the child's name and the kind of day go under the photo, and the date, clock and weather sit beside them. Up to 1420 wide, the stars go above the other buttons. On narrower screens the date, clock and weather have a row of their own under the name.
+
 ## 1.3.3 (4 December 2026)
 
 - With a child's photo, the leaf (level) badge sits just outside the photo instead of over the face.
