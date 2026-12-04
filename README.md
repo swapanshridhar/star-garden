@@ -335,7 +335,8 @@ So children don't tick each other's jobs:
   taps their picture out of four. Once right, that screen stays theirs for five minutes after their last tick.
 
 With a home server or a Google Sheet, every screen shows the same thing. To add a phone: Grown-up corner →
-Saving and backup → **Add another screen**, then scan the QR code with the phone's camera.
+Saving and backup → **Add another screen**, then scan the QR code with the phone's camera. A new screen shows
+the family's children and jobs as they are, and never adds its own starter jobs to them.
 
 ## Taking a star back: rarely, and with care
 
