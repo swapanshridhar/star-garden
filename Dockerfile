@@ -4,7 +4,7 @@
 FROM python:3.12-alpine
 
 WORKDIR /app
-COPY build.py ./
+COPY build.py CHANGELOG.md ./
 COPY src ./src
 COPY server ./server
 RUN mkdir -p apps-script && python build.py \
