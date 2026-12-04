@@ -288,6 +288,22 @@ test("Also practise a word: under a letter, made only of the letters met so far"
   await page.close();
 });
 
+test("the Learn card's blocks: letter and number apart, and nothing spills out on a small phone", { skip }, async () => {
+  for (const width of [320, 375]) {
+    const page = await freshApp({ width, height: 800, mobile: true });
+    await page.eval(SET_UP);
+    const r = await page.eval(`K().age = "growing"; K().learn = { ...K().learn, level: "abc", i: 0, word: true }; render();
+      const heads = [...document.querySelectorAll("#learn .lsec h4")].map((x) => x.textContent), out = [];
+      for (const lv of ["abc", "sounds", "cvc", "sight", "sentence", "rctrl"]) { K().learn.level = lv; K().learn.i = 1; render();
+        for (const sec of document.querySelectorAll("#learn .lsec")) { const b = sec.getBoundingClientRect();
+          for (const x of sec.querySelectorAll("button")) { const r = x.getBoundingClientRect(); if (r.right > b.right + 1 || r.left < b.left - 1) out.push(lv + ": " + (x.getAttribute("aria-label") || x.textContent)); } } }
+      return [heads, document.querySelectorAll("#learn .lsec.l1 .lcol").length, out]`);
+    assert.deepEqual(r, [["Letter and number", "Read a word", "Today"], 2, []], `at ${width}px`);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
 test("more levels: vowel teams and bossy r after silent e, sight words and sentences read along", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

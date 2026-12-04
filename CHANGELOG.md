@@ -52,7 +52,9 @@ misses nothing.
   Until there are enough of those letters, it's a word with the letter of the day in it, so a word shows from
   the first day.
 - The Learn with me card is in three softly coloured blocks, each with a small heading: the letter (or word)
-  and number with the letter hunt, the word to read, and today (the days and the weather).
+  and number with the letter hunt, the word to read, and today (the days and the weather). Inside the first, the
+  letter and the number each sit on their own panel with their own arrows, so the two sets of arrows don't run
+  together. On the smallest phones the letter and number stack, and nothing spills out of the card.
 - ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
   and ➜, the same as the card. It can be turned off in the Grown-up corner.
 - On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past
