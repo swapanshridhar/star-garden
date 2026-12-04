@@ -20,6 +20,10 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.3 (4 December 2026)
+
+- With a child's photo, the leaf (level) badge sits just outside the photo instead of over the face.
+
 ## 1.3.2 (4 December 2026)
 
 - A new screen (a new phone, or a browser that was cleared) joining a home server or a Google Sheet no longer
