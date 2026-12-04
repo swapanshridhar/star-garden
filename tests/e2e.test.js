@@ -380,6 +380,27 @@ test("in the mix: untick a level that's done, the child goes round the rest, tic
   await page.close();
 });
 
+test("the big Learn screen shows the whole card: the hunt, the word to read and today, and fits a tablet", { skip }, async () => {
+  for (const size of [SIZES.tablet, SIZES.portrait]) {
+    const page = await freshApp(size);
+    await page.eval(SET_UP);
+    await page.eval(`K().age = "growing"; K().learn = { ...K().learn, level: "abc", i: 0, word: true }; render(); return 1`);
+    await page.click('#learn [data-act="learn-big"]');
+    const r = await page.eval(`const b = document.querySelector("#lbBody"), sh = document.querySelector("#learnbig .sheet");
+      return [[...b.querySelectorAll(".lsec h4")].map((x) => x.textContent), b.querySelectorAll(".hslot").length, !!b.querySelector('[data-act="pwnext"]'),
+        b.querySelectorAll('.wxb [data-act="wx"]').length, !!b.querySelector('[data-act="days"]'), sh.scrollHeight <= sh.clientHeight + 1]`);
+    assert.deepEqual(r, [["Letter and number", "Read a word", "Today"], 3, true, 6, true, true], `${size.width}×${size.height}: all three blocks, on one screen`);
+    // what's tapped there works and shows there: a find, the next word, the weather
+    await page.click('#lbBody [data-act="hunt"]');
+    await page.click('#lbBody [data-act="pwnext"]');
+    await page.click('#lbBody [data-act="wx"]');
+    const after = await page.eval(`return [document.querySelectorAll("#lbBody .hslot.on").length, [...document.querySelectorAll("#lbBody .wordt .wlet")].map((x) => x.textContent).join(""), document.querySelectorAll('#lbBody .wxb [aria-pressed="true"]').length, !document.querySelector("#learnbig").hidden]`);
+    assert.deepEqual(after, [1, "hat", 1, true]);
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
 test("the big Learn screen: ⤢ opens it, it works like the card, and a grown-up can turn it off", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

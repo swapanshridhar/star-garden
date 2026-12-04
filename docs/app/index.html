@@ -404,6 +404,51 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .lbnum .frame { grid-template-columns: repeat(5, clamp(18px, 4vmin, 34px)); gap: 6px; margin-top: 10px; }
 .lbnum .frame i { width: clamp(18px, 4vmin, 34px); height: clamp(18px, 4vmin, 34px); }
 @media (orientation: portrait) { .lbgrid { grid-template-columns: minmax(0, 1fr); } .lbnum .ltile { flex: none; } }
+/* the big screen shows the whole card in the same three blocks; the main tiles leave room for the rest */
+#lbBody { display: flex; flex-direction: column; gap: 14px; }
+#lbBody .lsec { padding: 12px 16px 16px; gap: 12px; }
+#lbBody .lsec h4 { font-size: 15px; }
+#lbBody .lbl .big, #lbBody .lbnum .ltile .big { font-size: clamp(72px, 15vmin, 170px); }
+#lbBody .lbl .e { font-size: clamp(40px, 8vmin, 84px); }
+#lbBody .lbpic { font-size: clamp(56px, 12vmin, 120px); }
+#lbBody .lbsent .sword { min-height: clamp(56px, 10vmin, 100px); font-size: clamp(34px, 7vmin, 72px); }
+#lbBody .lbw .wlet { height: clamp(70px, 12vmin, 120px); font-size: clamp(42px, 9vmin, 88px); }
+#lbBody .lbnum .frame { grid-template-columns: repeat(5, clamp(16px, 3vmin, 28px)); }
+#lbBody .lbnum .frame i { width: clamp(16px, 3vmin, 28px); height: clamp(16px, 3vmin, 28px); }
+#lbBody .hunt { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
+#lbBody .hunt .hl { font-size: clamp(18px, 3vmin, 26px); }
+#lbBody .hunt .hl b { font-size: 1.4em; }
+#lbBody .hs { gap: 10px; flex-wrap: nowrap; }
+#lbBody .hslot { width: clamp(60px, 10vmin, 88px); height: clamp(60px, 10vmin, 88px); border-radius: 20px; font-size: 32px; }
+#lbBody .hslot.on { font-size: 44px; }
+#lbBody .wordt { justify-content: center; gap: 16px; }
+#lbBody .wpic { font-size: clamp(48px, 9vmin, 84px); padding: 10px 18px; }
+#lbBody .wpic small { font-size: 18px; }
+#lbBody .wordt .wl { gap: 10px; }
+#lbBody .wordt .wlet { min-width: clamp(56px, 10vmin, 96px); height: clamp(66px, 12vmin, 110px); border-radius: 20px; font-size: clamp(40px, 8vmin, 80px); }
+#lbBody .lbtns { gap: 10px; }
+#lbBody .lbtns .snd { min-height: 56px; min-width: 64px; font-size: 24px; }
+#lbBody .wx { justify-content: center; gap: 16px; }
+#lbBody .days3 { padding: 8px; gap: 6px; }
+#lbBody .days3 > span { font-size: 20px; padding: 4px 14px; }
+#lbBody .days3 small { font-size: 13px; }
+#lbBody .days3 .t { font-size: 26px; }
+#lbBody .wxb .face { width: clamp(56px, 9vmin, 80px); min-height: clamp(56px, 9vmin, 80px); }
+#lbBody .wxb .face .e { font-size: clamp(32px, 5.5vmin, 46px); }
+/* a landscape tablet: letter, number and hunt on the left, the word to read and today on the right, all on one
+   screen; an upright tablet keeps the letter and number side by side */
+@media (orientation: landscape) and (min-width: 900px) {
+  #lbBody { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: stretch; }
+  #lbBody .lsec.l1 { grid-row: 1 / span 2; }
+  #lbBody .lsec.l2, #lbBody .lsec.l3 { justify-content: center; }
+  #lbBody .lbl .big, #lbBody .lbnum .ltile .big { font-size: clamp(72px, 14vmin, 150px); }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  #lbBody .lbgrid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  #lbBody .lbgrid.nonum { grid-template-columns: minmax(0, 1fr); }
+  #lbBody .lbnum .ltile { flex: 1; }
+  #lbBody .lbl .big, #lbBody .lbnum .ltile .big { font-size: clamp(72px, 13vmin, 150px); }
+}
 .wordt { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .wpic { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--line); background: var(--paper); border-radius: 20px; padding: 6px 12px; font-size: 40px; line-height: 1; box-shadow: 0 4px 0 var(--line); }
 .wpic:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
@@ -2482,7 +2527,7 @@ function renderLearn() {
   el.hidden = !learnOn(kid);
   if (el.hidden) { $("#learnbig").hidden = true; return; }
   if (learnStep()) save();
-  const now = nowLearn(kid), { N } = now, d = dayRec(), showNum = kid.learn.num !== false;
+  const now = nowLearn(kid), { N } = now, showNum = kid.learn.num !== false;
   const dots = Array.from({ length: N }, (_, i) => `<i class="${i < 10 ? "" : "b"}"></i>`).join("");
   // ➜ under a tile: a child who wants more can go on to the next one now; the steps carry on from there
   const num = showNum ? `<div class="lcol"><button class="ltile num" data-act="number" aria-label="Number: ${N}"><span class="big">${N}</span><span class="frame">${dots}</span></button>
@@ -2501,13 +2546,10 @@ function renderLearn() {
     third = sentRow(now.words);
   } else if (!now.w) {
     // a letter: its name on the tile, its sound on the 🔊 button under it, and a hunt for things that start with it
-    const found = kid.hunt && kid.hunt.at === now.key ? kid.hunt.found : 0, U = now.big;
+    const U = now.big;
     first = `<div class="lcol"><button class="ltile" data-act="letter" aria-label="Letter: ${U}"><span class="big">${U}<small>${U.toLowerCase()}</small></span><span class="e">${now.pic}</span><span class="w">${esc(now.name)}</span></button>
       <span class="lbtns">${backBtn("snd", "lprev", "letter", kid.learn.i === 0)}<button class="snd" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${now.S[0]}</button><button class="snd nx" data-act="lnext" aria-label="Next letter">➜</button></span></div>`;
-    third = `<div class="hunt">
-        <span class="hl">Find ${HUNT} things that start with&nbsp;<b>${U}</b></span>
-        <div class="hs">${huntThings(now).map((t, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? esc(t.word) : "Found one"}">${i < found ? t.pic : "?"}</button>`).join("")}</div>
-      </div>`;
+    third = huntHtml(kid, now);
   } else {
     // a word: the sound it practises on the first tile, then the word itself: tap a letter for its sound, the
     // picture to hear them blended ("c, a, t… cat!")
@@ -2516,14 +2558,30 @@ function renderLearn() {
       <span class="lbtns">${backBtn("snd", "lprev", "word", kid.learn.i === 0)}<button class="snd nx" data-act="lnext" aria-label="Next word">➜</button></span></div>`;
     third = wordRow(w);
   }
-  const pw = practiceWord(kid, now); // a word to sound out under a letter, when a grown-up has turned it on
   const big = state.settings.learn.big !== false ? `<button class="lbopen" data-act="learn-big" aria-label="Learn with me, big">⤢</button>` : "";
   // three blocks, so the parts read apart: the letter (or word) and number, a word to read, and today
   const what = now.sn ? "Sentence" : now.sw || now.w ? "Word" : "Letter";
   el.innerHTML = `<div class="lhead"><h3>Learn with me</h3>${big}</div>
     <section class="lsec l1"><h4>${what}${showNum ? " and number" : ""}</h4><div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div></section>
-    ${pw ? `<section class="lsec l2"><h4>Read a word</h4>${wordRow(pw, "", practiceList(kid, now).length > 1 ? `<span class="lbtns">${backBtn("snd", "pwprev", "word")}<button class="snd nx" data-act="pwnext" aria-label="Next word">➜</button></span>` : "")}</section>` : ""}
-    <section class="lsec l3"><h4>Today</h4><div class="wx">
+    ${pwBlock(kid, now)}
+    ${todayBlock()}`;
+  renderLearnBig();
+}
+// the parts the card and the big screen share: the letter hunt, the word to read under a letter, and today
+function huntHtml(kid, now) {
+  const found = kid.hunt && kid.hunt.at === now.key ? kid.hunt.found : 0;
+  return `<div class="hunt">
+        <span class="hl">Find ${HUNT} things that start with&nbsp;<b>${now.big}</b></span>
+        <div class="hs">${huntThings(now).map((t, i) => `<button class="hslot${i < found ? " on" : ""}" data-act="hunt" aria-label="${i < found ? esc(t.word) : "Found one"}">${i < found ? t.pic : "?"}</button>`).join("")}</div>
+      </div>`;
+}
+function pwBlock(kid, now) {
+  const pw = practiceWord(kid, now); // a word to sound out under a letter, when a grown-up has turned it on
+  return pw ? `<section class="lsec l2"><h4>Read a word</h4>${wordRow(pw, "", practiceList(kid, now).length > 1 ? `<span class="lbtns">${backBtn("snd", "pwprev", "word")}<button class="snd nx" data-act="pwnext" aria-label="Next word">➜</button></span>` : "")}</section>` : "";
+}
+function todayBlock() {
+  const d = dayRec();
+  return `<section class="lsec l3"><h4>Today</h4><div class="wx">
       <button class="days3" data-act="days" aria-label="Days of the week">
         <span><small>Yesterday</small>${dayName(-1, { weekday: "short" })}</span>
         <span class="t"><small>Today</small>${dayName(0)}</span>
@@ -2531,9 +2589,9 @@ function renderLearn() {
       </button>
       <div class="wxb" role="group" aria-label="Today's weather">${WEATHER.map(([e, w]) => `<button class="face" data-act="wx" data-v="${e}" aria-pressed="${d.weather === e}" aria-label="${w}"><span class="e">${e}</span></button>`).join("")}</div>
     </div></section>`;
-  renderLearnBig();
 }
-// Learn with me, full screen: the same letter or word and number, big, for a child who wants a few minutes of it.
+// Learn with me, full screen: the whole card, big (the letter or word and number, the hunt, the word to read and
+// today), for a child who wants a few minutes of it.
 // A grown-up can turn the ⤢ off. It closes like the other children's screens: ✕, or by itself on an idle wall tablet.
 function renderLearnBig() {
   if ($("#learnbig").hidden) return;
@@ -2552,7 +2610,10 @@ function renderLearnBig() {
       <div class="lbrow">${backBtn("lbb", "lprev", "letter", kid.learn.i === 0)}<button class="lbb" data-act="lsound" aria-label="The sound ${U} makes">🔊 ${n.S[0]}</button><button class="lbb nx" data-act="lnext" aria-label="Next letter">➜</button></div>`; }
   const num = showNum ? `<div class="lbnum"><button class="ltile num" data-act="number" aria-label="Number: ${n.N}"><span class="big">${n.N}</span><span class="frame">${dots}</span></button>
       <div class="lbrow">${backBtn("lbb", "lprev-num", "number", kid.learn.n === 0)}<button class="lbb nx" data-act="lnext-num" aria-label="Next number">➜</button></div></div>` : "";
-  $("#lbBody").innerHTML = `<div class="lbgrid${showNum ? "" : " nonum"}"><div class="lbmain">${main}</div>${num}</div>`;
+  const what = n.sn ? "Sentence" : n.sw || n.w ? "Word" : "Letter", letter = !n.w && !n.sw && !n.sn;
+  $("#lbBody").innerHTML = `<section class="lsec l1"><h4>${what}${showNum ? " and number" : ""}</h4><div class="lbgrid${showNum ? "" : " nonum"}"><div class="lbmain">${main}</div>${num}</div>${letter ? huntHtml(kid, n) : ""}</section>
+    ${pwBlock(kid, n)}
+    ${todayBlock()}`;
 }
 let countTimer = null;
 // lights the dots one by one, in step with the voice counting
