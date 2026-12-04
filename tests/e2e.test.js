@@ -523,6 +523,8 @@ test("at night, a grown-up can open the sleeping screen for 30 minutes behind th
   assert.equal(await page.text("#gateTitle"), "A grown-up opens the screen");
   await page.eval(`$("#gateIn").value = "0"; $("#gateForm").requestSubmit(); await new Promise((r) => setTimeout(r, 200)); wallTick(); return 1`);
   assert.equal(await page.exists("#gate"), true, "a wrong answer keeps it asleep");
+  const box = await page.eval(`return { boxes: document.querySelectorAll("#gateIn").length, value: $("#gateIn").value, focused: document.activeElement === $("#gateIn") }`);
+  assert.deepEqual(box, { boxes: 1, value: "", focused: true }, "after a wrong answer the box is empty and ready for the next try");
   await gateIn(page);
   await page.eval(`wallTick(); return 1`);
   assert.equal(await page.exists("#sleep"), false, "the right answer opens the children's screen");
