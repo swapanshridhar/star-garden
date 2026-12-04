@@ -22,7 +22,9 @@ in the same shape as what is here.
   sends back the newer copy.
 - `README.md` is the front page for new families; `docs/install.md` has every install option in detail;
   `docs/screenshots/` are taken from a made-up demo family, never real data. Keep them in step with what the app
-  does: if a change alters a feature, a count (jobs, pictures, rewards) or a screen, update them too.
+  does: if a change alters a feature, a count (jobs, pictures, rewards) or a screen, update them too. Before every
+  push and every release, check the README's screenshots and captions against what changed, and retake any that
+  now look different (same demo family, 1180×820 at 2×, saved 1400 wide).
 
 ## Versions and updates
 
