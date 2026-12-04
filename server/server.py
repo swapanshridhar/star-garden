@@ -26,6 +26,7 @@ Keep it on your home network; don't forward the port to the internet.
 """
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
@@ -46,6 +47,22 @@ PAGE = ROOT / "dist" / "index.html"
 STATIC = {"/manifest.webmanifest": "application/manifest+json", "/sw.js": "text/javascript; charset=utf-8", "/version.json": "application/json"}
 ICON_TYPES = {".png": "image/png", ".svg": "image/svg+xml"}
 MAX_BODY = 8 * 1024 * 1024
+
+
+_build = {"key": None, "id": ""}
+
+
+def page_build():
+    """A short id for the page this server hands out. It changes whenever the page does (a deploy rebuilds
+    dist/index.html), so an open screen can tell it's showing an older page and reload itself."""
+    try:
+        st = PAGE.stat()
+    except OSError:
+        return ""
+    key = (st.st_mtime_ns, st.st_size)
+    if _build["key"] != key:
+        _build.update(key=key, id=hashlib.sha256(PAGE.read_bytes()).hexdigest()[:12])
+    return _build["id"]
 WEATHER_URL = ("https://api.open-meteo.com/v1/forecast?latitude={lat:.2f}&longitude={lon:.2f}"
                "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m"
                "&daily=precipitation_probability_max&timezone=auto&forecast_days=1")
@@ -144,7 +161,6 @@ class Weather:
 
 
 def make_handler(store, token, weather):
-    config = json.dumps({"sheetUrl": "/api", "token": token})
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "StarGarden/1"
@@ -190,6 +206,7 @@ def make_handler(store, token, weather):
             if url.path in ("/", "/index.html"):
                 if not PAGE.exists():
                     return self.send(500, "Run python3 build.py first.", "text/plain; charset=utf-8")
+                config = json.dumps({"sheetUrl": "/api", "token": token, "build": page_build()})
                 page = PAGE.read_text(encoding="utf-8").replace("{/*CONFIG*/}", config, 1)
                 return self.send(200, page, "text/html; charset=utf-8")
             if url.path in ("/days.csv", "/log.csv"):
@@ -227,7 +244,7 @@ def make_handler(store, token, weather):
             if not secrets.compare_digest(str(req.get("token", "")), token):
                 return self.send(403, '{"ok":false,"error":"bad_token"}')
             if req.get("op") == "load":
-                return self.send(200, json.dumps({"ok": True, "state": store.load()}))
+                return self.send(200, json.dumps({"ok": True, "state": store.load(), "build": page_build()}))
             if req.get("op") == "save" and isinstance(req.get("state"), dict):
                 base = req.get("base")
                 if req.get("force") is True:

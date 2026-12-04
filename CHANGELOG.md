@@ -16,9 +16,15 @@ misses nothing.
   it's opened online. A screen left open, like a wall tablet, checks once a day, offers **Update now** in the
   Grown-up corner, and takes it on its own while it's asleep.
 - **A home server:** on the computer that runs it, `git pull`, then `docker compose up -d --build` (or restart
-  `server/server.py`). The data folder is kept.
+  `server/server.py`). The data folder is kept. Screens open on it reload into the new version by themselves within a
+  minute or two, once nobody's tapping.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
+
+## 1.3.6 (4 December 2026)
+
+- The Grown-up corner's button is easier to find: a dark blue button with a white lock and the word "Grown-ups" under it, as tall as the buttons beside it. The sum still keeps children out.
+- On a home server, screens left open (like a wall tablet) reload into the new version by themselves after the server is updated, within a minute or two. They wait until nobody has tapped for 30 seconds and nothing is open (the Grown-up corner, the sum, set-up, a timer), save anything not yet sent first, and keep everything. A screen that's asleep reloads straight away. This starts working from the update after this one.
 
 ## 1.3.5 (4 December 2026)
 

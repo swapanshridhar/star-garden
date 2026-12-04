@@ -678,6 +678,38 @@ test("two screens ticking at the same time both keep their ticks (home server)",
   } finally { srv.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test("after a home server is updated, an open screen reloads itself once nobody's using it", { skip }, async () => {
+  const tmp = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "sg-data-"));
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const srv = spawn("python3", [path.join(ROOT, "server/server.py"), "--host", "127.0.0.1", "--port", String(port), "--data", tmp], { env: { ...process.env, STAR_GARDEN_QUIET: "1" }, stdio: "ignore" });
+  try {
+    const url = `http://127.0.0.1:${port}/`;
+    for (let i = 0; i < 50; i++) { try { if ((await fetch(url + "health")).ok) break; } catch {} await sleep(200); }
+    const page = await browser.newPage(SIZES.tablet);
+    await page.goto(url); await page.eval(SET_UP);
+    await page.waitFor(`!dirty && !pendingLog.length`, 8000); // a screen with unsent changes doesn't pull
+    const build = await page.eval(`return STAR_GARDEN_CONFIG.build`);
+    assert.match(build, /^[0-9a-f]{12}$/, "the server says which page it handed out");
+    // the same page: nothing happens
+    await page.eval(`window.__before = 1; lastTouch = 0; await pull(); reloadForBuild(); return 1`);
+    await sleep(800);
+    assert.equal(await page.eval(`return window.__before === 1 && !newBuild`), true, "no reload while the page is the server's own");
+    // the server now hands out a newer page (as after a deploy): while a grown-up has the corner open, it waits
+    await page.eval(`STAR_GARDEN_CONFIG.build = "000000000000"; openGate(); lastTouch = 0; await pull(); reloadForBuild(); return 1`);
+    await sleep(800);
+    assert.equal(await page.eval(`return window.__before === 1 && newBuild`), true, "it waits while the sum is open");
+    // a tap a moment ago: it still waits
+    await page.eval(`closeAll(); lastTouch = Date.now(); reloadForBuild(); return 1`);
+    await sleep(800);
+    assert.equal(await page.eval(`return window.__before === 1`), true, "it waits while someone's tapping");
+    // nobody's touched it for a while and nothing's open: it reloads, and everything is kept
+    await page.eval(`lastTouch = 0; reloadForBuild(); return 1`);
+    await page.waitFor(`typeof state === "object" && window.__before === undefined`, 8000);
+    assert.equal(await page.eval(`return state.kids[0].name + " " + (STAR_GARDEN_CONFIG.build === ${JSON.stringify(build)})`), "Maya true");
+    await page.close();
+  } finally { srv.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 // ---------- the start page ----------
 
 test("the /start page shows the steps for the visitor's device", { skip }, async () => {

@@ -39,6 +39,10 @@ in the same shape as what is here.
   updates (`notesHtml()`); "Check for updates" compares with that,
   and with the public copy's (`LATEST`) for a home server, only when a grown-up taps it. On its own a screen
   checks its own site once a day (`checkHere`); nothing ever asks GitHub automatically from a home server.
+- A home server puts its page's build (a hash of `dist/index.html`, `page_build()`) in the page's config and in
+  every `load`. A screen whose page came from that server and is now older reloads itself (`noteBuild`,
+  `reloadForBuild`) once nobody has tapped for 30 s and nothing is open, so a deploy reaches every open screen
+  within a minute or two, with or without a version bump.
 - Once a version's commit is pushed (and its tests pass), publish it as a GitHub Release: an annotated tag
   `vX.Y.Z` on that commit (`git tag -a vX.Y.Z <sha> -m "Star Garden X.Y.Z (date)"`, push the tag), then
   `gh release create vX.Y.Z --verify-tag --title "Star Garden X.Y.Z" --notes-file <notes>`, the notes being that

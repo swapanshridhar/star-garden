@@ -72,7 +72,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .top-actions { display: flex; gap: 8px; align-items: center; }
 .icon-btn { width: 52px; height: 52px; border-radius: 18px; border: 3px solid var(--line); background: var(--card); font-size: 24px; display: grid; place-items: center; box-shadow: 0 4px 0 var(--line); }
 .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
-.icon-btn.lock { opacity: .55; width: 44px; height: 44px; font-size: 18px; }
+/* the Grown-up corner: a dark button with its name, so a grown-up finds it at a glance (the sum still guards it) */
+.icon-btn.lock { width: auto; min-width: 52px; padding: 0 9px; display: flex; flex-direction: column; gap: 1px; background: #3D4B7A; border-color: #26314A; box-shadow: 0 4px 0 #26314A; color: #fff; }
+.icon-btn.lock:active { box-shadow: 0 1px 0 #26314A; }
+.icon-btn.lock .lki { font-size: 21px; line-height: 1; }
+.icon-btn.lock .lkw { font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.icon-btn.lock.attn::after { top: -5px; right: -5px; width: 13px; height: 13px; }
 .jar { height: 52px; padding: 0 16px; border-radius: 18px; border: 3px solid var(--sun); background: var(--sun-soft); font-family: var(--display); font-weight: 700; font-size: 24px; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 0 var(--sun); font-variant-numeric: tabular-nums; }
 
 /* the middle of the top bar: three tiles, the date, the time and the weather */
@@ -163,12 +168,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (orientation: landscape) and (min-width: 1180px) and (max-width: 1419px) {
   .top-actions { display: grid; grid-template-columns: repeat(3, auto); align-items: center; justify-items: center; }
   .top-actions .jar { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
-  .midtop { gap: 6px; }
-  .wxnow .wxsky { width: 100px; height: 66px; }
-  .wxnow .wxkid { width: 60px; height: 62px; }
+  .top-actions .icon-btn:not(.lock) { width: 46px; }
+  .midtop { gap: 5px; }
+  .midtop > .tile { padding-right: 8px; }
+  .wxnow .wxsky { width: 90px; height: 64px; }
+  .wxnow .wxkid { width: 56px; height: 58px; }
   .calweek { gap: 1px; }
-  .calweek i { width: 16px; }
-  .wxwear { column-gap: 8px; }
+  .calweek i { width: 15px; }
+  .wxwear { column-gap: 7px; }
 }
 /* on a phone the week's letters keep their small size (two tiles share the row), and the clothes go under the sky,
    three to a row */
@@ -797,7 +804,7 @@ body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rg
   .top-actions .icon-btn:not(.lock) { width: 46px; height: 46px; font-size: 21px; }
   .jar { height: 46px; font-size: 21px; padding: 0 12px; }
   .avatar { width: 54px; height: 54px; font-size: 36px; }
-  .top-actions .icon-btn.lock { width: 40px; height: 40px; }
+  .top-actions .icon-btn.lock { height: 46px; padding: 0 7px; } .top-actions .icon-btn.lock .lki { font-size: 18px; } .top-actions .icon-btn.lock .lkw { font-size: 10px; }
   .bgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .item { grid-template-columns: auto minmax(0, 1fr) auto; }
   .item .emoji { display: none; }
@@ -967,7 +974,7 @@ button.dvjob.fix.on { border-style: solid; }
       <button class="jar" id="jarBtn" data-act="jar" aria-label="My stars">⭐ <span id="bank">0</span></button>
       <button class="icon-btn" id="badgeBtn" data-act="badges" aria-label="My badges">🏅</button>
       <button class="icon-btn" data-act="stickers" aria-label="My sticker book">📒</button>
-      <button class="icon-btn lock" data-act="parent" aria-label="Grown-ups only">🔒</button>
+      <button class="icon-btn lock" data-act="parent" aria-label="Grown-ups only"><span class="lki" aria-hidden="true">🔒</span><span class="lkw" aria-hidden="true">Grown-ups</span></button>
     </div>
   </header>
 
@@ -1524,7 +1531,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.5";
+const VERSION = "1.3.6";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1789,6 +1796,7 @@ async function sheetPost(payload) {
 async function remoteLoad() {
   if (store.kind === "gas") { const s = await gasCall("sg_load"); return s ? JSON.parse(s) : null; }
   const j = await sheetPost({ op: "load" });
+  if (j.build) noteBuild(j.build);
   if (j.url) store.sheetLink = j.url; // a Google Sheet sends its own address
   if (j.url) store.script = Number(j.script) || 1; // and its script's version (older scripts don't say)
   return j.state || null;
@@ -1917,6 +1925,27 @@ async function checkHere() {
   render();
 }
 setInterval(checkHere, 24 * 3600e3); setTimeout(checkHere, 20000);
+// A home server says which page it hands out (its build) each time a screen syncs, about once a minute. A screen
+// whose page came from that server and is now older (the server was updated) reloads itself, once nobody has
+// tapped for 30 seconds and nothing is open: no grown-up corner, sum, set-up, picture picker or running timer.
+// Asleep or hidden, it reloads straight away. Unsaved changes go first; everything is kept.
+let newBuild = false;
+function noteBuild(b) {
+  const mine = (window.STAR_GARDEN_CONFIG || {}).build;
+  if (!mine || b === mine || newBuild) return;
+  newBuild = true; reloadForBuild();
+}
+function reloadForBuild() {
+  if (!newBuild) return;
+  const away = document.hidden || !$("#sleep").hidden;
+  const busy = OVERLAYS.some((o) => o !== "who" && !$("#" + o).hidden) || !$("#picker").hidden || Date.now() - lastTouch < 30e3;
+  if (!away && busy) return;
+  if (dirty || pendingLog.length) { if (!dirty) flush(); return; } // saved first; the next check reloads
+  flushUse(); newBuild = false;
+  document.body.style.transition = "opacity .35s"; document.body.style.opacity = "0";
+  setTimeout(() => location.reload(), 350);
+}
+setInterval(reloadForBuild, 10000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - upd.checked > 24 * 3600e3) { upd.checked = Date.now(); checkHere(); } });
 async function checkUpdates() {
   upd.busy = true; upd.msg = ""; renderParent();
