@@ -55,8 +55,9 @@ misses nothing.
   and number with the letter hunt, the word to read, and today (the days and the weather). Inside the first, the
   letter and the number each sit on their own panel with their own arrows, so the two sets of arrows don't run
   together. On the smallest phones the letter and number stack, and nothing spills out of the card.
-- ⤢ opens Learn with me full screen, big enough to practise on: the letter or word, its sounds, the number
-  and ➜, the same as the card. It can be turned off in the Grown-up corner.
+- ⤢ opens the whole of Learn with me full screen, big enough to practise on: the letter or word with its sounds
+  and the number, the letter hunt, the word to read and today's days and weather, in the same three blocks as
+  the card. On a tablet it all fits on one screen. It can be turned off in the Grown-up corner.
 - On a wide tablet, the hunt for things that start with the letter has its own row, so it no longer spills past
   the edge of the Learn with me card.
 - American or British English, in the Grown-up corner: the order of the sounds, a few words (math or maths), the
