@@ -399,6 +399,15 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .lsec { border-radius: 20px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
 .lsec h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 .lsec.l1 { background: #F3F3FC; }
+.lsec.l1 .lcol { background: rgba(255, 255, 255, .7); border-radius: 18px; padding: 6px; } /* each tile with its own arrows */
+@media (max-width: 420px) {
+  .lsec { padding: 8px 6px 8px; }
+  .lsec.l1 .lcol { padding: 4px; }
+  .lsec.l1 .lbtns { gap: 4px; }
+  .lsec.l1 .snd.nx { min-width: 40px; padding: 5px 6px; }
+  .lsec.l1 .snd:not(.nx) { padding: 5px 8px; }
+}
+@media (max-width: 360px) { .lsec.l1 .lrow { grid-template-columns: minmax(0, 1fr); } .lsec .days3 { gap: 2px; } .lsec .days3 > span { padding: 2px 3px; } .lsec .days3 small { font-size: 8.5px; letter-spacing: 0; } .lsec .days3 .t { font-size: 15px; } }
 .lsec.l2 { background: #EEF8EC; }
 .lsec.l3 { background: #FFF6DE; }
 .lsec.l3 .days3 { background: var(--card); }
