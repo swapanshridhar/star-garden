@@ -284,6 +284,15 @@ test("Also practise a word: under a letter, made only of the letters met so far"
   await page.click('#learn .wordt [data-act="wblend"]');
   await page.waitFor(`__said.length === 1`);
   assert.deepEqual(await page.eval(`return [__clips, __said[0], nowLearn().big]`), [["m", "a", "p"], "map!", "P"]);
+  // ⬅ ➜ go through more words to read, saying each, and round again
+  const wd = `[...document.querySelectorAll("#learn .wordt .wlet")].map((x) => x.textContent).join("")`;
+  await page.eval(`__said.length = 0; return 1`);
+  await page.click('#learn .lsec.l2 [data-act="pwnext"]');
+  const next = await page.eval(`return [${wd}, __said.at(-1), practiceList(K(), nowLearn()).length]`);
+  assert.equal(next[0], "pan"); assert.equal(next[1], "pan."); assert.ok(next[2] >= 3, "more than a couple to go through");
+  await page.click('#learn .lsec.l2 [data-act="pwprev"]');
+  await page.click('#learn .lsec.l2 [data-act="pwprev"]');
+  assert.equal(await page.eval(`return ${wd} === practiceList(K(), nowLearn()).at(-1).w && nowLearn().big === "P"`), true, "back from the first goes round to the last, and the letter stays");
   assert.deepEqual(page.errors, []);
   await page.close();
 });
