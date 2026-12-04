@@ -626,6 +626,26 @@ test("data from a newer version is kept, and old single-child data still loads",
   await page.close();
 });
 
+test("a new screen that never had the saved copy doesn't add its starter jobs to the family's child", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  const r = await page.eval(`closeAll(); setBase(null);
+    // the family's saved copy: child k1, their own morning jobs, an empty day list, ticks yesterday
+    const saved = JSON.parse(JSON.stringify(state)), kid = saved.kids[0];
+    kid.name = "Maya"; kid.parts.morning = [{ id: "tmine01", icon: "🛏️", label: "Make my bed" }, { id: "tmine02", icon: "🧼", label: "Wash my face" }];
+    kid.parts.day = []; kid.days["2026-12-01"] = { done: { tmine01: 1 }, mood: null, got: {}, read: 0 }; saved.settings.setup = true; saved.updated = Date.now() + 5000;
+    // this screen: still the starter child, with a few seconds of taps counted (that's what made it save first)
+    K().days[todayKey()] = { done: {}, mood: null, got: {}, read: 0, use: { here: 4 } };
+    const fresh = isFresh();
+    mergeIn(saved);
+    const k = state.kids[0];
+    // a screen with real ticks and no saved copy still merges, keeping what it has
+    setBase(null); ensureDay().done = { tmine02: 1 }; const other = JSON.parse(JSON.stringify(saved)); other.updated = Date.now() + 9000;
+    mergeIn(other);
+    return { fresh, name: k.name, morning: k.parts.morning.map((t) => t.id), day: k.parts.day.length, kept: Object.keys(dayRec().done) }`);
+  assert.deepEqual(r, { fresh: true, name: "Maya", morning: ["tmine01", "tmine02"], day: 0, kept: ["tmine02"] });
+  await page.close();
+});
+
 test("two screens ticking at the same time both keep their ticks (home server)", { skip }, async () => {
   const tmp = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "sg-data-"));
   const port = 20000 + Math.floor(Math.random() * 20000);
