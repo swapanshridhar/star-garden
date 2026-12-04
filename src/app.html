@@ -410,6 +410,7 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 @media (max-width: 360px) { .lsec.l1 .lrow { grid-template-columns: minmax(0, 1fr); } .lsec .days3 { gap: 2px; } .lsec .days3 > span { padding: 2px 3px; } .lsec .days3 small { font-size: 8.5px; letter-spacing: 0; } .lsec .days3 .t { font-size: 15px; } }
 .lsec.l2 { background: #EEF8EC; }
 .lsec.l3 { background: #FFF6DE; }
+.wordt .pwc { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .lsec.l3 .days3 { background: var(--card); }
 /* sight words and short sentences */
 .ltile .big.sightw, .lbl .big.sightw { font-size: 40px; text-transform: none; }
@@ -2408,20 +2409,22 @@ function learnNext(k) { nextItem(k); k.hunt = null; k.learn.n = (k.learn.n + 1) 
 // "Also practise a three-letter word": on the letter levels, a word made only of letters the child has already
 // met in this level, so it can really be sounded out ("map" once a, m, s, t, p are done, the way US classrooms
 // do it). None until there's one; the next one with each new part of the day or letter.
-function practiceWord(kid, n) {
-  if (!kid.learn.word || !n.lv.letters) return null;
-  // a word made only of the letters met so far; before there are enough of those, a word with today's letter in it
+// The words to practise under a letter: those made only of the letters met so far, and while there are fewer than
+// three of those, words with today's letter in them too, so ⬅ ➜ always have more than one to go through
+function practiceList(kid, n) {
+  if (!kid.learn.word || !n.lv.letters) return [];
   const all = itemsOf(learnLevel("cvc")), met = new Set(itemsOf(n.lv).slice(0, n.i + 1)), now = itemsOf(n.lv)[n.i];
-  let ok = all.filter((w) => w.parts.every((q) => met.has(q.g)));
-  if (!ok.length) ok = all.filter((w) => w.parts.some((q) => q.g === now));
-  return ok.length ? ok[(kid.learn.wi || 0) % ok.length] : null;
+  const ok = all.filter((w) => w.parts.every((q) => met.has(q.g)));
+  return ok.length >= 3 ? ok : [...ok, ...all.filter((w) => !ok.includes(w) && w.parts.some((q) => q.g === now))];
 }
+function practiceWord(kid, n) { const ok = practiceList(kid, n); return ok.length ? ok[(kid.learn.wi || 0) % ok.length] : null; }
 const wordNow = () => { const n = nowLearn(); return n.w || practiceWord(K(), n); };
 const sentRow = (words) => `<div class="sent">${words.map((x, j) => `<button class="sword" data-act="sword" data-j="${j}">${esc(x)}</button>`).join("")}</div>`;
 // lights a sentence's words, on the card and on the big Learn screen alike
 const lightWords = (js) => ["#learn", "#lbBody"].forEach((c) => document.querySelectorAll(c + " .sword").forEach((x, j) => x.classList.toggle("lit", js.includes(j))));
 // a word to sound out: tap a letter for its sound, the picture to hear them blended
-const wordRow = (w, extra = "") => `<div class="wordt"><button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>
+// under: buttons that go below the picture (the practice word's ⬅ ➜)
+const wordRow = (w, extra = "", under = "") => `<div class="wordt">${under ? `<div class="pwc">` : ""}<button class="wpic" data-act="wblend" aria-label="Say the word: ${esc(w.w)}"><span>${w.pic}</span><small>🔊 ${esc(w.w)}</small></button>${under ? `${under}</div>` : ""}
       <div class="wl">${w.parts.map((q, j) => `<button class="wlet${q.s ? "" : " sil"}" data-act="wsnd" data-j="${j}" aria-label="${q.s ? `The sound of ${esc(q.g)}` : "A silent e"}">${esc(q.g)}</button>`).join("")}</div>${extra}</div>`;
 // the next letter or word; after a level's last one, the next level's first
 // back one, within the level: going back never undoes the level a grown-up chose
@@ -2502,7 +2505,7 @@ function renderLearn() {
   const what = now.sn ? "Sentence" : now.sw || now.w ? "Word" : "Letter";
   el.innerHTML = `<div class="lhead"><h3>Learn with me</h3>${big}</div>
     <section class="lsec l1"><h4>${what}${showNum ? " and number" : ""}</h4><div class="lrow${showNum ? "" : " nonum"}">${first}${num}${third}</div></section>
-    ${pw ? `<section class="lsec l2"><h4>Read a word</h4>${wordRow(pw)}</section>` : ""}
+    ${pw ? `<section class="lsec l2"><h4>Read a word</h4>${wordRow(pw, "", practiceList(kid, now).length > 1 ? `<span class="lbtns">${backBtn("snd", "pwprev", "word")}<button class="snd nx" data-act="pwnext" aria-label="Next word">➜</button></span>` : "")}</section>` : ""}
     <section class="lsec l3"><h4>Today</h4><div class="wx">
       <button class="days3" data-act="days" aria-label="Days of the week">
         <span><small>Yesterday</small>${dayName(-1, { weekday: "short" })}</span>
@@ -4243,6 +4246,14 @@ document.addEventListener("click", async (e) => {
     }
     case "letter": { const n = nowLearn(), U = n.big === "Qu" ? "Q" : n.big; say(`${U}. ${U} is for ${n.name.replace(/ \(.*\)/, "")}. Can you find ${HUNT} things that start with ${U}?`); break; }
     case "learn-big": open("learnbig"); renderLearnBig(); break;
+    case "pwnext": case "pwprev": {
+      // more words to read under the letter: on through the list, round again after the last
+      const ok = practiceList(kid, nowLearn()), m = kid.learn;
+      if (!ok.length) break;
+      m.wi = ((m.wi || 0) % ok.length + (b.dataset.act === "pwnext" ? 1 : -1) + ok.length) % ok.length;
+      save(); renderLearn(); chime(); say(`${ok[m.wi].w}.`);
+      break;
+    }
     case "lnext": case "lnext-num": case "lprev": case "lprev-num": {
       // on to the next one (or back one), and hear it
       const a = b.dataset.act, m = kid.learn;

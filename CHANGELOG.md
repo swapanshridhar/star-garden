@@ -50,7 +50,7 @@ misses nothing.
 - **Also practise a three-letter word**, a switch in Age and learning: under the letter, a word made only of the
   letters the child has met so far, to sound out and blend (in the US order, "map" once a, m, s, t, p are done).
   Until there are enough of those letters, it's a word with the letter of the day in it, so a word shows from
-  the first day.
+  the first day. ⬅ ➜ under its picture go through more words, saying each one, and round again after the last.
 - The Learn with me card is in three softly coloured blocks, each with a small heading: the letter (or word)
   and number with the letter hunt, the word to read, and today (the days and the weather). Inside the first, the
   letter and the number each sit on their own panel with their own arrows, so the two sets of arrows don't run
