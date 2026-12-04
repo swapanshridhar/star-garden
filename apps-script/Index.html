@@ -79,13 +79,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .calpage { width: 66px; height: 62px; border-radius: 14px; overflow: hidden; flex: none; display: flex; flex-direction: column; background: #fff; border: 2px solid #F0C9C2; }
 .calm { background: #E8604C; color: #fff; font-weight: 800; font-size: 10px; letter-spacing: 0; text-align: center; line-height: 18px; white-space: nowrap; overflow: hidden; padding: 0 3px; }
 .cald { flex: 1; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-.calweek { display: flex; gap: 1px; }
-.calweek i { font-style: normal; font-weight: 800; font-size: 10.5px; width: 12.5px; height: 16px; display: grid; place-items: center; border-radius: 5px; color: var(--ink-soft); background: var(--paper); }
+.calweek { display: flex; gap: 2px; }
+.calweek i { font-style: normal; font-weight: 800; font-size: 15px; width: 18px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--ink-soft); background: var(--paper); }
 .calweek i.on { background: #E8604C; color: #fff; }
 .clockface { width: 54px; height: 54px; flex: none; }
 .clockface text { font: 800 8px var(--body); fill: #26314A; text-anchor: middle; dominant-baseline: central; }
 .clockdig { font-variant-numeric: tabular-nums; }
-.clockpart { font-weight: 800; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.clockpart { font-weight: 800; font-size: 14px; color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.clockpart .pe { font-size: 34px; line-height: 1; }
 /* today's weather: a little moving sky with a child dressed for it, the word, the temperature, what to wear */
 .wxt { display: flex; flex-direction: column; gap: 0; line-height: 1.12; min-width: 0; }
 .wxt b { font-family: var(--display); font-weight: 700; font-size: 17px; white-space: nowrap; }
@@ -97,8 +98,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .wxtemp em { font-family: var(--body); font-style: normal; font-weight: 800; font-size: 13px; border-radius: 999px; padding: 1px 8px; }
 .f-cold em { background: #DCEBFF; color: #2A5CB0; } .f-cool em { background: #DDF3F1; color: #1F7A70; }
 .f-warm em { background: var(--sun-soft); color: #8A5A00; } .f-hot em { background: #FFE0D9; color: #B83A26; }
-.wxwear { display: flex; flex-direction: column; gap: 1px; max-width: 128px; font-weight: 800; font-size: 12px; color: var(--ink-soft); line-height: 1.25; }
-.wxwear span { white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+.wxwear { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); align-content: center; column-gap: 10px; row-gap: 1px; font-weight: 800; font-size: 13px; color: var(--ink-soft); line-height: 1.2; flex: none; }
+.wxwear span { white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.wxwear .wearic { width: 22px; height: 22px; }
 .wxsky { position: relative; width: 104px; height: 66px; border-radius: 16px; overflow: hidden; flex: none; background: linear-gradient(#7CC4FF, #D2EDFF); }
 .wxsky::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -15px; height: 24px; border-radius: 50%; background: #7CC67A; z-index: 1; }
 .wxsky.k-snow::before { background: #F6F9FF; box-shadow: 0 -1px 0 #D5E0EF; }
@@ -131,27 +133,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @keyframes wxglow { from { opacity: .25; transform: scale(.9); } to { opacity: .8; transform: scale(1.25); } }
 @keyframes wxbolt { 0%, 74%, 100% { opacity: 0; } 76%, 96% { opacity: 1; } 92% { opacity: .35; } }
 @keyframes wxflash { 0%, 90%, 100% { opacity: 0; } 92% { opacity: .75; } 94% { opacity: 0; } 95% { opacity: .45; } }
-/* narrower screens: the tiles get their own row under the name; on phones the weather has a row of its own */
-@media (min-width: 1151px) {
+/* the tiles get their own row under the name (all the clothes need the room); below 900px wide the weather has a
+   row of its own. With room to spare, the sky and the child in it are bigger. */
+.midtop { order: 3; flex: 1 1 100%; justify-content: center; }
+@media (min-width: 900px) {
   .wxnow .wxsky { width: 124px; height: 74px; }
   .wxnow .wxkid { width: 68px; height: 70px; }
-  .wxnow .wxtemp em { display: none; }
   .wxnow .wxtemp { font-size: 20px; line-height: 1.05; }
-  /* a little tighter everywhere else on the row, so the bigger weather fits even on a Wednesday */
-  .top { gap: 8px; }
-  .midtop, .tile { gap: 6px; }
-  .tile { padding-right: 8px; }
-  .avatar { width: 56px; height: 56px; font-size: 38px; }
-  .calpage { width: 60px; }
-  .clockface { width: 50px; height: 50px; }
-  .jar { height: 48px; padding: 0 12px; font-size: 22px; }
-  .top-actions { gap: 6px; }
-  .top-actions .icon-btn:not(.lock) { width: 46px; height: 46px; font-size: 21px; }
-  .top-actions .icon-btn.lock { width: 40px; height: 40px; }
 }
-@media (min-width: 1151px) { .midtop { flex: 1 1 0; justify-content: center; } .midtop > .tile { flex: 0 1 auto; } .tilet, .wxt { overflow: hidden; } .tilet b, .wxt b { overflow: hidden; text-overflow: ellipsis; } }
-@media (max-width: 1150px) { .midtop { order: 3; flex: 1 1 100%; justify-content: center; } }
-@media (max-width: 640px) { .midtop { flex-wrap: wrap; } .midtop > .tile { flex: 1 1 0; } .midtop > .wxnow { flex: 1 1 100%; } .wxwear { max-width: none; } }
+@media (max-width: 899px) { .midtop { flex-wrap: wrap; } .midtop > .tile { flex: 1 1 0; } .midtop > .wxnow { flex: 1 1 100%; } }
+/* on a phone the week's letters keep their small size (two tiles share the row), and the clothes go under the sky,
+   three to a row */
+@media (max-width: 640px) { .calweek { gap: 1px; } .calweek i { font-size: 10.5px; width: 12.5px; height: 16px; border-radius: 5px; } }
+@media (max-width: 640px) { .wxnow { flex-wrap: wrap; row-gap: 4px; padding-bottom: 8px; } .wxwear { flex: 1 1 100%; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(3, auto); justify-content: space-evenly; padding-left: 4px; } }
 
 /* who's here (siblings) */
 .kids { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -1974,7 +1968,7 @@ function wxKind(code, day) {
 }
 // by how warm it feels outside (°C)
 const feelOf = (c) => (c < 8 ? ["cold", "Cold"] : c < 17 ? ["cool", "Cool"] : c < 26 ? ["warm", "Warm"] : ["hot", "Hot"]);
-// what to wear: drawn on the little child in the sky, the first two listed, all of it said
+// what to wear: drawn on the little child in the sky, and all of it listed beside it and said
 const WEAR = {
   // [picture, word on screen, as said in "Wear ..."]
   tee: ["👕", "T-shirt", "a T-shirt"], jacket: ["🧥", "Jacket", "a jacket"], coat: ["🧥", "Warm coat", "a warm coat"], raincoat: ["🧥", "Raincoat", "a raincoat"],
@@ -2147,9 +2141,9 @@ function renderWeather() {
   const bits = Array.from({ length: count }, (_, i) => `<i style="--x:${4 + ((i * 4) % 11) * 9};--y:${n.kind === "night" ? [40, 12, 52, 24, 6, 46, 18][i % 7] : [9, 39, 21, 51, 15][i % 5]};--d:-${(i * step).toFixed(2)}s"></i>`).join("");
   tile.setAttribute("aria-label", wxSentence(n));
   // left to right: the sky with the child dressed for it, the thermometer, then the word, the temperature
-  // and the two most telling things to wear
+  // and the temperature, then everything to wear (all of what's said), in columns of up to three
   tile.innerHTML = `<span class="wxsky k-${n.kind}" aria-hidden="true">${wxBackdrop(n.kind, n.code, n.windy, n.day)}${bits}${kidSVG(n.outfit)}</span>${thermoSVG(n.c, n.fk)}
-    <span class="wxt"><b>${n.word}</b><span class="wxtemp f-${n.fk}">${n.deg}°<em>${n.fw}</em></span><span class="wxwear">${n.outfit.keys.slice(0, 2).map((k) => `<span>${wearIcon(k)}${WEAR[k][1]}</span>`).join("")}</span></span>`;
+    <span class="wxt"><b>${n.word}</b><span class="wxtemp f-${n.fk}">${n.deg}°<em>${n.fw}</em></span></span><span class="wxwear">${n.outfit.keys.map((k) => `<span>${wearIcon(k)}${WEAR[k][1]}</span>`).join("")}</span>`;
 }
 // a request that stalls on weak Wi-Fi gives up after 12 seconds, so the next try isn't held up behind it
 async function wxFetch(url) {
@@ -2387,7 +2381,7 @@ function renderToday() {
   const main = parts.filter((x) => x.type !== "dayPeriod").map((x) => x.value).join("").trim(), ap = (parts.find((x) => x.type === "dayPeriod") || {}).value || "";
   $("#clockDig").textContent = ap ? `${main} ${ap.toUpperCase()}` : main;
   const [pe, pw] = dayWord(h);
-  $("#clockPart").textContent = `${pe} ${pw}`;
+  $("#clockPart").innerHTML = `<span class="pe" aria-hidden="true">${pe}</span>${esc(pw)}`;
   $("#clockNow").setAttribute("aria-label", `${clockText(now)}, ${pw.toLowerCase()}. Hear it`);
 }
 function renderKids() {
