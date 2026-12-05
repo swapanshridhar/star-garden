@@ -59,6 +59,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .icon-btn.lock:active { box-shadow: 0 1px 0 #26314A; }
 .icon-btn.lock .lki { font-size: 21px; line-height: 1; }
 .icon-btn.lock .lkw { font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
+/* wherever a child needs a grown-up for something: the same dark colour and lock as the Grown-ups button */
+.askgu { display: inline-flex; align-items: center; gap: 5px; align-self: center; background: #3D4B7A; color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 14px; line-height: 1.25; text-align: center; }
+.askline { margin: 10px 0 0; text-align: center; }
+#bdAsk { margin: 0; } #bdAsk:empty { display: none; }
+.rw .askgu { font-size: 13px; padding: 3px 10px; }
+.reward .askgu { align-self: flex-start; font-size: 13px; padding: 3px 10px; }
+.rcol .reward .askgu { align-self: center; }
+.sleep .wake .askgu { display: flex; margin: 6px auto 0; width: max-content; background: #4A5290; }
 .icon-btn.lock.attn::after { top: -5px; right: -5px; width: 13px; height: 13px; }
 .jar { height: 52px; padding: 0 16px; border-radius: 18px; border: 3px solid var(--sun); background: var(--sun-soft); font-family: var(--display); font-weight: 700; font-size: 24px; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 0 var(--sun); font-variant-numeric: tabular-nums; }
 
@@ -510,8 +518,9 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .ptag.ok { background: #CFEBD8; color: #1F6B3A; }
 .ptog { margin: 0; white-space: nowrap; }
 .popts, .wzopts { display: grid; gap: 8px; }
+.pcard.short h3 { margin-bottom: 6px; }
 .popts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.popt, .wzopt { display: grid; gap: 2px; text-align: left; min-height: 44px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font: inherit; color: inherit; cursor: pointer; }
+.popt, .wzopt { display: grid; align-content: start; gap: 2px; text-align: left; min-height: 44px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font: inherit; color: inherit; cursor: pointer; }
 .popt[aria-pressed="true"], .wzopt[aria-pressed="true"] { border-color: #2F9A58; box-shadow: inset 0 0 0 1px #2F9A58; background: #F4FBF6; }
 .privlist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; font-size: 14px; }
 .privlist li { display: flex; gap: 10px; align-items: flex-start; }
@@ -917,6 +926,12 @@ button.dvjob.fix.on { border-style: solid; }
 .dvfixnote { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
 .bknudge { background: #FFF1C9; border: 2px solid var(--sun); border-radius: 16px; padding: 12px 14px; }
 .bknudge p { margin: 4px 0 8px; }
+.settlelist { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.settlelist li { display: flex; align-items: center; gap: 10px; background: #fffdf5; border-radius: 12px; padding: 6px 10px; }
+.settlelist .si { font-size: 26px; width: 36px; text-align: center; }
+.settlelist .si img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; }
+.settlelist .sl { flex: 1; display: flex; flex-direction: column; }
+.settlelist .frow { flex-wrap: nowrap; }
 .wzlater { background: #EEF3FF; border: 2px solid #A9BEEB; border-radius: 16px; padding: 10px 14px; margin: 6px 0 10px; font-weight: 700; color: var(--ink); }
 .wzprivate { background: #E6F4EA; border: 2px solid #8CCB9B; border-radius: 16px; padding: 10px 14px; margin: 10px 0; font-weight: 700; color: var(--ink); }
 .wzsteps { list-style: none; counter-reset: wzs; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -1017,6 +1032,7 @@ button.dvjob.fix.on { border-style: solid; }
       <button class="btn go" data-act="close">Go play! 🏃</button>
       <button class="btn" data-act="print-last" id="celPrint" hidden>🖨️ Print the ticket</button>
     </div>
+    <p class="askline" id="celAsk" hidden></p>
   </div>
 </div>
 
@@ -1062,6 +1078,7 @@ button.dvjob.fix.on { border-style: solid; }
   <div class="sheet center" role="dialog" aria-modal="true" aria-labelledby="bdTitle">
     <h2 id="bdTitle">My badges</h2>
     <div class="lvlcard" id="lvlCard"></div>
+    <p class="askline" id="bdAsk"></p>
     <div class="bgrid" id="bdGrid"></div>
     <button class="btn" data-act="close">Close</button>
   </div>
@@ -1135,7 +1152,7 @@ button.dvjob.fix.on { border-style: solid; }
   <div class="moon">🌙</div>
   <h2>Shh… sleep time</h2>
   <p id="sleepText">See you in the morning ☀️</p>
-  <button class="wake" data-act="wake">🔓 Open for 30 minutes</button>
+  <button class="wake" data-act="wake">🔓 Open for 30 minutes<span class="askgu"><span aria-hidden="true">🔒</span> Ask a grown-up</span></button>
   <button class="lock" data-act="parent">🔒 Grown-ups</button>
 </div>
 
@@ -1203,6 +1220,13 @@ const TEAM_IDEAS = [["🍕", "Pizza night", 60], ["🎳", "Family games night", 
 // garden levels from lifetime stars (priced for age 4–5, scaled like rewards)
 const LEVELS = [[0, "🌰", "Seed"], [25, "🌱", "Sprout"], [75, "🌿", "Leafy"], [150, "🌷", "Bud"], [300, "🌸", "Flower"], [500, "🌻", "Sunflower"], [800, "🌳", "Tree"], [1200, "🏞️", "Big garden"]];
 // badges are worked out from the history; kid.badges keeps the date each was first earned
+// what the child did, for the weekly review and the certificate
+const BADGE_FOR = { first: "for doing the very first job", fullday: "for doing every job in one day", streak3: "for growing 3 flowers in one week",
+  streak7: "for growing 5 flowers in one week", morning: "for finishing the morning 5 times", evening: "for finishing the evening 5 times",
+  teeth: "for brushing teeth 20 times", books: "for doing 10 book or story jobs", helper: "for doing 10 tidy or helping jobs",
+  brave: "for doing 5 two-star \u201cTry it\u201d jobs", habit: "for learning a job so well it needs no stars", feelings: "for sharing feelings on 7 days",
+  kind: "for earning bonus stars on 3 days", stickers: "for finding 10 different stickers", saver: "for saving up for a reward", hundred: "for earning 100 stars" };
+const askGU = (what = "") => `<span class="askgu"><span aria-hidden="true">🔒</span> Ask a grown-up${what ? ` ${what}` : ""}</span>`;
 const BADGES = [
   ["first", "⭐", "First star", "Do your first job", (x) => x.jobs >= 1],
   ["fullday", "🌻", "Super day", "Do every job in one day", (x) => x.full >= 1],
@@ -1345,23 +1369,34 @@ const startLevel = (age) => ({ growing: "sounds", big: "cvc" })[age] || "abc";
 // then it follows the weather town's country, or else this device's region.
 const UK_LIKE = /^(GB|IE|AU|NZ)$/;
 const accentOf = (cc) => (cc === "IN" ? "in" : UK_LIKE.test(cc) ? "uk" : "us");
+// With no town (the weather off, or not chosen yet): the device's language region, unless it's the US default
+// that many phones keep wherever they are; then the device's time zone (read on the device, nothing is sent).
+const TZ_CC = (tz) => /^Asia\/(Kolkata|Calcutta)$/.test(tz) ? "IN" : /^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz) ? "GB" : tz === "Europe/Dublin" ? "IE"
+  : /^Australia\//.test(tz) ? "AU" : /^Pacific\/(Auckland|Chatham)$/.test(tz) ? "NZ" : "";
+function deviceRegion() {
+  let region = "", tz = "";
+  try { region = new Intl.Locale(navigator.language).maximize().region || ""; } catch {}
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+  return region && region !== "US" ? { cc: region, from: "this device's language" } : TZ_CC(tz) ? { cc: TZ_CC(tz), from: "this device's time zone" } : { cc: region || "US", from: "this device's language" };
+}
 function autoAccent() {
   const pl = state.settings.weather.place;
   if (pl) return pl.cc ? accentOf(pl.cc) : pl.lat > 49.8 && pl.lat < 61 && pl.lon > -11 && pl.lon < 2 ? "uk" : "us";
-  let region = "";
-  try { region = new Intl.Locale(navigator.language).maximize().region || ""; } catch {}
-  return accentOf(region);
+  return accentOf(deviceRegion().cc);
 }
 const ACCENTS = { us: ["American", "American English (US)", "US"], uk: ["British", "British English (UK)", "UK"], in: ["Indian", "Indian English (British spelling, Indian voice)", "Indian"] };
 const accent = () => (ACCENTS[state.settings.learn.accent] ? state.settings.learn.accent : autoAccent());
 // the spelling, sounds and recordings: Indian English uses the British ones
 const spelling = () => (accent() === "us" ? "us" : "uk");
 // the choice, in the set-up guide and the Grown-up corner: Automatic until a grown-up picks one
-function accentField() {
-  const s = state.settings, auto = ACCENTS[autoAccent()][0];
-  return `<label class="field" style="max-width:340px">Sounds and words<select data-f="learn-accent">
-      <option value=""${s.learn.accent ? "" : " selected"}>Automatic: ${auto} (from ${s.weather.place ? "your town" : "this device"})</option>
-      ${Object.entries(ACCENTS).map(([k, a]) => `<option value="${k}"${s.learn.accent === k ? " selected" : ""}>${a[1]}</option>`).join("")}</select></label>`;
+// Which English: three buttons, the one in use pressed. Until a grown-up picks, it's worked out from the town or
+// the device, and the line under the buttons says from where, so the guess is never hidden.
+const ACCENT_FLAG = { us: "🇺🇸", uk: "🇬🇧", in: "🇮🇳" };
+const ACCENT_SUB = { us: "Math, color, US school phonics and an American voice.", uk: "Maths, colour, UK school phonics and a British voice.", in: "British spelling and phonics, as most Indian schools teach, and an Indian English voice." };
+function accentChoice(big) {
+  const s = state.settings, now = accent(), from = s.weather.place ? "your town" : deviceRegion().from, cls = big ? "wzopt" : "popt";
+  return `<div class="${big ? "wzopts" : "popts"} accents" role="radiogroup" aria-label="Which English">${Object.entries(ACCENTS).map(([k, a]) => `<button class="${cls}" role="radio" data-act="accent-set" data-v="${k}" aria-checked="${now === k}" aria-pressed="${now === k}"><b>${ACCENT_FLAG[k]} ${a[0]} English</b><span class="small">${ACCENT_SUB[k]}</span></button>`).join("")}</div>
+    <p class="small">${s.learn.accent ? `You chose ${ACCENTS[now][0]} English. <button class="pbtn" data-act="accent-set" data-v="auto">Pick it from ${from} again</button>` : `Picked for you from ${from}: ${ACCENTS[now][0]} English. Tap another to change it.`}</p>`;
 }
 const soundOf = (g) => (spelling() === "uk" && SOUNDS_UK[g]) || SOUNDS[g];
 const lettersOf = (lv) => (lv.id === "sounds" && spelling() === "uk" ? PHONICS_ORDER_UK : lv.letters);
@@ -1456,7 +1491,7 @@ const uid = () => "t" + Math.random().toString(36).slice(2, 9);
 
 function buildSet(age) {
   const out = {};
-  for (const p of PARTS) out[p.id] = SETS[age][p.id].map(([icon, label, x]) => ({ id: uid(), icon, label, ...clone(x || {}) }));
+  for (const p of PARTS) out[p.id] = SETS[age][p.id].map(([icon, label, x]) => ({ id: uid(), icon, label, since: todayKey(), ...clone(x || {}) }));
   return out;
 }
 // prices are for age 4–5 (about 20 stars in a full day) and scale with the age stage
@@ -1551,7 +1586,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.9";
+const VERSION = "1.3.10";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1672,7 +1707,7 @@ function checkProgress(kid = K()) {
   const x = statsOf(kid), fresh = [];
   for (const [id, icon, name, , test] of BADGES) if (!kid.badges[id] && test(x)) { kid.badges[id] = todayKey(); fresh.push({ icon, name }); log("badge", `${icon} ${name}`); }
   const lv = levelOf(kid), up = lv > (kid.lvl || 0) ? LEVELS[lv] : null;
-  if (lv > (kid.lvl || 0)) log("level", `${LEVELS[lv][1]} ${LEVELS[lv][2]}`);
+  if (lv > (kid.lvl || 0)) { log("level", `${LEVELS[lv][1]} ${LEVELS[lv][2]}`); (kid.lvlAt ||= {})[lv] = todayKey(); }
   kid.lvl = Math.max(kid.lvl || 0, lv);
   return { badges: fresh, level: up };
 }
@@ -1920,6 +1955,36 @@ async function saveBackup() {
   } catch (e) { if (e && e.name === "AbortError") return; }
   saveFile(name, text, "application/json"); done();
 }
+/* ---------- settling in: jobs that don't fit ---------- */
+// The suggested jobs are a good guess, not a fit. Rather than an evening of adjusting at the start, the corner
+// asks later, from what really happened: a job left untouched on 4 or more days in the last two weeks when the
+// child did that part's other jobs (so days nobody used it, holidays and jobs added since don't count) and never
+// ticked in that time. Keep it, and it isn't asked about again; remove it, and it's gone.
+function untickedJobs(kid) {
+  const keys = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 14 + i); return keyOf(d); }), out = [];
+  for (const p of PARTS) for (const t of kid.parts[p.id] || []) {
+    if (t.kept || t.learned || t.off) continue;
+    let skipped = 0, done = 0;
+    for (const k of keys) {
+      if (t.since && k < t.since) continue;
+      const d = dayRec(k, kid).done || {};
+      if (d[t.id]) { done++; continue; }
+      const due = tasksFor(kid, p.id, k);
+      if (due.some((x) => x.id === t.id) && due.some((x) => x.id !== t.id && d[x.id])) skipped++;
+    }
+    if (!done && skipped >= 4) out.push({ t, p, skipped });
+  }
+  return out;
+}
+function settleHtml() {
+  const rows = state.kids.flatMap((k) => untickedJobs(k).map((x) => ({ ...x, k })));
+  if (!rows.length) return "";
+  const many = state.kids.length > 1, photos = state.kids.some((k) => PARTS.some((p) => (k.parts[p.id] || []).some((t) => t.photo)));
+  return `<div class="bknudge settle"><b>🌱 A quick check on the jobs</b>
+    <p class="small">${rows.length === 1 ? "This job hasn't" : "These jobs haven't"} been ticked in the last two weeks, on days the other jobs were. ${rows.length === 1 ? "It may not fit yet: keep it or remove it." : "Some may not fit yet: keep or remove each one."} Kept jobs aren't asked about again.</p>
+    <ul class="settlelist">${rows.map(({ t, p, k, skipped }) => `<li><span class="si">${picOf(t)}</span><span class="sl"><b>${esc(t.label)}</b><span class="small">${many ? `${esc(firstName(k))} · ` : ""}${p.icon} ${p.label} · skipped on ${skipped} days</span></span><span class="frow"><button class="pbtn" data-act="settle-keep" data-kid="${k.id}" data-id="${t.id}" aria-label="Keep ${esc(t.label)}">Keep</button><button class="pbtn" data-act="settle-rm" data-kid="${k.id}" data-id="${t.id}" aria-label="Remove ${esc(t.label)}">Remove</button></span></li>`).join("")}</ul>
+    ${photos ? "" : `<p class="small">📷 A tip: a photo of ${many ? "each child's" : `${esc(firstName(state.kids[0]))}'s`} own things (a toothbrush, a school bag) is easier to spot than a drawing. Add one when it comes up: Jobs, tap the picture, then Use a photo instead.</p>`}</div>`;
+}
 function backupNudge() {
   if (!backupDue()) return "";
   const who = state.kids.map((k) => esc(firstName(k))).join(" and ");
@@ -2001,25 +2066,32 @@ function voiceNow() {
   const vs = voiceSet(), v = bestVoice();
   return { state: v === null ? "wait" : v === false ? "none" : v.localService === false ? "online" : "local", v, vs };
 }
-// how private this screen is, in one line: the voice is the only thing that can send anything about the family
+// How private this screen is: three levels, by what each sends. The level shown is worked out from the settings
+// (the weather, and the voice this device really uses), so it can't drift from them, whichever screen changed them.
+//   1 Closed: nothing.  2 Weather only: the town's position.  3 Weather and online voice: also the words it reads.
+function privLevel() { return voiceNow().state === "online" ? 3 : state.settings.weather.on ? 2 : 1; }
+const PRIV_LEVELS = {
+  1: ["🔒", "Closed", () => "No weather. Nothing is sent."],
+  2: ["🌤️", "Weather only", () => "Only your town's position, rounded to about 1 km, goes to Open-Meteo, a free weather service, for the weather and what to wear."],
+  3: ["🗣️", "Weather and online voice", (m) => `Also the words it reads aloud, names included, go to ${m}, for a more natural voice.`],
+};
 function privacyLevel() {
-  const vn = voiceNow(), where = storeWhere();
-  if (vn.state === "online") return { warn: true, head: "Almost private: the online voice sends the words it reads", sub: `The voice runs on ${voiceMaker(vn.v)}'s computers, so what it reads aloud, names included, goes there. Choose the voice on this device below to stop it.` };
-  return { warn: false, head: where === "device" ? "Fully private: nothing about your family leaves this screen" : where === "home" ? "Fully private: your family's data stays in your home" : "Private: your family's data is in your own Google Sheet",
-    sub: where === "sheet" ? "Google keeps it in your account, like your other Drive files. No account, adverts or tracking, and no Star Garden server: we never receive anything."
-      : "No account, adverts or tracking. There's no Star Garden server, so we never receive anything." };
+  const n = privLevel(), where = storeWhere(), w = state.settings.weather, vn = voiceNow();
+  const data = where === "device" ? "Your family's data stays on this screen." : where === "home" ? "Your family's data stays on your home server, in your home." : "Your family's data is in your own Google Sheet, which Google keeps in your account.";
+  const head = n === 3 ? `Weather and online voice: the words it reads go to ${voiceMaker(vn.v)}`
+    : n === 2 ? (w.place ? "Weather only: just your town's position is sent" : "Weather only: nothing is sent until you choose a town")
+    : where === "sheet" ? "Closed: nothing is sent, except to your own Google Sheet" : "Closed: nothing is sent";
+  return { n, warn: n === 3, head, sub: `${data} No account, adverts or tracking. There's no Star Garden server, so we never receive anything.` };
 }
-// the voice choice: the same buttons in the set-up guide and at the top of the Grown-up corner
-function voiceChoice(big) {
-  const vn = voiceNow(), vs = vn.vs;
-  if (vn.state === "off") return `<p class="small">The read-aloud voice is off, so nothing is spoken or sent. Turn it on under Screen and sound.</p>`;
-  if (!vs || !vs.any) return `<p class="small">${vn.state === "wait" ? "The voices are still loading. This screen uses the voices made on the device." : "This browser has no read-aloud voice."}</p>`;
-  if (!vs.online) return `<p class="small">🔒 <b>${esc(vs.local.name)}</b>, made on this device. The words it reads never leave it.</p>`;
-  const opt = (v, val, title, sub) => `<button class="${big ? "wzopt" : "popt"}" data-act="voice-set" data-v="${val}" aria-pressed="${(state.settings.voice === "online") === (val === "online")}"><b>${title}</b><span class="small">${sub}</span></button>`;
-  return `<div class="${big ? "wzopts" : "popts"}">${vs.local
-    ? opt(vs.local, "device", `🔒 On this device: ${esc(vs.local.name)}`, "Private: the words never leave this screen.")
-    : opt(null, "device", "🔇 No voice", "This device has no voice of its own. Sounds still play; nothing is read aloud.")}
-    ${opt(vs.online, "online", `🌐 Online: ${esc(vs.online.name)}`, `Can sound more natural, but the words it reads, names included, go to ${voiceMaker(vs.online)}.`)}</div>`;
+// the level picker: the same buttons in the set-up guide and at the top of the Grown-up corner. The third level only
+// where this browser has online voices (mostly Chrome and Edge on a computer), or it's already chosen.
+function levelChoice(big) {
+  const now = privLevel(), vn = voiceNow(), online = vn.vs && vn.vs.online;
+  const lv = [1, 2, ...(online || now === 3 ? [3] : [])];
+  const cls = big ? "wzopt" : "popt";
+  return `<div class="${big ? "wzopts" : "popts"} plevels" role="group" aria-label="How private">${lv.map((n) => { const [ic, name, d] = PRIV_LEVELS[n];
+      return `<button class="${cls}" data-act="plevel" data-v="${n}" aria-pressed="${now === n}"><b>${ic} ${name}${n === 2 ? ` <span class="ptag ok">Suggested</span>` : ""}</b><span class="small">${d(online ? voiceMaker(online) : vn.v ? voiceMaker(vn.v) : "Google")}</span></button>`; }).join("")}</div>
+    ${online && !vn.vs.local ? `<p class="small">This browser has no voice of its own, so only an online voice can read aloud. With Closed or Weather only, the sounds still play and nothing is read.</p>` : ""}`;
 }
 // the town for the weather, in the set-up guide's privacy step
 function wxTownField() {
@@ -2033,29 +2105,30 @@ function wxTownField() {
         ${wxFound.length ? `<div class="frow">${wxFound.map((p, i) => `<button class="pbtn" data-act="wx-pick" data-i="${i}">${esc(p.label)}</button>`).join("")}</div>` : ""}
         ${notice ? `<p class="small">${esc(notice)}</p>` : ""}`;
 }
-function weatherChoice() {
-  const on = state.settings.weather.on;
-  return `<div class="wzopts">
-    <button class="wzopt" data-act="wx-set" data-v="on" aria-pressed="${on}"><b>⛅ Show the weather</b><span class="small">And what to wear. Sends only your town's position, rounded to about 1 km, to Open-Meteo, a free weather service.</span></button>
-    <button class="wzopt" data-act="wx-set" data-v="off" aria-pressed="${!on}"><b>🚫 No weather</b><span class="small">Nothing is sent.</span></button></div>`;
-}
 // the top of the Grown-up corner: what Star Garden is, then how private this screen is and what it connects to
+let privOpen = false;
 function privacyCard() {
   const lv = privacyLevel(), where = storeWhere(), w = state.settings.weather, vn = voiceNow();
+  const intro = `<div class="pintro"><b>⭐ Star Garden</b> <span class="small">A picture routine chart that helps children build habits, then steps back. Free and open source.</span></div>`;
+  if (!privOpen) return `${intro}<div class="pcard short${lv.warn ? " warn" : ""}"><h3>${lv.warn ? "⚠️" : "🔒"} ${lv.head}</h3><p class="small">${lv.sub}</p>
+    <div class="frow"><button class="pbtn" data-act="priv-open">Change it, or see what's sent</button></div></div>`;
   const tag = (t, ok) => `<span class="ptag${ok ? " ok" : ""}">${t}</span>`;
   const row = (ic, t, d, right) => `<div class="prow"><span aria-hidden="true">${ic}</span><div><b>${t}</b><span class="small">${d}</span></div>${right}</div>`;
-  return `<div class="pintro"><b>⭐ Star Garden</b> <span class="small">A picture routine chart that helps children build habits, then steps back. Free and open source.</span></div>
+  const host = !/^https?:$/.test(location.protocol) ? "where it came from" : /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? "this computer"
+    : where === "home" ? `your home server (${esc(location.host)})` : esc(location.host);
+  const other = state.settings.voice === "online" && vn.state !== "online" && vn.state !== "off" ? " Another screen chose the online voice; this browser has none, so it uses its own." : "";
+  return `${intro}
   <div class="pcard${lv.warn ? " warn" : ""}">
     <h3>${lv.warn ? "⚠️" : "🔒"} ${lv.head}</h3>
     <p class="small">${lv.sub}</p>
+    ${levelChoice(false)}
+    ${w.on && !w.place ? `<p class="small">📍 No town chosen yet, so no weather is fetched. <button class="pbtn" data-act="wx-open">Choose your town</button></p>` : ""}
     ${row("👪", "Your family's data", where === "device" ? "Saved on this screen only." : where === "home" ? "Saved on your home server, on your Wi-Fi." : "Saved in your own Google Sheet.", tag(where === "sheet" ? "Your Google account" : "Private", true))}
-    ${row("⛅", "Weather", w.on ? (w.place ? `Your town's position goes to Open-Meteo, every 30 minutes.` : "On, but no town chosen yet, so nothing is sent.") : "Off: nothing is sent.",
-      `<label class="toggle ptog"><input type="checkbox" data-f="wx-on"${w.on ? " checked" : ""}> ${w.on ? "On" : "Off"}</label>`)}
-    ${row("🗣️", "Voice", vn.state === "online" ? `Online, so the words go to ${voiceMaker(vn.v)}.` : vn.state === "local" ? `${esc(vn.v.name)}, made on this device.` : vn.state === "none" ? "No voice that stays on this device." : vn.state === "off" ? "Off." : "Made on this device.",
+    ${row("⛅", "Weather", w.on ? (w.place ? `${esc(w.place.name)}: its position goes to Open-Meteo every 30 minutes.` : "On, but no town yet, so nothing is sent.") : "Off: nothing is sent.", tag(w.on && w.place ? "Town only" : "Off", true))}
+    ${row("🗣️", "Voice", (vn.state === "online" ? `${esc(vn.v.name)}, online: the words it reads go to ${voiceMaker(vn.v)}.` : vn.state === "local" ? `${esc(vn.v.name)}, made on this device.` : vn.state === "none" ? "No voice of its own on this device, so nothing is read aloud." : vn.state === "off" ? "Off (Screen and sound)." : "Made on this device.") + other,
       tag(vn.state === "online" ? "Online" : "Private", vn.state !== "online"))}
-    ${vn.vs && vn.vs.online ? voiceChoice(false) : ""}
-    ${row("🔄", "Update check", "Once a day, asks where this app came from whether there's a newer version.", tag("Version only", true))}
-    <div class="frow"><button class="pbtn" data-act="priv-more">See every detail</button></div>
+    ${row("🔄", "The app itself", store.kind === "gas" ? "Opened from your Google Sheet's script. It checks for a newer version only when you tap Check for updates." : `Opened and kept up to date from ${host}: once a day it asks there for the newest version number.`, tag("Version only", true))}
+    <div class="frow"><button class="pbtn" data-act="priv-more">See every detail</button><button class="pbtn" data-act="priv-open">Done</button></div>
   </div>`;
 }
 function privacyHtml() {
@@ -2069,7 +2142,7 @@ function privacyHtml() {
     ["⛅", "Weather", wxOn ? `Every 30 minutes, ${home ? "your home server asks" : "this screen asks"} Open-Meteo, a free weather service, for the weather at your town's position, rounded to about 1 km. Finding your town sends the name you type. Nothing about your family goes with either. Turn it off and nothing is sent.`
       : "Off, so nothing is sent. If you turn it on, only your town's position goes to Open-Meteo, a free weather service."],
     ["🗣️", "The voice", vn.state === "off" ? "Off." : vn.state === "online"
-      ? `${esc(vn.v.name)} works online, so the words it reads, names included, go to ${voiceMaker(vn.v)}. You chose it; choose the voice on this device at the top of the Grown-up corner to stop it.`
+      ? `${esc(vn.v.name)} works online, so the words it reads, names included, go to ${voiceMaker(vn.v)}. You chose it; choose Weather only or Closed at the top of the Grown-up corner to stop it.`
       : vn.state === "none" ? "This device has no English voice of its own, and an online one isn't allowed, so nothing is read aloud. The sounds still play."
       : "Made on this device. The words it reads never leave it. Online voices are used only if you choose one."],
     ["🔄", "Updates", store.kind === "gas" ? "Nothing is checked on its own. \"Check for updates\" asks GitHub, only when you tap it."
@@ -2614,7 +2687,7 @@ function renderReward() {
   const M = mode(), g = goalReward(), b = bank(), el = $("#reward");
   if (!g) {
     el.classList.remove("ready");
-    el.innerHTML = `<span class="gift">🛍️</span><div class="meta"><div class="row"><span>The reward shop is empty</span></div><p class="small">A grown-up can add rewards in the grown-up corner.</p></div>`;
+    el.innerHTML = `<span class="gift">🛍️</span><div class="meta"><div class="row"><span>The reward shop is empty</span></div>${askGU("to add rewards")}</div>`;
     return;
   }
   const ready = b >= g.cost;
@@ -2626,6 +2699,7 @@ function renderReward() {
         <span class="rwtitle">🎁 My rewards</span>
         <span class="row"><span>${picOf(g)} ${esc(g.label)}</span><span>${right}</span></span>
         ${progress(b, g.cost, M)}
+        ${ready ? askGU() : ""}
       </span>
       <span class="shopbtn" aria-hidden="true">🛍️</span>
     </button>`;
@@ -2639,7 +2713,7 @@ function renderTeam() {
   const right = ready ? "Ready! 🎉" : M.numbers ? `${j} of ${t.cost} ⭐` : "";
   el.innerHTML = `<button class="rwbtn" data-act="team" aria-label="Family team goal: ${esc(t.label)}">
     <span class="gift">${picOf(t)}</span>
-    <span class="meta"><span class="tag">Team goal · everyone's stars</span><span class="row"><span>${esc(t.label)}</span><span>${right}</span></span>${progress(j, t.cost, M, true)}</span>
+    <span class="meta"><span class="tag">Team goal · everyone's stars</span><span class="row"><span>${esc(t.label)}</span><span>${right}</span></span>${progress(j, t.cost, M, true)}${ready ? askGU() : ""}</span>
     <span class="who" aria-hidden="true">${state.kids.map(avHTML).join("")}</span></button>`;
 }
 /* ---------- learning corner ---------- */
@@ -2881,7 +2955,7 @@ function openDay(k, quiet) {
     ${(r.minus || []).length ? `<p class="small">${r.minus.map((m) => `−1 ⭐ · ${esc(m.why)}`).join("<br>")}</p>` : ""}
     ${parts || `<p>No jobs on this day.</p>`}
     ${dvFix === k ? `<p class="dvfixnote">✏️ <b>Fixing ${esc(dayTitle(k))}.</b> Tap a job ${esc(firstName(kid))} did but didn't tick. Its stars count for that day; tap again to undo.</p><div class="frow"><button class="pbtn primary" data-act="dv-fixdone">Done fixing</button></div>`
-      : canFix(k) ? `<div class="frow"><button class="pbtn" data-act="dv-fix">✏️ Forgot to tick something? (grown-up)</button></div><p class="small">A grown-up can tick missed jobs for the last ${FIX_DAYS} days.</p>`
+      : canFix(k) ? `<div class="frow"><button class="pbtn" data-act="dv-fix">✏️ Forgot to tick something?</button>${askGU()}</div><p class="small">A grown-up can tick missed jobs for the last ${FIX_DAYS} days.</p>`
       : `<p class="small">Looking back only. ${k === todayKey() ? "Tick today's jobs on the main screen." : `Days more than ${FIX_DAYS} days ago can't be changed.`}${k > oldestKey() ? "" : " Older days are kept only as star totals."}</p>`}`;
   open("dayview");
   if (!quiet) say(`${dayTitle(k)}. ${done ? `You did ${done} ${done === 1 ? "job" : "jobs"}${pl ? ` and grew a ${pl === "🌻" ? "sunflower" : pl === "🌷" ? "tulip" : "little sprout"}` : ""}.` : "No jobs done that day."}`);
@@ -2921,8 +2995,9 @@ function openBadges() {
     const on = !!kid.badges[id];
     return `<div class="badge${on ? "" : " no"}"><span class="e">${icon}</span><span class="n">${name}</span>${on ? "" : `<span class="h">${hint}</span>`}</div>`;
   }).join("");
+  $("#bdAsk").innerHTML = got || lv ? askGU("to print a certificate 🖨️") : "";
   open("badges");
-  say(`You are a ${L[2]}! You have ${got} ${got === 1 ? "badge" : "badges"}.${nx ? ` Keep going to grow into a ${nx[2]}.` : ""}`);
+  say(`You are a ${L[2]}! You have ${got} ${got === 1 ? "badge" : "badges"}.${nx ? ` Keep going to grow into a ${nx[2]}.` : ""}${got || lv ? " A grown-up can print you a certificate to colour in." : ""}`);
 }
 function openShop() {
   renderShop(); open("shop");
@@ -2937,9 +3012,9 @@ function renderShop() {
     return `<div class="rw${ready ? " ready" : ""}${mine ? " mine" : ""}">
       ${mine ? `<span class="mytag">My goal</span>` : ""}
       <button class="rwpick" data-act="pick" data-id="${r.id}" aria-pressed="${mine}"><span class="e">${picOf(r)}</span><span class="l">${esc(r.label)}</span><span class="c">⭐ ${r.cost}</span>${progress(b, r.cost, M, true)}</button>
-      ${ready ? `<button class="btn go sm" data-act="getit" data-id="${r.id}">🎁 Get it!</button>` : ""}
+      ${ready ? `<button class="btn go sm" data-act="getit" data-id="${r.id}">🎁 Get it!</button>${askGU()}` : ""}
     </div>`;
-  }).join("") || `<p>Ask a grown-up to add some rewards.</p>`;
+  }).join("") || `<p class="askline">${askGU("to add some rewards")}</p>`;
 }
 function redeem(id) {
   const kid = K(), r = kid.rewards.find((x) => x.id === id);
@@ -2960,6 +3035,7 @@ function redeemTeam() {
 }
 function celebrateReward(r, team) {
   $("#celPrint").hidden = !!team;
+  $("#celAsk").hidden = true;
   $("#celSticker").innerHTML = picOf(r);
   $("#celTitle").textContent = `${r.label}! 🎉`;
   $("#celText").textContent = team ? `Team work! Everyone's ${r.cost} stars did it together.` : `You saved ${r.cost} stars for this. Enjoy it!${jarOn() ? ` Tonight, take ${r.cost} stars out of your jar.` : ""}`;
@@ -3129,6 +3205,7 @@ function celebrateProgress(pr) {
   $("#celSticker").textContent = pr.level ? pr.level[1] : pr.badges[0].icon;
   $("#celTitle").textContent = pr.level ? `You're a ${pr.level[2]}!` : "New badge!";
   $("#celText").textContent = progressNews(pr);
+  $("#celAsk").innerHTML = askGU("to print a certificate 🖨️"); $("#celAsk").hidden = false;
   open("celebrate");
   fanfare();
   burst(innerWidth / 2, innerHeight / 3, 90);
@@ -3144,6 +3221,7 @@ function celebrate(p, st, pr = { badges: [] }) {
   // with the jar reminder on: how many stars go in the jar, tonight or (after the evening) now
   const jn = state.settings.jar.remind ? jarDiff() : 0;
   const jarLine = jn > 0 ? (p === "evening" || allDone ? `Now put ${jn} ${jn === 1 ? "star" : "stars"} in your jar!` : `Tonight you'll put ${jn} ${jn === 1 ? "star" : "stars"} in your jar.`) : "";
+  $("#celAsk").innerHTML = askGU("to print a certificate 🖨️"); $("#celAsk").hidden = !news;
   $("#celText").textContent = (allDone ? `Here's your next sticker, and your flower grew!${plus}` : `Here's your next sticker!${plus}`) + (news ? ` ${news}` : "") + (jarLine ? ` 🫙 ${jarLine}` : "");
   open("celebrate");
   fanfare();
@@ -3173,7 +3251,9 @@ function fmt(ms) { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}
 const OVERLAYS = ["celebrate", "timer", "learnbig", "book", "badges", "dayview", "shop", "gate", "parent", "welcome", "join", "who", "code"];
 function open(id) { OVERLAYS.forEach((o) => ($("#" + o).hidden = o !== id)); }
 function closeAll() {
+  privOpen = false; // the privacy card opens short again next time
   if ($("#celPrint")) $("#celPrint").hidden = true;
+  if ($("#celAsk")) $("#celAsk").hidden = true;
   OVERLAYS.forEach((o) => ($("#" + o).hidden = true));
   closePicker(); wz = null;
   clearInterval(tmTimer); tmTimer = null; pendingConfirm = null; notice = ""; gateThen = null; dvFix = null;
@@ -3356,6 +3436,7 @@ function renderParent() {
     ${privacyCard()}
     <p class="sync" id="syncNote">${syncText()}</p>
     ${backupNudge()}
+    ${settleHtml()}
     ${updateReady() ? `<div class="bknudge"><b>✨ Ready to update: ${behindText(upd.here)}</b><p class="small">Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
     ${holidayHtml()}
     ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
@@ -3379,11 +3460,14 @@ function renderParent() {
       <div class="frow"><button class="pbtn" data-act="wz-again">🧭 Open the set-up guide</button></div>
     </section>
     <section class="psec" ${fold("review", "How the week went", "Each job, day by day, and habits learned")}>${reviewHtml(kid)}</section>
-    <section class="psec" ${fold("age", "Age and learning", `${AGES[kid.age].label} · ${AGES[kid.age].name}${learnOn(kid) ? ` · ${nowLearn(kid).lv.name}` : kid.age === "tiny" ? " · Learn with me from age 4" : ""}`)}>
+    <section class="psec" ${fold("age", "Age and learning", `${AGES[kid.age].label} · ${AGES[kid.age].name} · ${ACCENTS[accent()][0]} English${learnOn(kid) ? ` · ${nowLearn(kid).lv.name}` : kid.age === "tiny" ? " · Learn with me from age 4" : ""}`)}>
       <h3>Age and learning</h3>
       <p class="small">The age sets how the jobs, the stars and Learn with me look for ${esc(firstName())}. Pick the one that fits ${esc(firstName())} now; it doesn't have to match the birthday.</p>
       <div class="ages">${Object.entries(AGES).map(([k, a]) => `<button class="age" data-act="age" data-v="${k}" aria-pressed="${kid.age === k}"><b>${a.label} · ${a.name}</b><span>${a.desc}</span>${s.learn.on ? `<span class="al">${learnLine(k)}</span>` : ""}</button>`).join("")}</div>
       ${ageBox(kid)}
+      <h3 class="psub">🗣️ Which English</h3>
+      <p class="small">For the voice, and for the sounds, words and spelling in Learn with me. The voice is the whole app's.</p>
+      ${accentChoice(false)}
       <h3 class="psub">📚 Learn with me</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4, for every child)</label>
       ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = spelling() === "uk"; return `
@@ -3397,8 +3481,7 @@ function renderParent() {
       <label class="toggle"><input type="checkbox" data-f="learn-num"${m.num === false ? "" : " checked"}> Show a number to count too</label>
       ${!n.lv.letters ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word under the letter: one made only of the letters ${nm} has met so far, or until there are enough of those, one with the letter of the day in it</label>`}
       <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
-      <div class="frow">${accentField()}</div>
-      <p class="small">${accent() === "in" ? "Indian: British sounds, spelling and words (maths, chips), as most Indian schools teach, in the order s, a, t, p…, read by an Indian English voice if this device has one (otherwise a British one)." : uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
+      <p class="small">${accent() === "in" ? "Indian: British sounds, spelling and words (maths, chips), as most Indian schools teach, in the order s, a, t, p…, read by an Indian English voice if this device has one (otherwise a British one)." : uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."}</p>
       <h3 class="psub">In the mix</h3>
       <p class="small">The levels follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} goes through the ticked ones in this order, and can tap ➜ to go on whenever they like. Untick a level ${nm} has got, and tick it again later to bring it back for practice.</p>
       <div class="mixl">${LEARN_LEVELS.map((x) => { const on = mixOf(kid).includes(x.id); return `<label class="toggle"><input type="checkbox" data-f="learn-mix" data-v="${x.id}"${on ? " checked" : ""}> <span><b>${x.name}</b> <span class="small">(${x.ages})</span>${x === n.lv ? ` <span class="now">${nm} is here</span>` : ""}<br><span class="small">${levelHelp(x, uk)}</span></span></label>`; }).join("")}</div>
@@ -3456,7 +3539,7 @@ function renderParent() {
         <label class="field" style="max-width:150px">In the jar now<input type="number" min="0" max="9999" data-f="jar-count" data-id="${k.id}" value="${inJar}"></label>
         <button class="pbtn" data-act="jar-match" data-id="${k.id}">It matches now</button></div>`; }).join("") : ""}
     </section>
-    <section class="psec" ${fold("print", "🖨️ Print", "A chart for the fridge, and reward tickets")}>
+    <section class="psec" ${fold("print", "🖨️ Print", "A chart for the fridge, reward tickets and certificates")}>
       <h3>🖨️ Print</h3>
       <div class="frow">
         <button class="pbtn" data-act="print-chart" data-v="this">This week's chart for ${esc(firstName())}</button>
@@ -3464,6 +3547,7 @@ function renderParent() {
         ${state.kids.length > 1 ? `<button class="pbtn" data-act="print-chart" data-v="all">This week, every child</button>` : ""}
       </div>
       <p class="small">A chart for the fridge with ${esc(firstName())}'s name, photo and colour${AGES[K().age].reward ? " and the reward they're saving for" : ""}: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files).</p>
+      ${certList(kid)}
     </section>
     <section class="psec" ${fold("bonus", `Bonus stars${s.takeback.on ? " and take-backs" : ""}`, "Extra stars for being kind, brave or helpful")}>
       <h3>Bonus stars${s.takeback.on ? " and take-backs" : ""}</h3>
@@ -3529,6 +3613,7 @@ function renderParent() {
     <section class="psec" ${fold("weather", "Weather", (s.weather.on ? (s.weather.place ? `📍 ${s.weather.place.name}` : "On, but no town yet") : "Off"))}>
       <h3>Weather</h3>
       <label class="toggle"><input type="checkbox" data-f="wx-on"${s.weather.on ? " checked" : ""}> Show today's weather at the top</label>
+      <p class="small">This is part of how private the screen is, shown at the top of the Grown-up corner.</p>
       ${s.weather.on ? `<p class="small">${s.weather.place ? `📍 ${esc(s.weather.place.name)}` : "Choose your town and the main screen shows today's weather, how warm it feels and what to wear."}</p>
       <div class="frow" style="align-items:flex-end">
         <label class="field" style="flex:2 1 200px">${s.weather.place ? "Change town" : "Town or city"}<input id="pWxQ" value="${esc(wxQuery)}" maxlength="60" autocomplete="off" enterkeyhint="search"></label>
@@ -3616,7 +3701,7 @@ function groupParent(box) {
   const more = secs.filter((e) => !EVERYDAY.includes(e.dataset.fold) && e.dataset.fold !== "holiday").sort((a, b) => at(a) - at(b));
   if (!more.length) return;
   const open = pMore || more.some((e) => pOpen.has(e.dataset.fold));
-  box.insertAdjacentHTML("beforeend", `<button class="pmore" data-act="pmore" aria-expanded="${open}"><span><b>⚙️ More settings</b><small>Age and learning, your week, weather, screen and sound, printing, saving and backups, privacy</small></span><span aria-hidden="true">${open ? "▴" : "▾"}</span></button><div class="pmorebox"${open ? "" : " hidden"}></div>`);
+  box.insertAdjacentHTML("beforeend", `<button class="pmore" data-act="pmore" aria-expanded="${open}"><span><b>⚙️ More settings</b><small>Age, English and learning, your week, weather, screen and sound, printing, saving and backups, privacy</small></span><span aria-hidden="true">${open ? "▴" : "▾"}</span></button><div class="pmorebox"${open ? "" : " hidden"}></div>`);
   const mb = box.lastElementChild;
   more.forEach((e) => mb.appendChild(e));
 }
@@ -3706,7 +3791,12 @@ function reviewHtml(kid) {
   if (reviewBack === 0) for (const h of habitReady(kid)) notes.push(`🎓 "${esc(h.t.label)}" was done on ${h.done} of ${h.due} days in the last three weeks. It may be a habit now: it can stay on the list without stars. <button class="pbtn" data-act="habit" data-id="${h.t.id}">🎓 Habit learned</button>`);
   if (usedDays && useAll / usedDays > 10) notes.push(`⏱ About ${Math.round(useAll / usedDays)} minutes a day on the screen. The jobs need only a minute or two; for more than that, try turning off "Learn with me", using the printed chart for a while, or doing the jobs together with the screen out of reach.`);
   if (given.length) notes.push(`Rewards given: ${given.map((c) => esc(c.label)).join(", ")}.`);
-  if (badges.length) notes.push(`New badges: ${badges.map(([, ic, nm]) => `${ic} ${nm}`).join(", ")}.`);
+  const lvUp = Object.entries(kid.lvlAt || {}).filter(([, k]) => k >= keys[0] && k <= keys[6]).map(([i]) => +i);
+  const cert = (v, what) => `<button class="pbtn" style="padding:2px 8px" data-act="print-cert" data-kid="${kid.id}" data-v="${v}" aria-label="Print a certificate for ${what}">🖨️</button>`;
+  const day = (k) => nice(k, { weekday: "long" });
+  if (badges.length || lvUp.length) notes.push(`🏅 New this week: ${[
+    ...lvUp.map((i) => `${LEVELS[i][1]} grew into a ${LEVELS[i][2]} (${day(kid.lvlAt[i])}) ${cert("l:" + i, LEVELS[i][2])}`),
+    ...badges.map(([id, ic, nm]) => `${ic} ${nm}, ${BADGE_FOR[id]} (${day(kid.badges[id])}) ${cert("b:" + id, nm)}`)].join("; ")}. Saying what ${esc(firstName(kid))} did to earn it matters more than the badge. 🖨️ prints a certificate to colour in.`);
 
   const cell = (c) => c === "yes" ? `<td class="c yes" aria-label="done">✓</td>` : c === "no" ? `<td class="c no" aria-label="not done">·</td>` : c === "today" ? `<td class="c today" aria-label="due today">○</td>` : `<td class="c"></td>`;
   return `${head}
@@ -4005,6 +4095,15 @@ function chartHtml(kid, dates) {
     <footer><span>Tick a box, or add a sticker, when a job is done.${jarOn(kid) ? " Every evening, put the day's stars in the jar; after a reward, take its stars out." : ""}</span><span class="brand">🌻 Star Garden</span></footer>
   </section>`;
 }
+// the Print section's certificates: each garden level and badge this child has earned
+function certList(kid) {
+  const top = Math.max(kid.lvl || 0, levelOf(kid)), got = BADGES.filter(([id]) => kid.badges[id]);
+  const btn = (v, label) => `<button class="libitem" data-act="print-cert" data-kid="${kid.id}" data-v="${v}">🖨️ ${label}</button>`;
+  return `<h3 class="psub">🏅 Certificates to colour in</h3>
+    <p class="small">For a badge or garden level ${esc(firstName(kid))} has earned: their name, what they did and the date, drawn in outline for them to colour in, with a line for you to sign. Black lines on white, so it uses little ink. When ${esc(firstName(kid))} earns one, the screen tells them to ask you.</p>
+    ${top || got.length ? `<div class="libitems">${LEVELS.slice(1, top + 1).map((L, i) => btn("l:" + (i + 1), `${L[1]} ${L[2]}`)).join("")}${got.map(([id, ic, nm]) => btn("b:" + id, `${ic} ${nm}`)).join("")}</div>`
+      : `<p class="small">Nothing earned yet: the first badge comes with the first job.</p>`}`;
+}
 function printCharts(kids, next) {
   const dates = weekDates(next);
   printDoc(PRINT_CSS + kids.map((k) => chartHtml(k, dates)).join(""), true);
@@ -4019,6 +4118,34 @@ function ticketHtml(kid, r, when) {
     <p class="cost">Earned with ${r.cost ?? r.stars} ⭐ · ${new Date(when).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
     ${jarOn(kid) ? `<p class="pjarline">🫙 Take ${r.cost ?? r.stars} stars out of the jar tonight.</p>` : ""}
     <p class="pnote">Give this ticket back when you have your reward!</p>
+  </section>`;
+}
+// A certificate to colour in: outline letters, an outline star and a border of stars and flowers, in dark lines
+// on white, so it costs little ink and a child has something to colour. A line for the grown-up to sign.
+const starD = (cx, cy, R, r = R * 0.45) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r : R; return `${i ? "L" : "M"}${(cx + q * Math.cos(a)).toFixed(1)} ${(cy + q * Math.sin(a)).toFixed(1)}`; }).join("") + "Z";
+const flowerSvg = (cx, cy, R) => Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return `<circle cx="${(cx + R * 0.55 * Math.cos(a)).toFixed(1)}" cy="${(cy + R * 0.55 * Math.sin(a)).toFixed(1)}" r="${(R * 0.42).toFixed(1)}"/>`; }).join("") + `<circle cx="${cx}" cy="${cy}" r="${(R * 0.32).toFixed(1)}"/>`;
+function certHtml(kid, v) {
+  const [kind, id] = String(v).split(":"), nice = (k) => new Date(k + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  let icon, title, what, why, when;
+  if (kind === "l") { const L = LEVELS[+id] || LEVELS[1]; icon = L[1]; title = L[2]; what = "grew a star garden into a"; why = "by doing their jobs, day after day"; when = (kid.lvlAt || {})[id]; }
+  else { const B = BADGES.find((x) => x[0] === id) || BADGES[0]; icon = B[1]; title = B[2]; what = "earned the badge"; why = BADGE_FOR[B[0]]; when = kid.badges[B[0]]; }
+  const deco = [];
+  for (let i = 0; i < 8; i++) { const x = 18 + i * 22.3; deco.push(i % 2 ? flowerSvg(x, 13, 6) : `<path d="${starD(x, 13, 6.5)}"/>`, i % 2 ? `<path d="${starD(x, 262, 6.5)}"/>` : flowerSvg(x, 262, 6)); }
+  for (let i = 1; i < 7; i++) { const y = 13 + i * 35.6; deco.push(i % 2 ? flowerSvg(13, y, 5.5) : `<path d="${starD(13, y, 6)}"/>`, i % 2 ? `<path d="${starD(179, y, 6)}"/>` : flowerSvg(179, y, 5.5)); }
+  const rays = Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8; return `<line x1="${(50 + 33 * Math.cos(a)).toFixed(1)}" y1="${(50 + 33 * Math.sin(a)).toFixed(1)}" x2="${(50 + 45 * Math.cos(a)).toFixed(1)}" y2="${(50 + 45 * Math.sin(a)).toFixed(1)}"/>`; }).join("");
+  return `<section class="pcert">
+    <svg class="cframe" viewBox="0 0 192 275" aria-hidden="true"><rect x="2" y="2" width="188" height="271" rx="9"/><rect x="25" y="25" width="142" height="225" rx="5" stroke-dasharray="2 2.2"/>${deco.join("")}</svg>
+    <div class="cin">
+      <p class="ck">🌻 Star Garden certificate</p>
+      <p class="cto">This is to say that</p>
+      <h1 class="cout cname">${esc(firstName(kid))}</h1>
+      <p class="cto">${what}</p>
+      <div class="cbig"><svg viewBox="0 0 100 100" aria-hidden="true">${rays}<path d="${starD(50, 53, 32, 17)}"/></svg><span>${icon}</span></div>
+      <h2 class="cout ctitle">${esc(title)}</h2>
+      <p class="cwhy">${esc(why)}</p>
+      <div class="csign"><span><b>${when ? esc(nice(when)) : "&nbsp;"}</b>Date</span><span><b>&nbsp;</b>Signed</span></div>
+      <p class="cnote">✏️ Colour me in!</p>
+    </div>
   </section>`;
 }
 const PRINT_CSS = `<style>
@@ -4048,6 +4175,22 @@ const PRINT_CSS = `<style>
   .pchart { break-inside: avoid; }
   .pchart footer { display: flex; gap: 4mm; margin-top: 2mm; font-size: 9.5pt; font-weight: 700; color: #5E6A86; }
   .pchart .brand { margin-left: auto; font-weight: 800; white-space: nowrap; }
+  .pcert { position: relative; width: 192mm; height: 275mm; margin: 0 auto; break-inside: avoid; }
+  .pcert .cframe { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; stroke: #26314A; stroke-width: 0.7; }
+  .pcert .cin { position: absolute; inset: 30mm 30mm 28mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .pcert .ck { margin: 0; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 11pt; color: #5E6A86; }
+  .pcert .cto { margin: 5mm 0 1mm; font-size: 15pt; font-weight: 700; }
+  .pcert .cout { font-family: Fredoka, sans-serif; font-weight: 700; color: #fff; -webkit-text-stroke: 1.1mm #26314A; paint-order: stroke fill; margin: 0; line-height: 1.05; overflow-wrap: anywhere; }
+  .pcert .cname { font-size: 64pt; }
+  .pcert .cbig { position: relative; width: 88mm; height: 88mm; margin: 2mm 0; }
+  .pcert .cbig svg { width: 100%; height: 100%; fill: #fff; stroke: #26314A; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+  .pcert .cbig span { position: absolute; left: 0; right: 0; top: 38%; font-size: 46pt; line-height: 1; }
+  .pcert .ctitle { font-size: 46pt; }
+  .pcert .cwhy { margin: 3mm 0 0; font-size: 15pt; font-weight: 700; }
+  .pcert .csign { margin-top: auto; width: 100%; display: flex; gap: 12mm; }
+  .pcert .csign span { flex: 1; font-size: 10pt; font-weight: 700; color: #5E6A86; }
+  .pcert .csign b { display: block; border-bottom: 0.4mm solid #26314A; font-size: 13pt; color: #26314A; padding-bottom: 1mm; margin-bottom: 1mm; min-height: 6mm; }
+  .pcert .cnote { margin: 4mm 0 0; font-size: 11pt; font-weight: 800; color: #5E6A86; }
   .pticket { width: 140mm; margin: 8mm auto; border: 1.2mm dashed var(--deep); border-radius: 8mm; background: var(--tint); padding: 8mm; text-align: center; }
   .pticket .kind { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 11pt; margin: 0; color: var(--deep); }
   .pticket .pbig { font-size: 64pt; line-height: 1.1; margin: 3mm 0; } .pticket .pbig img { width: 40mm; height: 40mm; border-radius: 6mm; object-fit: cover; }
@@ -4080,6 +4223,7 @@ function renderCode(shake) {
   const four = [kid.code, ...others].sort(() => Math.random() - 0.5);
   $("#codeBody").innerHTML = `<div class="wzlogo" style="font-size:56px">${avHTML(kid)}</div><h2 id="codeTitle">${esc(firstName(kid))}, tap your secret picture</h2>
     <div class="codegrid${shake ? " shake" : ""}">${four.map((c) => `<button data-act="code-pick" data-v="${c}" aria-label="${esc(PIC_WORDS.get(c) || c)}">${c}</button>`).join("")}</div>
+    <p class="askline">Forgot it? ${askGU()}</p>
     <button class="btn" data-act="close">Back</button>`;
 }
 
@@ -4241,11 +4385,11 @@ function renderWelcome(top) {
       <li><span>🔒</span><div><b>The Grown-up corner</b>Tap the lock at the top and answer a quick sum to change anything later. Children can't get in.</div></li>
     </ul>
     <div class="wzopts wzways">
-      <button class="wzopt" data-act="wz-quick"><b>⚡ Quick start, about a minute</b><span class="small">Your children's names and birthdays, and two privacy choices. Jobs, rewards and times start from the suggestions for each age. Change any of it later.</span></button>
+      <button class="wzopt" data-act="wz-quick"><b>⚡ Quick start, about a minute</b><span class="small">Your children's names and birthdays, how private this screen should be, and which English. Jobs, rewards and times start from the suggestions for each age. Change any of it later.</span></button>
       <button class="wzopt" data-act="wz-steps"><b>🧭 Step by step, about 3 minutes</b><span class="small">Go through each part below: where it's saved, privacy, children, jobs, rewards and your week.</span></button>
     </div>
     <section class="psec"><h3>Step by step</h3>
-      <ol class="wzplan">${steps.slice(1, -1).map((w) => `<li>${{ Saving: "Where your data is saved", Privacy: "Privacy: the weather and the voice", Children: "Your children: names, birthdays, pictures", Jobs: "Jobs: start from suggestions for each age", Rewards: "Rewards: what the stars buy", "Your week": "Your week: school days, times, wall tablet" }[w]}</li>`).join("")}</ol>
+      <ol class="wzplan">${steps.slice(1, -1).map((w) => `<li>${{ Saving: "Where your data is saved", Privacy: "Privacy and English: what this screen may use the internet for, and which English", Children: "Your children: names, birthdays, pictures", Jobs: "Jobs: start from suggestions for each age", Rewards: "Rewards: what the stars buy", "Your week": "Your week: school days, times, wall tablet" }[w]}</li>`).join("")}</ol>
       ${store.kind === "device" ? "" : `<p class="small">✅ ${esc(syncText())}</p>`}</section>`;
   else if (step === "Saving") {
     const cfg = sheetCfg();
@@ -4263,10 +4407,11 @@ function renderWelcome(top) {
           <div class="frow"><button class="pbtn primary" data-act="wz-connect">Connect and check</button></div></div>
       </div>`;
   } else if (step === "Privacy") {
-    body = `<h2 id="wzTitle">What this screen connects to</h2>
-      <p>Your children's names, photos and stars never go to Star Garden: there's no Star Garden server, no account and no tracking. Only two things can use the internet, and you choose. You can change both later, at the top of the Grown-up corner.</p>
-      <section class="psec"><h3>Weather and what to wear</h3>${weatherChoice()}${state.settings.weather.on ? `<div class="wztown">${wxTownField()}</div>` : ""}</section>
-      <section class="psec"><h3>The read-aloud voice</h3>${voiceChoice(true)}</section>`;
+    body = `<h2 id="wzTitle">How private should this screen be?</h2>
+      <p>Your children's names, photos and stars never go to Star Garden: there's no Star Garden server, no account and no tracking. Choose what this screen may use the internet for. You can change it later, at the top of the Grown-up corner.</p>
+      ${levelChoice(true)}
+      ${state.settings.weather.on ? `<section class="psec wztown"><h3>Your town, for the weather</h3>${wxTownField()}</section>` : ""}
+      <section class="psec"><h3>Which English?</h3><p class="small">For the voice, and the sounds and words in Learn with me.</p>${accentChoice(true)}</section>`;
   } else if (step === "Children") {
     const a = ageOf(kid);
     body = `<h2 id="wzTitle">Who is Star Garden for?</h2>
@@ -4341,10 +4486,6 @@ function renderWelcome(top) {
         </div>
         <p class="small">The screen moves to the right part of the day on its own.</p>
       </section>
-      ${s.learn.on ? `<section class="psec"><h3>Learning to read</h3>
-        <p class="small">Learn with me teaches letters, their sounds and first words, the way ${ACCENTS[accent()][2]} schools do. It follows your town${s.weather.place ? "" : ", or this device until you choose one"}; change it here, or any time in the Grown-up corner → Age and learning.</p>
-        <div class="frow">${accentField()}</div>
-      </section>` : ""}
       <section class="psec"><h3>This screen</h3>
         <label class="toggle"><input type="checkbox" data-f="wall"${s.wall.on ? " checked" : ""}> It's a tablet on the wall</label>
         <p class="small">Keeps the screen awake in the day, goes back to the main view after a minute, and shows a calm sleep screen from ${fmtTime(s.wall.sleep)} at night to ${fmtTime(s.wall.wake)} in the morning (change the hours in the Grown-up corner).</p>
@@ -4358,10 +4499,11 @@ function renderWelcome(top) {
           return `<li><span>${avHTML(k)}</span><div><b>${esc(firstName(k))} · ${esc(km.label)}</b>${n} ${n === 1 ? "job" : "jobs"} today${g && km.reward ? `, saving for ${esc(g.label)} (${g.cost} ⭐)` : ""}.</div></li>`; }).join("")}
         ${many ? `<li><span>👆</span><div><b>Switching children</b>The main screen shows each child's face at the top. Tapping a face shows that child's jobs, stars and rewards. Each screen remembers who used it last.</div></li>` : ""}
         ${wz.quick ? `<li><span>✨</span><div><b>Ready-made for each age</b>Jobs, rewards, school days and times are the suggestions for each child's age. Change them any time in the Grown-up corner, or run the set-up guide again from there.</div></li>` : ""}
+        <li><span>🌱</span><div><b>Try it as it is for a week</b>No need to get it perfect tonight. After a few days, the Grown-up corner points out any job that hasn't been ticked, to keep or remove. Photos of ${many ? "your children's" : `${esc(name)}'s`} own things (a toothbrush, a bag) can wait too: add them as they come up.</div></li>
         <li><span>🔒</span><div><b>Change anything later</b>Tap the lock at the top and answer the sum. The Grown-up corner has timers, clock times, bonus stars, a weekly review, backups, more children and this guide.</div></li>
-        <li><span>💾</span><div><b>${store.kind === "device" ? "Saved on this device only" : "Saved and shared"}</b>${store.kind === "device" ? "Connect a Google Sheet or a home server any time in the Grown-up corner → Saving and backup, so phones can share it." : esc(syncText())}</div></li>
+        <li><span>💾</span><div><b>${store.kind === "device" ? "Saved on this device only" : "Saved and shared"}</b>${store.kind === "device" ? "One screen the children see every day is all Star Garden needs. To share it with phones too, connect a Google Sheet or a home server any time in the Grown-up corner → Saving and backup." : esc(syncText())}</div></li>
       </ul>
-      ${join ? `<div class="joinbox">${qrSVG(join)}<div><b>📱 Open it on your phone too</b><p class="small">Scan this with the phone's camera to open the same Star Garden there.${store.kind === "gas" ? " Sign in to the same Google account on the phone." : ""} It's also in the Grown-up corner → Saving and backup.</p></div></div>` : ""}`;
+      ${join ? `<div class="joinbox">${qrSVG(join)}<div><b>📱 On your phone too, if you like</b><p class="small">Scan this with the phone's camera to open the same Star Garden there.${store.kind === "gas" ? " Sign in to the same Google account on the phone." : ""} It's also in the Grown-up corner → Saving and backup.</p></div></div>` : ""}`;
   }
   const left = st === 0 && homeFirst() ? `<button class="pbtn" data-act="wz-here">Set it up here instead</button>`
     : st === 0 ? `<button class="pbtn" data-act="wz-skip">Skip for now</button>`
@@ -4488,7 +4630,7 @@ document.addEventListener("click", async (e) => {
     case "wz-newadd": {
       const label = ($("#wzNew").value || "").trim().slice(0, 40);
       if (!label) { $("#wzNew").focus(); break; }
-      rawTasks(b.dataset.part).push({ id: uid(), icon: bestPic(label) || "⭐", label });
+      rawTasks(b.dataset.part).push({ id: uid(), icon: bestPic(label) || "⭐", label, since: todayKey() });
       save(); renderWelcome(); render(); $("#wzNew")?.focus(); break;
     }
     case "wz-suggest": pendingConfirm = "wzset"; renderWelcome(); break;
@@ -4661,10 +4803,16 @@ document.addEventListener("click", async (e) => {
         { maximumAge: 3600e3, timeout: 15000 });
       break;
     case "wx-unit": state.settings.weather.unit = b.dataset.v; save(); renderParent(); renderWeather(); break;
-    case "wx-set": state.settings.weather.on = b.dataset.v === "on"; save(); renderParent(); loadWeather(true); break;
-    // the chosen voice says a line, so the grown-up hears what they picked
-    case "voice-set": state.settings.voice = b.dataset.v === "online" ? "online" : "device"; voicePick = undefined; save(); renderParent();
-      say(bestVoice() ? "Hello! This is the voice Star Garden will use." : ""); break;
+    // a privacy level sets the weather and the voice together; a new voice says a line, so the grown-up hears it
+    case "priv-open": privOpen = !privOpen; renderParent(); break;
+    case "accent-set": state.settings.learn.accent = b.dataset.v === "auto" ? null : b.dataset.v; voicePick = undefined; save(); renderParent(); render(); break;
+    case "plevel": {
+      const n = Number(b.dataset.v), s = state.settings, was = s.voice;
+      s.weather.on = n >= 2; s.voice = n === 3 ? "online" : "device"; voicePick = undefined; save(); renderParent(); loadWeather(true);
+      if (s.voice !== was) say(bestVoice() ? "Hello! This is the voice Star Garden will use." : "");
+      break;
+    }
+    case "wx-open": { pMore = true; pOpen.add("weather"); renderParent(); const sec = $('#pBody [data-fold="weather"]'); if (sec) sec.scrollIntoView({ block: "start", behavior: "smooth" }); setTimeout(() => $("#pWxQ")?.focus(), 400); break; }
     case "pmore": pMore = !(b.getAttribute("aria-expanded") === "true"); if (!pMore) [...document.querySelectorAll("#pBody .pmorebox [data-fold]")].forEach((e) => pOpen.delete(e.dataset.fold)); renderParent(); break;
     case "priv-more": { pMore = true; pOpen.add("privacy"); renderParent(); const sec = $('#pBody [data-fold="privacy"]'); if (sec) sec.scrollIntoView({ block: "start", behavior: "smooth" }); break; }
     case "wx": {
@@ -4696,8 +4844,14 @@ document.addEventListener("click", async (e) => {
     case "ptab": parentTab = b.dataset.part; renderParent(); break;
     case "tup": moveTask(id, -1); break;
     case "tdown": moveTask(id, 1); break;
+    case "settle-keep": case "settle-rm": {
+      const k = state.kids.find((x) => x.id === b.dataset.kid);
+      for (const p of PARTS) { const list = (k && k.parts[p.id]) || [], t = list.find((x) => x.id === b.dataset.id); if (!t) continue;
+        if (b.dataset.act === "settle-keep") t.kept = todayKey(); else k.parts[p.id] = list.filter((x) => x !== t); }
+      save(); renderParent(); render(); break;
+    }
     case "tdel": kid.parts[parentTab] = rawTasks(parentTab).filter((t) => t.id !== id); save(); renderParent(); render(); break;
-    case "tadd": rawTasks(parentTab).push({ id: uid(), icon: "⭐", label: "New job", ...(jobDay == null ? {} : { days: [jobDay] }) }); save(); renderParent(); render(); break;
+    case "tadd": rawTasks(parentTab).push({ id: uid(), icon: "⭐", label: "New job", since: todayKey(), ...(jobDay == null ? {} : { days: [jobDay] }) }); save(); renderParent(); render(); break;
     case "jar-done": {
       const n = jarDiff();
       kid.jar = { count: bank(kid), at: Date.now() };
@@ -4708,6 +4862,7 @@ document.addEventListener("click", async (e) => {
     }
     case "jar-say": { const n = jarDiff(); if (n) say(jarWords(n).replace(/\bmy\b/g, "your") + "." + (n > 0 ? countAloud(n) : "")); break; }
     case "jar-match": { const k = state.kids.find((x) => x.id === id); if (k) { k.jar = { count: bank(k), at: Date.now() }; save(); render(); renderParent(); } break; }
+    case "print-cert": { const k = state.kids.find((x) => x.id === b.dataset.kid) || kid; printDoc(PRINT_CSS + certHtml(k, b.dataset.v)); break; }
     case "print-chart": printCharts(b.dataset.v === "all" ? state.kids : [kid], b.dataset.v === "next"); break;
     case "print-ticket": { const r = kid.rewards.find((x) => x.id === id); if (r) printDoc(PRINT_CSS + ticketHtml(kid, r, Date.now())); break; }
     case "print-claim": { const c = (kid.claims || []).find((x) => String(x.at) === b.dataset.at); if (c) printDoc(PRINT_CSS + ticketHtml(kid, { label: c.label, stars: c.stars, icon: (kid.rewards.find((r) => r.label === c.label) || { icon: "🎁" }).icon }, c.at)); break; }
@@ -4763,7 +4918,7 @@ document.addEventListener("click", async (e) => {
       const [icon, label, x] = LIB[b.dataset.c][1][b.dataset.i];
       const where = PARTS.find((p) => rawTasks(p.id).some((t) => t.label === label));
       if (where) kid.parts[where.id] = rawTasks(where.id).filter((t) => t.label !== label);
-      else rawTasks(parentTab).push({ id: uid(), icon, label, ...clone(x || {}), ...(jobDay == null ? {} : { days: [jobDay] }) });
+      else rawTasks(parentTab).push({ id: uid(), icon, label, since: todayKey(), ...clone(x || {}), ...(jobDay == null ? {} : { days: [jobDay] }) });
       save(); renderParent(); render(); break;
     }
     case "school": {
@@ -4891,7 +5046,6 @@ document.addEventListener("input", (e) => {
   }
   else if (f === "learn-on") { s.learn.on = el.checked; save(); renderParent(); render(); return; }
   else if (f === "learn-bigview") { s.learn.big = el.checked; save(); renderParent(); render(); return; }
-  else if (f === "learn-accent") { s.learn.accent = el.value || null; voicePick = undefined; save(); renderParent(); render(); return; }
   else if (f === "learn-mix") {
     // the levels a child goes round: untick one that's done, tick it again to bring it back
     const k = K(), all = LEARN_LEVELS.map((l) => l.id), mix = new Set(mixOf(k));
