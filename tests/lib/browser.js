@@ -74,7 +74,8 @@ async function launch() {
     if (userAgent) await s("Emulation.setUserAgentOverride", { userAgent });
     // speech is collected instead of spoken, so tests can check what a child would hear
     await s("Page.addScriptToEvaluateOnNewDocument", { source: `window.__said = []; window.__clips = [];
-      if (window.speechSynthesis) { speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onstart && u.onstart(), 0); }; }` });
+      // the same voices on every machine: none listed, so the browser's default speaks (tests that need voices set their own)
+      if (window.speechSynthesis) { speechSynthesis.getVoices = () => []; speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onstart && u.onstart(), 0); }; }` });
     const errors = [];
     handlers.add((d) => { if (d.sessionId === sessionId && d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text); });
     const page = {
