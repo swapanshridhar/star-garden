@@ -21,6 +21,11 @@
   <a href="#get-started">other ways</a>
 </p>
 
+<p align="center">
+  Tried it? Feedback is welcome: <a href="https://github.com/swapanshridhar/star-garden/issues/new">open an issue</a>
+  to say what worked for your family and what didn't.
+</p>
+
 Children tap a picture when they finish a job, hear it cheered aloud, earn stars and stickers, and grow a flower
 for every good day. You choose the jobs and the rewards. It runs in the browser on any phone, tablet or laptop,
 and installs like an app. To share it between screens, connect your own Google Sheet or a computer at home. No
