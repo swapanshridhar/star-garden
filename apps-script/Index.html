@@ -687,7 +687,6 @@ a.pbtn.primary { color: var(--paper); }
 .pbtn.primary { background: var(--ink); color: var(--paper); }
 .pbtn.danger { border-color: var(--berry); color: var(--berry); }
 .pbtn[disabled] { opacity: .4; cursor: not-allowed; }
-.pbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .toggle { display: flex; align-items: center; gap: 8px; font-weight: 800; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--leaf); }
 .confirm { background: var(--sun-soft); border: 2px solid var(--sun); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -3331,10 +3330,7 @@ function renderParent() {
         <button class="pbtn" data-act="print-chart" data-v="next">Next week's</button>
         ${state.kids.length > 1 ? `<button class="pbtn" data-act="print-chart" data-v="all">This week, every child</button>` : ""}
       </div>
-      <div class="frow" role="group" aria-label="Print in" style="align-items:center"><span class="small"><b>Print in</b></span>
-        <button class="pbtn" data-act="print-bw" data-v="" aria-pressed="${!printBW()}">🎨 Colour</button>
-        <button class="pbtn" data-act="print-bw" data-v="1" aria-pressed="${printBW()}">⚫ Black and white</button></div>
-      <p class="small">A chart for the fridge with ${esc(firstName())}'s name, photo and colour${AGES[K().age].reward ? " and the reward they're saving for" : ""}: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. Black and white saves colour ink, for this screen's prints. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files). Still coming out grey? The print screen or the printer is set to black and white: look for Colour there.</p>
+      <p class="small">A chart for the fridge with ${esc(firstName())}'s name, photo and colour${AGES[K().age].reward ? " and the reward they're saving for" : ""}: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files).</p>
     </section>
     <section class="psec" ${fold("bonus", `Bonus stars${s.takeback.on ? " and take-backs" : ""}`, "Extra stars for being kind, brave or helpful")}>
       <h3>Bonus stars${s.takeback.on ? " and take-backs" : ""}</h3>
@@ -3821,14 +3817,11 @@ function jarCardHtml(list) {
 function printDoc(html, landscape) {
   const el = $("#printArea");
   el.innerHTML = `<style>@page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 9mm; }</style>` + html;
-  el.classList.toggle("pbw", printBW());
   document.body.classList.add("printing");
   const done = () => { document.body.classList.remove("printing"); removeEventListener("afterprint", done); };
   addEventListener("afterprint", done);
   setTimeout(() => window.print(), 60); // let photos in the page load first
 }
-// colour or black and white is per screen, since it's about the printer next to it
-const printBW = () => lsGet(LS + "-printbw") === "1";
 const printPic = (x) => (x.photo ? `<img src="${x.photo}" alt="">` : esc(x.icon || x.avatar));
 function weekDates(next) {
   const m = new Date(mondayKey() + "T12:00:00"); if (next) m.setDate(m.getDate() + 7);
@@ -3840,12 +3833,12 @@ function chartHtml(kid, dates) {
   const rows = PARTS.map((p) => {
     const jobs = (kid.parts[p.id] || []).filter((t) => !t.off);
     if (!jobs.length) return "";
-    return `<tr class="ph"><td colspan="8"><span class="pi">${p.icon}</span> ${p.label}</td></tr>` + jobs.map((t) => {
+    return `<tr class="ph"><td colspan="8">${p.icon} ${p.label}</td></tr>` + jobs.map((t) => {
       const ds = daysOf(t);
       return `<tr><td class="job"><span class="ppic">${printPic(t)}</span>${esc(t.label)}</td>${dates.map((k) => (!ds || ds.includes(planDay(k)) ? `<td><span class="pbox"></span></td>` : `<td class="no">–</td>`)).join("")}</tr>`;
     }).join("");
   }).join("");
-  const extra = `<tr class="ph"><td colspan="8"><span class="pi">⭐</span> Stars</td></tr><tr><td class="job"><span class="ppic">⭐</span>Stars today</td>${dates.map(() => `<td><span class="pbox wide"></span></td>`).join("")}</tr>`
+  const extra = `<tr class="ph"><td colspan="8">⭐ Stars</td></tr><tr><td class="job"><span class="ppic">⭐</span>Stars today</td>${dates.map(() => `<td><span class="pbox wide"></span></td>`).join("")}</tr>`
     + (jarOn(kid) ? `<tr><td class="job"><span class="ppic">🫙</span>In my jar</td>${dates.map(() => `<td><span class="pbox"></span></td>`).join("")}</tr>` : "");
   // rows shrink to fit, so a child's whole week is always one page
   const nJobs = PARTS.reduce((n, p) => n + (kid.parts[p.id] || []).filter((t) => !t.off).length, 0) + (jarOn(kid) ? 2 : 1);
@@ -3854,7 +3847,7 @@ function chartHtml(kid, dates) {
   const g = AGES[kid.age].reward && goalReward(kid);
   return `<section class="pchart" style="--edge:${col[3]};--tint:${col[2]};--deep:${col[4]};--rh:${rh.toFixed(2)}mm">
     <header><span class="pav">${printPic(kid)}</span><div class="pttl"><h1>${name}'s week</h1><p>${nice(dates[0], { day: "numeric", month: "long" })} to ${nice(dates[6], { day: "numeric", month: "long" })}</p></div>
-      ${g ? `<div class="pgoal"><span class="ppic">${printPic(g)}</span><div><small>Saving up for</small><b>${esc(g.label)}</b><small>${g.cost} <span class="pi">⭐</span></small></div></div>` : ""}</header>
+      ${g ? `<div class="pgoal"><span class="ppic">${printPic(g)}</span><div><small>Saving up for</small><b>${esc(g.label)}</b><small>${g.cost} ⭐</small></div></div>` : ""}</header>
     <table>${head}${rows}${extra}</table>
     <footer><span>Tick a box, or add a sticker, when a job is done.${jarOn(kid) ? " Every evening, put the day's stars in the jar; after a reward, take its stars out." : ""}</span><span class="brand">🌻 Star Garden</span></footer>
   </section>`;
@@ -3866,11 +3859,11 @@ function printCharts(kids, next) {
 function ticketHtml(kid, r, when) {
   const col = colorOf(kid);
   return `<section class="pticket" style="--edge:${col[3]};--tint:${col[2]};--deep:${col[4]}">
-    <p class="kind"><span class="pi">🎟️</span> ${esc(firstName(kid))}'s reward ticket</p>
+    <p class="kind">🎟️ ${esc(firstName(kid))}'s reward ticket</p>
     <div class="pbig">${printPic(r)}</div>
     <h1>${esc(r.label)}</h1>
     <p class="for"><span class="pav">${printPic(kid)}</span><span>for <b>${esc(firstName(kid))}</b></span></p>
-    <p class="cost">Earned with ${r.cost ?? r.stars} <span class="pi">⭐</span> · ${new Date(when).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+    <p class="cost">Earned with ${r.cost ?? r.stars} ⭐ · ${new Date(when).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
     ${jarOn(kid) ? `<p class="pjarline">🫙 Take ${r.cost ?? r.stars} stars out of the jar tonight.</p>` : ""}
     <p class="pnote">Give this ticket back when you have your reward!</p>
   </section>`;
@@ -3912,11 +3905,6 @@ const PRINT_CSS = `<style>
   .pticket .cost { font-size: 12pt; font-weight: 700; color: #5E6A86; margin: 1mm 0; }
   .pticket .pjarline { font-size: 13pt; font-weight: 800; margin: 3mm 0 1mm; }
   .pticket .pnote { font-size: 10pt; color: #5E6A86; margin: 2mm 0 0; }
-  /* black and white: ink lines on white, and the pictures in grey */
-  #printArea.pbw .pchart, #printArea.pbw .pticket { --deep: #26314A !important; --edge: #9AA0AE !important; --tint: #fff !important; }
-  #printArea.pbw img, #printArea.pbw .ppic, #printArea.pbw .pav, #printArea.pbw .pbig, #printArea.pbw .pi, #printArea.pbw .brand { filter: grayscale(1); }
-  #printArea .pi { display: inline-block; }
-  #printArea.pbw .pchart header { border-bottom-width: 1mm; }
 </style>`;
 
 /* ---------- whose turn: "Who's here?" and the secret picture ----------
@@ -4556,7 +4544,6 @@ document.addEventListener("click", async (e) => {
     }
     case "jar-say": { const n = jarDiff(); if (n) say(jarWords(n).replace(/\bmy\b/g, "your") + "." + (n > 0 ? countAloud(n) : "")); break; }
     case "jar-match": { const k = state.kids.find((x) => x.id === id); if (k) { k.jar = { count: bank(k), at: Date.now() }; save(); render(); renderParent(); } break; }
-    case "print-bw": lsSet(LS + "-printbw", b.dataset.v || null); renderParent(); break;
     case "print-chart": printCharts(b.dataset.v === "all" ? state.kids : [kid], b.dataset.v === "next"); break;
     case "print-ticket": { const r = kid.rewards.find((x) => x.id === id); if (r) printDoc(PRINT_CSS + ticketHtml(kid, r, Date.now())); break; }
     case "print-claim": { const c = (kid.claims || []).find((x) => String(x.at) === b.dataset.at); if (c) printDoc(PRINT_CSS + ticketHtml(kid, { label: c.label, stars: c.stars, icon: (kid.rewards.find((r) => r.label === c.label) || { icon: "🎁" }).icon }, c.at)); break; }

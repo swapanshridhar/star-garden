@@ -408,9 +408,6 @@ With the jar off, none of these jobs appear.
 - **Reward tickets:** the child's own ticket, with the reward's picture, their name and photo, the stars it took
   and the date, and a reminder to take those stars out of the jar. Hand it over, and take it back when the trip
   happens.
-- **Colour, or black and white:** prints are in colour; choose **⚫ Black and white** under Print to save colour
-  ink (the choice is kept on that screen). If a colour print still comes out grey, the print screen or the
-  printer is set to black and white: look for **Colour** there.
 
 ![A printed weekly chart: Maya's week in her peach colour, with her picture and the reward she's saving up for, a row per job with its picture and a box for each day](docs/screenshots/print-chart.png)
 
