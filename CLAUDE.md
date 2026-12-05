@@ -87,7 +87,7 @@ kid = { id, name, nick?, sayAs?: how the voice says the name, avatar, photo?, co
                                 minus?: [{ id, at, why }] (stars taken back, each with its reason),
                                 pick?: { part: jobId } (the job the child chose to do first),
                                 use?: { screenId: seconds } (about how long on the screen, per screen) } },
-        stickers, badges, claims, redeemed, archived }
+        stickers, badges: { badgeId: "YYYY-MM-DD" }, lvl, lvlAt?: { level: "YYYY-MM-DD" }, claims, redeemed, archived }
 job = { id, icon, label, photo?, time?: "HH:MM", timer?: minutes, stars?: 2, days?: "school" | "home" | [0-6], off?,
         learned?: "YYYY-MM-DD" (a habit now: still on the list and counted for the day, but no stars) }
 ```
@@ -124,7 +124,7 @@ Search `src/app.html` for these:
 - The real star jar: `jarDiff(kid)` is the screen's stars minus what's in the jar; `jarCardHtml()` puts the jar
   job first in the evening's jobs (not a stored job, it gives no stars and isn't counted for the day).
 - Printing: `printDoc(html, landscape)` draws into `#printArea`, which only shows on paper, and opens the print
-  screen. `chartHtml()` and `ticketHtml()` make the pages; their CSS (`PRINT_CSS`) uses its own class names
+  screen. `chartHtml()`, `ticketHtml()` and `certHtml()` (a badge or level certificate to colour in) make the pages; their CSS (`PRINT_CSS`) uses its own class names
   (`p…`) so app styles don't leak in.
 - Stars for a job come from `jobStars(t)`: 0 once it's `learned`, else 1 or 2. `habitReady(kid)` finds jobs done on
   nearly every day they were due for three weeks, for the weekly review to suggest. A done record keeps the stars
@@ -137,6 +137,8 @@ Search `src/app.html` for these:
   the weekly review. `renderNext()` shows "Which one first?" at the start of a part when `settings.choose` is on.
 - Full screen on a wall screen is per screen (`fullOn()`, kept on the device, not in `state`): browsers only allow
   it after a tap, so `goFull()` runs on each tap while it's on.
+- Anything on the child's screen that only a grown-up can do (it opens the sum, or needs the Grown-up corner) says
+  so with `askGU()`, the dark "🔒 Ask a grown-up" pill that matches the Grown-ups button.
 - `say()` reads text aloud. Anything a child needs to understand should be said as well as shown. Speech needs no
   permission. An iPhone mutes a page's speech in Silent mode, so the first tap asks for playback audio (`audioAsked`:
   `navigator.audioSession.type = "playback"` and a moment of silence played), as a video gets; "Hear it" still says

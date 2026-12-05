@@ -180,11 +180,16 @@ test("Learn with me levels: after Z come the letter sounds, words blend, and a g
     state.settings.weather.place = { name: "Austin", lat: 30.27, lon: -97.74, cc: "US" }; state.settings.learn.accent = null; a.push(accent());
     state.settings.weather.place = { name: "This device's location", lat: 51.5, lon: -0.12 }; a.push(accent()); return a`);
   assert.deepEqual(uk, ["uk", "S", "chips", "us", "chess", "us", "uk"]);
-  // the set-up guide asks too, under the town, and says what the town gives
-  const guide = await page.eval(`state.settings.weather.place = { name: "Leeds", lat: 53.8, lon: -1.55, cc: "GB" }; startWelcome("Your week", false);
-    const el = document.querySelector('#welcome [data-f="learn-accent"]'); const t = el.options[0].textContent; el.value = "us"; el.dispatchEvent(new Event("input", { bubbles: true }));
-    return [t, accent()]`);
-  assert.deepEqual(guide, ["Automatic: British (from your town)", "us"]);
+  // the set-up guide asks too, under the town, with the town's pick pressed and a line saying where it came from
+  const guide = await page.eval(`state.settings.weather.place = { name: "Leeds", lat: 53.8, lon: -1.55, cc: "GB" }; startWelcome("Privacy", false);
+    const box = document.querySelector("#welcome .accents"), pressed = box.querySelector('[aria-pressed="true"]').dataset.v, line = box.nextElementSibling.textContent;
+    box.querySelector('[data-v="us"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const chosen = [accent(), document.querySelector("#welcome .accents + p").textContent];
+    document.querySelector('#welcome [data-act="accent-set"][data-v="auto"]').click(); await new Promise((r) => setTimeout(r, 100));
+    return [pressed, line, ...chosen, accent()]`);
+  assert.deepEqual(guide.slice(0, 3), ["uk", "Picked for you from your town: British English. Tap another to change it.", "us"]);
+  assert.match(guide[3], /You chose American English/);
+  assert.equal(guide[4], "uk", "and back to the town's pick");
   await page.eval(`state.settings.learn.accent = null; closeAll(); render(); return 1`);
   // the number can be hidden
   await page.eval(`K().learn.num = false; render(); return 1`);
@@ -574,54 +579,74 @@ test("privacy: the fonts are inside the page, nothing is fetched from anywhere e
 const TWO_VOICES = `speechSynthesis.getVoices = () => [{ name: "Samantha", lang: "en-US", localService: true }, { name: "Google US English", lang: "en-US", localService: false }]; voicePick = undefined;
   window.SpeechSynthesisUtterance = function (t) { this.text = t; };`; // made-up voices can't go on a real utterance
 
-test("privacy card: the top of the Grown-up corner says how private this screen is, and the voice stays on the device unless a grown-up chooses", { skip }, async () => {
+test("privacy levels: the top of the Grown-up corner says how private this screen is, from Closed to the online voice", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
-  const r = await page.eval(`${TWO_VOICES} renderParent(); open("parent");
-    const card = $("#pBody .pcard"), first = $("#pBody").firstElementChild.firstElementChild;
-    const before = { intro: first.classList.contains("pintro"), head: card.querySelector("h3").textContent, voice: bestVoice().name, warn: card.classList.contains("warn") };
-    say("Well done Maya"); const said = window.__said.length;
-    card.querySelector('[data-act="voice-set"][data-v="online"]').click(); await new Promise((r) => setTimeout(r, 100));
-    const after = { head: $("#pBody .pcard h3").textContent, voice: bestVoice().name, warn: $("#pBody .pcard").classList.contains("warn"), detail: $('#pBody [data-fold="privacy"]').textContent };
-    return { before, said, after }`);
-  assert.equal(r.before.intro, true, "a line about Star Garden comes first");
-  assert.match(r.before.head, /Fully private: nothing about your family leaves this screen/);
-  assert.equal(r.before.voice, "Samantha", "the voice on the device, though the online one ranks well");
-  assert.equal(r.before.warn, false);
+  const lv = (n) => `$('#pBody .pcard [data-act="plevel"][data-v="${n}"]').click(); await new Promise((r) => setTimeout(r, 100));`;
+  const now = `({ head: $("#pBody .pcard h3").textContent, warn: $("#pBody .pcard").classList.contains("warn"), level: privLevel(), on: state.settings.weather.on, tile: $("#wxNow").hidden,
+    voice: bestVoice() && bestVoice().name, card: $("#pBody .pcard").textContent, pressed: $('#pBody .pcard [aria-pressed="true"]').dataset.v, choices: document.querySelectorAll('#pBody .pcard [data-act="plevel"]').length })`;
+  const r = await page.eval(`${TWO_VOICES} state.settings.weather.place = { name: "Springfield", lat: 40.1, lon: -89.6 }; save(); renderParent(); open("parent");
+    const short = { one: $("#pBody .pcard").classList.contains("short"), pick: !!$('#pBody .pcard [data-act="plevel"]'), head: $("#pBody .pcard h3").textContent };
+    $('#pBody .pcard [data-act="priv-open"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const first = $("#pBody").firstElementChild.firstElementChild.classList.contains("pintro");
+    const two = ${now}; say("Well done Maya"); const said = window.__said.length;
+    ${lv(3)} const three = ${now};
+    ${lv(1)} const one = ${now};
+    ${lv(2)} const back = ${now};
+    return { short, first, two, said, three, one, back, detail: $('#pBody [data-fold="privacy"]').textContent }`);
+  assert.deepEqual([r.short.one, r.short.pick], [true, false], "day to day, the card is one line; the picker is a tap away");
+  assert.match(r.short.head, /Weather only/);
+  assert.equal(r.first, true, "a line about Star Garden comes first");
+  assert.equal(r.two.level, 2);
+  assert.match(r.two.head, /Weather only: just your town's position is sent/);
+  assert.equal(r.two.voice, "Samantha", "the voice on the device, though the online one ranks well");
+  assert.equal(r.two.choices, 3, "three levels where the browser has an online voice");
   assert.equal(r.said, 1);
-  assert.equal(r.after.voice, "Google US English");
-  assert.match(r.after.head, /Almost private: the online voice sends the words it reads/);
-  assert.equal(r.after.warn, true);
-  assert.match(r.after.detail, /go to Google/);
-  // a device with only an online voice says nothing aloud until a grown-up allows it
-  const r2 = await page.eval(`state.settings.voice = "device"; speechSynthesis.getVoices = () => [{ name: "Google US English", lang: "en-US", localService: false }]; voicePick = undefined;
-    window.__said = []; say("Well done Maya"); renderParent(); return { said: window.__said.length, pick: bestVoice(), card: $("#pBody .pcard").textContent }`);
+  assert.deepEqual([r.three.level, r.three.voice, r.three.warn, r.three.pressed], [3, "Google US English", true, "3"]);
+  assert.match(r.three.head, /Weather and online voice: the words it reads go to Google/);
+  assert.deepEqual([r.one.level, r.one.on, r.one.tile, r.one.voice, r.one.warn], [1, false, true, "Samantha", false], "Closed: no weather (its tile goes too) and the device's voice");
+  assert.match(r.one.head, /Closed: nothing is sent/);
+  assert.match(r.one.card, /Off: nothing is sent/);
+  assert.deepEqual([r.back.level, r.back.on], [2, true]);
+  // a device with only its own voices has two levels; one with only an online voice says nothing until a grown-up allows it
+  const r2 = await page.eval(`speechSynthesis.getVoices = () => [{ name: "Samantha", lang: "en-US", localService: true }]; voicePick = undefined; renderParent();
+    const local = document.querySelectorAll('#pBody .pcard [data-act="plevel"]').length;
+    speechSynthesis.getVoices = () => [{ name: "Google US English", lang: "en-US", localService: false }]; voicePick = undefined;
+    window.__said = []; say("Well done Maya"); renderParent(); return { local, said: window.__said.length, pick: bestVoice(), card: $("#pBody .pcard").textContent }`);
+  assert.equal(r2.local, 2);
   assert.equal(r2.said, 0);
   assert.equal(r2.pick, false);
-  assert.match(r2.card, /No voice/);
-  // the weather switch on the card turns it off, and the main screen's tile goes with it
-  const r3 = await page.eval(`state.settings.weather.place = { name: "Springfield", lat: 40.1, lon: -89.6 }; save(); renderParent();
-    const box = $('#pBody .pcard [data-f="wx-on"]'); box.click(); await new Promise((r) => setTimeout(r, 100));
-    return { on: state.settings.weather.on, tile: $("#wxNow").hidden, card: $("#pBody .pcard").textContent }`);
-  assert.deepEqual([r3.on, r3.tile], [false, true]);
-  assert.match(r3.card, /Off: nothing is sent/);
+  assert.match(r2.card, /No voice of its own/);
+  // another screen chose the online voice, and this browser has none: it says so, and the level is what's true here
+  const r3 = await page.eval(`state.settings.voice = "online"; speechSynthesis.getVoices = () => [{ name: "Samantha", lang: "en-US", localService: true }]; voicePick = undefined; renderParent();
+    return { level: privLevel(), card: $("#pBody .pcard").textContent }`);
+  assert.equal(r3.level, 2);
+  assert.match(r3.card, /Another screen chose the online voice/);
+  // weather on with no town: nothing is sent yet, and the card offers the way to the town
+  await page.eval(`state.settings.voice = "device"; state.settings.weather.place = null; save(); renderParent(); return 1`);
+  assert.match(await page.text("#pBody .pcard h3"), /nothing is sent until you choose a town/);
+  await page.click('#pBody .pcard [data-act="wx-open"]');
+  assert.equal(await page.eval(`return !!$('#pBody [data-fold="weather"] #pWxQ') && !$("#pBody .pmorebox").hidden`), true, "opens More settings at the Weather section");
   assert.deepEqual(page.errors, []);
   await page.close();
 });
 
-test("set-up guide: a privacy step to choose the weather and the voice", { skip }, async () => {
+test("set-up guide: a privacy step with the three levels, and the town only when the weather is on", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   const r = await page.eval(`${TWO_VOICES} wzGo("Privacy");
-    const body = $("#wzBody").textContent;
-    $('#wzBody [data-act="wx-set"][data-v="off"]').click(); await new Promise((r) => setTimeout(r, 100));
-    const off = state.settings.weather.on;
+    const body = $("#wzBody").textContent, town = !!$("#wzBody #pWxQ"), pressed = $('#wzBody [data-act="plevel"][aria-pressed="true"]').dataset.v;
+    $('#wzBody [data-act="plevel"][data-v="1"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const off = { on: state.settings.weather.on, town: !!$("#wzBody #pWxQ"), english: !!$("#wzBody .accents [aria-pressed=true]") && /from this device/.test($("#wzBody .accents + p").textContent) };
     wzGo("Your week"); const week = $("#wzBody").textContent;
-    return { body, off, weekWeather: /Town or city/.test(week), voiceButtons: 0 }`);
-  assert.match(r.body, /What this screen connects to/);
-  assert.match(r.body, /On this device: Samantha/);
-  assert.match(r.body, /Online: Google US English/);
-  assert.equal(r.off, false);
-  assert.equal(r.weekWeather, false, "no town to choose once the weather is off");
+    return { body, town, pressed, off, weekWeather: /Town or city/.test(week) }`);
+  assert.match(r.body, /How private should this screen be/);
+  assert.match(r.body, /Closed/);
+  assert.match(r.body, /Weather only/);
+  assert.match(r.body, /Weather and online voice/);
+  assert.equal(r.pressed, "2", "Weather only to start with, and nothing is sent before a town is chosen");
+  assert.equal(r.town, true);
+  assert.deepEqual(r.off, { on: false, town: false, english: true }, "Closed: no town, and the English picked from the device, shown and changeable");
+  assert.equal(r.weekWeather, false, "no town to choose on Your week");
   assert.deepEqual(page.errors, []);
   await page.close();
 });
@@ -636,12 +661,25 @@ test("Indian English: a town in India picks British spelling and sounds with an 
     const noIndianVoice = bestVoice().name;
     state.settings.weather.place = { name: "Austin", lat: 30.3, lon: -97.7, cc: "US" }; voicePick = undefined;
     const us = [accent(), spelling(), bestVoice().name];
-    renderParent(); open("parent"); const opts = [...document.querySelectorAll('[data-f="learn-accent"] option')].map((o) => o.value);
+    renderParent(); open("parent"); const opts = [...document.querySelectorAll('#pBody .accents [data-act="accent-set"]')].map((o) => o.dataset.v);
     return { india, noIndianVoice, us, opts }`);
   assert.deepEqual(r.india, ["in", "uk", "Rishi", "satp"]);
   assert.equal(r.noIndianVoice, "Daniel", "a British voice when there's no Indian one");
   assert.deepEqual(r.us, ["us", "us", "Samantha"]);
-  assert.deepEqual(r.opts, ["", "us", "uk", "in"]);
+  assert.deepEqual(r.opts, ["us", "uk", "in"]);
+  // no town (the weather off): a phone left on US English in India goes by its time zone; a British phone by its language
+  const r2 = await page.eval(`state.settings.weather.place = null; const R = Intl.DateTimeFormat.prototype.resolvedOptions;
+    const tzOf = (tz) => { Intl.DateTimeFormat.prototype.resolvedOptions = function () { return { ...R.call(this), timeZone: tz }; }; };
+    const lang = (l) => Object.defineProperty(navigator, "language", { get: () => l, configurable: true });
+    lang("en-US"); tzOf("Asia/Kolkata"); const kolkata = [accent(), deviceRegion().from];
+    tzOf("America/Chicago"); const chicago = accent();
+    lang("en-GB"); tzOf("Asia/Kolkata"); const gb = accent();
+    renderParent(); const label = document.querySelector("#pBody .accents + p").textContent;
+    Intl.DateTimeFormat.prototype.resolvedOptions = R; return { kolkata, chicago, gb, label }`);
+  assert.deepEqual(r2.kolkata, ["in", "this device's time zone"]);
+  assert.equal(r2.chicago, "us");
+  assert.equal(r2.gb, "uk", "a language set to a country other than the US is taken as it is");
+  assert.match(r2.label, /Picked for you from this device's language: British English/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
@@ -657,6 +695,7 @@ test("set-up guide: Quick start asks only privacy and the children, then it's re
   await page.eval(`$("#pName").value = "Maya"; $("#pName").dispatchEvent(new Event("input", { bubbles: true })); return 1`);
   await page.click('#wzBody [data-act="wz-next"]');
   assert.match(await page.text("#wzBody"), /Ready-made for each age/);
+  assert.match(await page.text("#wzBody"), /Try it as it is for a week/, "no need to get it perfect on the first evening");
   await page.click('#wzBody [data-act="wz-done"]');
   await page.waitFor(`state.settings.setup === true && $("#welcome").hidden`);
   const k = await page.eval(`return { name: K().name, jobs: allTasksFor(K()).length, rewards: K().rewards.length }`);
@@ -692,6 +731,72 @@ test("days more than a week ago stay read-only", { skip }, async () => {
 });
 
 // ---------- backups and starting over ----------
+
+test("settling in: a job skipped on the days the others were done is offered to keep or remove", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  // a week of mornings: every job ticked but two; a job added yesterday and a quiet daytime don't count
+  const r = await page.eval(`const k = K(), all = k.parts.morning.filter((t) => !daysOf(t));
+    for (const p of PARTS) for (const t of k.parts[p.id]) delete t.since;
+    const [a, b] = all.slice(-2), fresh = { id: "tnew", icon: "🧦", label: "Socks on", since: shiftKey(todayKey(), -1) };
+    k.parts.morning.push(fresh);
+    for (let n = 1; n <= 7; n++) { const dk = shiftKey(todayKey(), -n); k.days[dk] = { done: {}, mood: null, got: {}, read: 0 };
+      for (const t of tasks("morning", dk)) if (![a.id, b.id, fresh.id].includes(t.id)) k.days[dk].done[t.id] = { at: Date.now(), s: 1 }; }
+    save(); renderParent(); open("parent"); window.__a = a.id; window.__b = b.id;
+    return { list: untickedJobs(k).map((x) => x.t.id).sort(), want: [a.id, b.id].sort() }`);
+  assert.deepEqual(r.list, r.want, "only the two skipped jobs, not the new one");
+  const card = await page.text("#pBody .settle");
+  assert.match(card, /A quick check on the jobs/);
+  assert.match(card, /skipped on \d days/);
+  assert.match(card, /photo of Maya's own things/, "while no job has a photo, the tip says photos can come later");
+  await page.click(`#pBody [data-act="settle-keep"][data-id="${await page.eval(`return __a`)}"]`);
+  await page.click(`#pBody [data-act="settle-rm"][data-id="${await page.eval(`return __b`)}"]`);
+  const after = await page.eval(`const k = K(); return { kept: !!findTask(__a)?.t.kept, gone: !findTask(__b), card: !!$("#pBody .settle"), left: untickedJobs(k).length }`);
+  assert.deepEqual(after, { kept: true, gone: true, card: false, left: 0 });
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("badges: a new one says ask a grown-up to print a certificate; the review says when and what for, and prints it", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`const k = K(); k.badges = {}; k.lvl = 0; k.lvlAt = {};
+    k.days[todayKey()] = { done: {}, mood: null, got: {}, read: 0, extra: 30 };
+    for (let n = 0; n < 20; n++) { const dk = shiftKey(todayKey(), -n); k.days[dk] ||= { done: {}, mood: null, got: {}, read: 0 }; const t = k.parts.morning.find((x) => /teeth/i.test(x.label)); k.days[dk].done[t.id] = { at: Date.now(), s: 1 }; }
+    const pr = checkProgress(); celebrateProgress(pr);
+    const cel = !$("#celAsk").hidden && /Ask a grown-up to print a certificate/.test($("#celAsk").textContent);
+    closeAll(); openBadges(); const bd = $("#bdAsk").textContent;
+    closeAll(); renderParent(); open("parent"); pOpen.add("review"); pMore = true; renderParent();
+    const note = [...document.querySelectorAll("#pBody .revnotes li")].map((li) => li.textContent).find((t) => /New this week/.test(t)) || "";
+    let printed = ""; window.print = () => {}; const was = printDoc; printDoc = (h) => { printed = h; };
+    document.querySelector('#pBody .revnotes [data-act="print-cert"][data-v="b:teeth"]').click(); await new Promise((r) => setTimeout(r, 50));
+    const fromList = [...document.querySelectorAll('#pBody .libitems [data-act="print-cert"]')].map((b) => b.dataset.v);
+    printDoc = was;
+    return { levelDate: k.lvlAt[1] === todayKey(), teeth: k.badges.teeth, cel, bd, note, printed, fromList }`);
+  assert.equal(r.teeth, (await page.eval(`return todayKey()`)), "the badge keeps its date");
+  assert.ok(r.levelDate, "and so does the garden level");
+  assert.ok(r.cel, "the celebration says to ask a grown-up for a certificate");
+  assert.match(r.bd, /Ask a grown-up to print a certificate/);
+  assert.match(r.note, /New this week: .*grew into a Sprout.*Sparkly teeth, for brushing teeth 20 times/);
+  assert.match(r.printed, /class="pcert"/); assert.match(r.printed, /Sparkly teeth/); assert.match(r.printed, /for brushing teeth 20 times/); assert.match(r.printed, /Colour me in/);
+  assert.ok(r.fromList.includes("l:1") && r.fromList.includes("b:teeth") && r.fromList.includes("b:first"), "the Print section lists each level and badge earned");
+  await page.close();
+});
+
+test("ask a grown-up: each thing a child can't do alone says so on screen", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`const k = K(); const ask = (el) => !!el && /Ask a grown-up/.test(el.textContent);
+    k.days[todayKey()] = { done: {}, mood: null, got: {}, read: 0, extra: 999 }; render();
+    const card = ask($("#reward")); openShop(); const shop = document.querySelectorAll("#shopGrid .askgu").length === document.querySelectorAll('#shopGrid [data-act="getit"]').length;
+    closeAll(); openDay(shiftKey(todayKey(), -1)); const day = ask($("#dvBody"));
+    closeAll(); k.code = CODES[0]; askCode(() => {}); const code = ask($("#codeBody"));
+    closeAll(); const sleep = ask(document.querySelector("#sleep .wake"));
+    const keep = k.rewards; k.rewards = []; render(); const empty = ask($("#reward")); openShop(); const emptyShop = ask($("#shopGrid")); k.rewards = keep; closeAll();
+    return { card, shop, day, code, sleep, empty, emptyShop }`);
+  assert.deepEqual(r, { card: true, shop: true, day: true, code: true, sleep: true, empty: true, emptyShop: true });
+  await page.close();
+});
 
 test("backups: a reminder after two weeks, one tap saves, and a file restores", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);

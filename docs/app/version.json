@@ -1,6 +1,20 @@
 {
- "version": "1.3.9",
+ "version": "1.3.10",
  "notes": [
+  {
+   "version": "1.3.10",
+   "date": "5 December 2026",
+   "items": [
+    "🌱 A quick check on the jobs. No need to get the jobs right on the first evening. After a few days of real use, the top of the Grown-up corner shows any job that hasn't been ticked in the last two weeks on days when that part's other jobs were done, with Keep or Remove for each. Days nobody used Star Garden, and jobs added since, don't count. A kept job isn't asked about again. While no job has a photo, it also suggests adding photos of the child's own things as they come up.",
+    "How private: three levels. One choice in place of two, in the set-up guide and at the top of the Grown-up corner: 🔒 Closed (no weather; nothing is sent), 🌤️ Weather only (your town's position, for the weather) or, where the browser has online voices, 🗣️ Weather and online voice (the words it reads go to Google or Microsoft too). The level shown is worked out from what the screen really does. Day to day, the top of the Grown-up corner is just that one line; Change it, or see what's sent opens the levels and the details.",
+    "Which English, as three buttons: American, British or Indian, with the one in use pressed and a line saying where the pick came from. In the set-up guide it's on the privacy step (so Quick start asks it too); later, in Age and learning, now shown even with Learn with me off, since it sets the voice.",
+    "Indian English with no town. With the weather off, a phone left on US English goes by its time zone, read on the device: in India, it picks Indian English. A phone set to another country's English goes by that.",
+    "🏅 Certificates to colour in. For each badge or garden level a child earns: their name in outline letters, the badge in a big star, what they did (\"for brushing teeth 20 times\"), the date and a line to sign. Black lines on white, so it uses little ink. Print one from Grown-up corner → Print, or from the weekly review.",
+    "The weekly review says what's new: each badge earned that week with the day and what it was for, and the garden level reached, so you can praise what they actually did.",
+    "🔒 Ask a grown-up, on the screen. Anything a child can't do alone now says so, in the same dark colour as the Grown-ups button: Get it! in the reward shop, a ready reward or team goal, fixing a missed day, waking the screen at night, a forgotten secret picture, an empty shop, and a certificate for a new badge.",
+    "The set-up's last screen now says to try it as it is for a week, and that photos can wait. It also says a phone is optional: one screen the children see every day is all Star Garden needs."
+   ]
+  },
   {
    "version": "1.3.9",
    "date": "4 December 2026",

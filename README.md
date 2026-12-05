@@ -77,6 +77,9 @@ their own colours, a school morning, printouts and the real star jar.
   from letter sounds to "c, a, t… cat!" (ten levels, chosen for each child), a number to count, a letter hunt
   and the days of the week. See [Learn with me](#learn-with-me-reading-the-us-way).
 - Today's date, a real clock face, and the weather with what to wear.
+- **🔒 Ask a grown-up.** Anything a child can't do alone says so on the screen, in the same dark colour as the
+  Grown-ups button: getting a reward, a ready team goal, fixing a missed day, waking the screen at night, a
+  forgotten secret picture, an empty reward shop, and printing a certificate for a new badge.
 
 **For grown-ups**
 - A step-by-step set-up guide on first run, and again any time.
@@ -231,6 +234,9 @@ Saving and backup → **Start over on this screen**.
 
 ### 2. Add your phones: a Google Sheet
 
+Optional: one screen the children see every day (a tablet on the wall or the counter) is all Star Garden
+needs. Add phones only if you want to tick jobs or check stars from them too.
+
 For the tablet **and** your phones to show the same children and stars, from anywhere. The data goes in a
 Google Sheet in your own Drive; Star Garden itself stays the copy you opened in step 1.
 
@@ -281,8 +287,8 @@ work, a wall tablet, updating, moving your data, and backups.
 
 A new Star Garden explains itself, then offers two ways to set up:
 
-- **⚡ Quick start, about a minute:** the two privacy choices and your children's names and birthdays. Jobs,
-  rewards, school days and times start from the suggestions for each child's age.
+- **⚡ Quick start, about a minute:** how private the screen is, which English, and your children's names and
+  birthdays. Jobs, rewards, school days and times start from the suggestions for each child's age.
 - **🧭 Step by step, about 3 minutes:** every step below.
 
 **None of it has to be right the first time:** the suggested jobs and rewards are ready to use as they are, and everything can be changed later in the
@@ -291,28 +297,31 @@ Screen yet, the first screen is how to do that; everything stays on the device, 
 
 1. **Where it's saved.** Shown only when nothing is syncing yet. Keep it on this screen (and install it), or
    connect a Google Sheet or a home server (checked before you go on). You can connect one later, too.
-2. **What this screen connects to.** Your choice of the weather (it sends only your town's position), and the
-   town if it's on; and, where the browser has online voices, whether the read-aloud voice stays on the device.
-   Both can change later.
+2. **How private, and which English.** One of three levels: **🔒 Closed** (no weather, nothing is sent),
+   **🌤️ Weather only** (your town's position, for the weather; suggested) or, where the browser has online
+   voices, **🗣️ Weather and online voice**. Then the town, if the weather is on, and **which English**: American,
+   British or Indian, already picked from the town or the device, with the others a tap away. All of it can
+   change later.
 3. **Your children.** Name, birthday and a photo or an animal for each. **+ Add a child** for brothers and
    sisters.
 4. **Jobs.** Suggestions for each child's age, to keep, remove or add to, now or any time later.
 5. **Rewards.** What the stars buy and what each costs, and a family team goal if you like. Also changeable later.
-6. **Your week.** School days, when morning and evening start, American, British or Indian English, and
-   whether it's a wall tablet.
+6. **Your week.** School days, when morning and evening start, and whether it's a wall tablet.
 
-The last screen shows a QR code so phones can open the same Star Garden.
+The last screen says to try it as it is for a week rather than perfect it on the first evening, and shows a QR
+code so phones can open the same Star Garden. A phone is optional: one screen the children see every day is all
+Star Garden needs.
 
 | | |
 |---|---|
 | ![Set-up guide: welcome](docs/screenshots/setup-welcome.png) | ![Set-up guide: what this screen connects to, with a choice of weather and of an on-device or online voice](docs/screenshots/setup-privacy.png) |
-| **Welcome:** what Star Garden is, and that its data stays on the device. | **Privacy:** weather or not (and the town), and a voice on the device or online. |
+| **Welcome:** what Star Garden is, and that its data stays on the device. | **Privacy:** three levels, the town if the weather is on, and which English. |
 | ![Set-up guide: children](docs/screenshots/setup-children.png) | ![Set-up guide: jobs for each child](docs/screenshots/setup-jobs.png) |
 | **Children:** a tab for each child, with + Add a child. | **Jobs:** suggestions for each child's age; nothing here is final. |
-| ![Set-up guide: rewards and their star prices](docs/screenshots/setup-rewards.png) | ![Set-up guide: school days, times, American, British or Indian English, and wall tablet](docs/screenshots/setup-week.png) |
-| **Rewards:** prices, days to reach each, and the first goal; change them any time. | **Your week:** school days, times, the English, wall tablet. |
-| ![Set-up guide: all set, with a QR code for phones](docs/screenshots/setup-ready.png) | |
-| **All set:** a summary, and a QR code for phones. | |
+| ![Set-up guide: rewards and their star prices](docs/screenshots/setup-rewards.png) | ![Set-up guide: school days, times and wall tablet](docs/screenshots/setup-week.png) |
+| **Rewards:** prices, days to reach each, and the first goal; change them any time. | **Your week:** school days, times, wall tablet. |
+| ![Set-up guide: all set, with try it as it is for a week, and a QR code for phones](docs/screenshots/setup-ready.png) | ![Grown-up corner: a quick check on the jobs, with a job skipped on 7 days to keep or remove](docs/screenshots/settle-card.png) |
+| **All set:** a summary, try it for a week as it is, and a QR code for phones. | **A week later:** jobs skipped on the days the others were done, to keep or remove. |
 
 Everything can be changed later in the **Grown-up corner**: tap **🔒 Grown-ups** and answer the sum. It opens
 with how private the screen is, then the things used most days (children, jobs, the reward shop, bonus stars,
@@ -331,6 +340,10 @@ under **⚙️ More settings**.
   Before they can read, their own things are the easiest to recognise. Photos are made small and every screen
   shows them.
 - Rewards work the same way: pick from the ideas, or make your own with any picture and price.
+- **No need to get it right on the first evening.** After a few days of real use, the top of the Grown-up corner
+  shows **🌱 A quick check on the jobs**: any job that hasn't been ticked in two weeks, on days when that part's
+  other jobs were, with **Keep** or **Remove**. Days nobody used it, and jobs added since, don't count; a kept
+  job isn't asked about again. Until a job has a photo, it also suggests adding them as they come up.
 
 ## Several children, several screens
 
@@ -412,7 +425,7 @@ With the jar off, none of these jobs appear.
 | ![The evening's jobs, with a jar job first: Take 40 stars out of my jar for Trip to the park](docs/screenshots/jar-evening.png) | ![Grown-up corner: the real star jar switch, what each jar should hold, and printing](docs/screenshots/jar-settings.png) |
 | **Star jar time:** the jar job comes first in the evening. | **Grown-up corner:** the jar switch, what each jar should hold, and printing. |
 
-**Printouts** (Grown-up corner → Print, and 🎟️ in the reward shop)
+**Printouts** (Grown-up corner → Print, 🎟️ in the reward shop, and 🖨️ in the weekly review)
 
 - **This week's chart** (or next week's, or every child's): one A4 page per child, with their name, their photo
   (or animal) and the colour picked for them, and the reward they're saving up for. Each job is a picture with a
@@ -421,10 +434,14 @@ With the jar off, none of these jobs appear.
 - **Reward tickets:** the child's own ticket, with the reward's picture, their name and photo, the stars it took
   and the date, and a reminder to take those stars out of the jar. Hand it over, and take it back when the trip
   happens.
+- **Certificates to colour in:** one for each badge or garden level a child has earned, with their name in
+  outline letters, the badge in a big outline star, what they did ("for brushing teeth 20 times"), the date and a
+  line for you to sign. Black lines on white, so it costs little ink and gives them something to colour. The
+  weekly review lists each new badge with the day it was earned, what it was for, and 🖨️ to print it.
 
 ![A printed weekly chart: Maya's week in her peach colour, with her picture and the reward she's saving up for, a row per job with its picture and a box for each day](docs/screenshots/print-chart.png)
 
-<p align="center"><img src="docs/screenshots/print-ticket.png" width="460" alt="Maya's printed reward ticket: Trip to the park, with her picture, earned with 40 stars, take 40 stars out of the jar tonight"></p>
+<p align="center"><img src="docs/screenshots/print-ticket.png" width="460" alt="Maya's printed reward ticket: Trip to the park, with her picture, earned with 40 stars, take 40 stars out of the jar tonight"> <img src="docs/screenshots/print-cert.png" width="300" alt="Maya's certificate to colour in: Sparkly teeth, for brushing teeth 20 times, in outline letters inside a border of stars and flowers, with the date and a line to sign"></p>
 
 **Printing from a tablet or phone:** no download needed. **Print** opens the device's own print screen: choose a
 printer, or save a PDF. On an iPad, tap Print, then the share button, then **Save to Files**; on Android, choose
@@ -473,14 +490,18 @@ behind it [29]. Starting with a few common sounds, a vowel among them, lets a ch
 first week, rather than after all 26 letters. We also looked at England's *Letters and Sounds* [30], which works
 the same way with a different order (s, a, t, p, i, n).
 
-**American, British or Indian English.** Age and learning has **Sounds and words**: American English (US),
-British English (UK) or Indian English. British changes the order of the sounds to the UK one (s, a, t, p…), a
+**American, British or Indian English.** Age and learning has **Which English**, three buttons: American,
+British or Indian English. British changes the order of the sounds to the UK one (s, a, t, p…), a
 few words (maths, chips), the recorded sounds (a British voice) and the app's voice. Indian English uses the
 British sounds, spelling and words, as most Indian schools teach, read by an Indian English voice where the device
 has one (most phones and tablets do), or else a British one. Until a grown-up chooses, it follows the country of
-the weather town, or else the device's region: India gets Indian English; the UK, Ireland, Australia and New
-Zealand get British; everyone else American. The set-up guide shows the choice in *Your week*, and it can be
-changed any time in the Grown-up corner → Age and learning. US is the focus; the UK set follows the same method.
+the weather town; with no town (the weather off), the device's language, and if that's the US default many
+phones keep wherever they are, the device's time zone (read on the device; nothing is sent). India gets Indian
+English; the UK, Ireland, Australia and New Zealand get British; everyone else American. The line under the
+buttons says where the pick came from. The set-up guide shows the same buttons on its privacy step, and they can
+be changed any time in the Grown-up corner → Age and learning. US is the focus; the UK set follows the same method.
+
+<img src="docs/screenshots/english-choice.png" width="560" alt="Grown-up corner, Age and learning: Which English, with American, British and Indian English as three buttons, British pressed, and the line Picked for you from your town">
 
 **The sounds** are 38 short recordings in an American voice (and 38 in a British one), one for each sound, in
 [`src/phonics`](src/phonics). A voice can't say "b" on its own (it says "bee"), so each is cut from a short word,
@@ -631,10 +652,19 @@ Releases** tells you when a new one comes out.
     does your other Drive files. Its web app answers anyone with the link and its secret token, so share the
     Connect link and QR code only with your family.
   - **A home server:** only on your own computer, and nothing goes to Google.
-- **How private it is, at a glance.** The top of the Grown-up corner says it in one line, such as *Fully
-  private: nothing about your family leaves this screen*, with a switch for each thing that could connect out.
+- **How private it is, at a glance.** The top of the Grown-up corner says it in one line, such as *Weather only:
+  just your town's position is sent*, and where your family's data is. **Change it, or see what's sent** opens
+  the three levels, the same as in the set-up guide:
+  - **🔒 Closed:** no weather; nothing is sent. (The page itself still comes from where it lives, GitHub Pages or
+    your home server, and asks there once a day for a newer version. On a home server, nothing leaves the house.)
+  - **🌤️ Weather only** (suggested): only your town's position, for the weather.
+  - **🗣️ Weather and online voice:** also the words it reads aloud, names included, go to Google or Microsoft.
+    Offered only where the browser has online voices (mostly Chrome and Edge on a computer).
 
-  <img src="docs/screenshots/privacy-card.png" width="560" alt="Top of the Grown-up corner: Fully private, nothing about your family leaves this screen; rows for your family's data, the weather with an on switch, the voice on this device or online, and the update check">
+  The level shown is worked out from what this screen really does, so it can't be out of step with the settings.
+
+  <img src="docs/screenshots/corner-top.png" width="420" alt="Top of the Grown-up corner, day to day: one line, Weather only, just your town's position is sent, and where the family's data is, with Change it, or see what's sent">
+  <img src="docs/screenshots/privacy-card.png" width="420" alt="Top of the Grown-up corner, opened: Weather only, just your town's position is sent; the three levels, Closed, Weather only and Weather and online voice; rows for your family's data, the weather, the voice and the app itself">
 
 - **What leaves the screen, all of it.** The Grown-up corner's **🔒 Privacy, in detail** section lists it:
   - **The weather, if it's on:** your town's position, rounded to about 1 km, goes to
@@ -645,7 +675,7 @@ Releases** tells you when a new one comes out.
     whether there's a newer version.
   - **The voice** runs on the device. Some browsers (Chrome and Edge on a computer) also offer online voices,
     which send the words they read, names included, to Google or Microsoft. Star Garden never uses one unless a
-    grown-up chooses it, and then the top of the Grown-up corner says *Almost private* until it's switched back.
+    grown-up chooses **Weather and online voice**, and the top of the Grown-up corner then says so, in amber.
   - Nothing else: no analytics, no ads, no outside scripts. The fonts and sounds are inside the page.
 - The sum in front of the Grown-up corner is a **child lock, not security**.
 - Keep a home server on your home network; don't forward its port to the internet.
