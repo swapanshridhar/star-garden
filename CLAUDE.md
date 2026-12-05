@@ -186,8 +186,10 @@ Search `src/app.html` for these:
   time. Check `mode()` flags rather than the stage name. Words on the child's screen are short, kind and
   concrete ("Brush teeth", not "Complete dental hygiene").
 - **Grown-up text** is plain English: say what something does and what happens next. No jargon.
-- **No new outside services, trackers or analytics.** The page talks only to its own store, Open-Meteo (if the
-  weather is on) and Google Fonts. No external scripts. No new Python packages.
+- **No new outside services, trackers or analytics.** The page talks only to its own store, the place it was
+  opened from (the daily update check) and Open-Meteo (if the weather is on). The fonts are inside the page
+  (`src/fonts`, put in by `build.py`); don't link to Google Fonts or any CDN. No external scripts. No new
+  Python packages. A new request of any kind must also go in `privacyHtml()` and the README's privacy section.
 - Keep it one file. Don't split `app.html` or add a bundler.
 - Comments say why, not what. Match the style around them.
 - It must work at three sizes: a landscape tablet (1180×820), a portrait tablet (820×1180) and a phone

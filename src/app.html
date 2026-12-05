@@ -1,7 +1,6 @@
 <title>Star Garden</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>/* Fredoka and Nunito, from src/fonts, put inside the page by build.py */
+/*FONTS*/</style>
 <style>
 /* Layout: one chunky toy-box column — who's here, reward path, day-part tabs, "next up" spotlight, jobs (picture cards for little ones, a timed checklist for big kids), garden strip along the bottom. Single bright theme by choice. */
 :root {
@@ -498,6 +497,24 @@ body[data-age="tiny"] .card .tick { width: 46px; height: 46px; font-size: 28px; 
 .mixl .toggle input { margin-top: 4px; flex: none; width: 20px; height: 20px; }
 .mixl .now { background: var(--leaf-soft); border-radius: 999px; padding: 1px 8px; font-size: 13px; font-weight: 800; }
 .wx { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pintro { font-size: 16px; line-height: 1.4; }
+.pintro b { font-family: var(--display); font-size: 18px; margin-right: 4px; }
+.pcard { background: #EAF6EE; border: 2px solid #A6D9B6; border-radius: 18px; padding: 14px 16px; display: grid; gap: 8px; }
+.pcard.warn { background: #FFF4DA; border-color: #E9C66B; }
+.pcard h3 { margin: 0; font-size: 18px; color: #1F6B3A; }
+.pcard.warn h3 { color: #8A5A00; }
+.prow { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding-top: 8px; border-top: 1px solid rgba(0,0,0,.08); }
+.prow > span:first-child { font-size: 22px; text-align: center; }
+.prow b { display: block; }
+.ptag { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #FDE6C2; color: #8A5A00; white-space: nowrap; }
+.ptag.ok { background: #CFEBD8; color: #1F6B3A; }
+.ptog { margin: 0; white-space: nowrap; }
+.popts, .wzopts { display: grid; gap: 8px; }
+.popts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.popt, .wzopt { display: grid; gap: 2px; text-align: left; min-height: 44px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font: inherit; color: inherit; cursor: pointer; }
+.popt[aria-pressed="true"], .wzopt[aria-pressed="true"] { border-color: #2F9A58; box-shadow: inset 0 0 0 1px #2F9A58; background: #F4FBF6; }
+.privlist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; font-size: 14px; }
+.privlist li { display: flex; gap: 10px; align-items: flex-start; }
 .days3 { display: flex; gap: 4px; border: 0; background: var(--paper); border-radius: 16px; padding: 6px; }
 .days3 > span { display: flex; flex-direction: column; align-items: center; padding: 2px 8px; border-radius: 12px; font-weight: 800; font-size: 14px; color: var(--ink-soft); }
 .days3 small { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
@@ -924,6 +941,14 @@ button.dvjob.fix.on { border-style: solid; }
 .wzjob .x { width: 32px; height: 32px; border-radius: 10px; border: 0; background: transparent; color: var(--ink-soft); font-weight: 800; }
 .wzadd { border: 2px dashed var(--ink-soft); background: transparent; border-radius: 16px; padding: 0 16px; min-height: 56px; font-weight: 800; }
 .wzadd[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-style: solid; border-color: var(--ink); }
+.pmore { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 10px 16px; border-radius: 16px; border: 2px dashed var(--line); background: var(--card); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pmore b { display: block; font-size: 17px; }
+.pmore small { color: var(--ink-soft); font-weight: 700; font-size: 13px; }
+.pmorebox { display: flex; flex-direction: column; gap: 16px; }
+.wzways { margin: 4px 0; }
+.wzr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.wzways .wzopt b { font-size: 17px; }
+.wztown { margin-top: 10px; }
 .wznav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; position: sticky; bottom: 0; background: var(--paper); padding: 12px 0 24px; margin-top: auto; border-top: 2px solid var(--line); }
 @media (max-width: 600px) { .wznav .btn.go { font-size: 20px; padding: 12px 18px; } .sheet.welcome h2 { font-size: 26px; } }
 /* the jar card, and printing: #printArea only shows on paper */
@@ -1314,28 +1339,33 @@ const SENTENCES = ["🐱 The cat is big.", "🐶 A dog can run.", "☀️ The su
 LEARN_LEVELS.splice(3, 0, { id: "sight", name: "Sight words", ages: "ages 5–6", sight: SIGHT }, { id: "sentence", name: "Short sentences", ages: "ages 5–6", sentences: SENTENCES });
 const learnLevel = (id) => LEARN_LEVELS.find((x) => x.id === id) || LEARN_LEVELS[0];
 const startLevel = (age) => ({ growing: "sounds", big: "cvc" })[age] || "abc";
-// American or British English for Learn with me: the order of the sounds, a few words (math, maths), the recorded
-// sounds and the voice. A grown-up chooses; until then it follows the weather town's country, or else this device.
+// American, British or Indian English for Learn with me: the order of the sounds, a few words (math, maths), the
+// recorded sounds and the voice. Indian English is British spelling and phonics (as most Indian schools teach,
+// often with Jolly Phonics) read by an Indian English voice where the device has one. A grown-up chooses; until
+// then it follows the weather town's country, or else this device's region.
 const UK_LIKE = /^(GB|IE|AU|NZ)$/;
+const accentOf = (cc) => (cc === "IN" ? "in" : UK_LIKE.test(cc) ? "uk" : "us");
 function autoAccent() {
   const pl = state.settings.weather.place;
-  if (pl) return UK_LIKE.test(pl.cc || "") || (!pl.cc && pl.lat > 49.8 && pl.lat < 61 && pl.lon > -11 && pl.lon < 2) ? "uk" : "us";
+  if (pl) return pl.cc ? accentOf(pl.cc) : pl.lat > 49.8 && pl.lat < 61 && pl.lon > -11 && pl.lon < 2 ? "uk" : "us";
   let region = "";
   try { region = new Intl.Locale(navigator.language).maximize().region || ""; } catch {}
-  return UK_LIKE.test(region) ? "uk" : "us";
+  return accentOf(region);
 }
-const accent = () => state.settings.learn.accent || autoAccent();
+const ACCENTS = { us: ["American", "American English (US)", "US"], uk: ["British", "British English (UK)", "UK"], in: ["Indian", "Indian English (British spelling, Indian voice)", "Indian"] };
+const accent = () => (ACCENTS[state.settings.learn.accent] ? state.settings.learn.accent : autoAccent());
+// the spelling, sounds and recordings: Indian English uses the British ones
+const spelling = () => (accent() === "us" ? "us" : "uk");
 // the choice, in the set-up guide and the Grown-up corner: Automatic until a grown-up picks one
 function accentField() {
-  const s = state.settings, auto = autoAccent() === "uk" ? "British" : "American";
+  const s = state.settings, auto = ACCENTS[autoAccent()][0];
   return `<label class="field" style="max-width:340px">Sounds and words<select data-f="learn-accent">
       <option value=""${s.learn.accent ? "" : " selected"}>Automatic: ${auto} (from ${s.weather.place ? "your town" : "this device"})</option>
-      <option value="us"${s.learn.accent === "us" ? " selected" : ""}>American English (US)</option>
-      <option value="uk"${s.learn.accent === "uk" ? " selected" : ""}>British English (UK)</option></select></label>`;
+      ${Object.entries(ACCENTS).map(([k, a]) => `<option value="${k}"${s.learn.accent === k ? " selected" : ""}>${a[1]}</option>`).join("")}</select></label>`;
 }
-const soundOf = (g) => (accent() === "uk" && SOUNDS_UK[g]) || SOUNDS[g];
-const lettersOf = (lv) => (lv.id === "sounds" && accent() === "uk" ? PHONICS_ORDER_UK : lv.letters);
-const itemsOf = (lv) => (lv.words ? lv.words.map((w) => w[accent()] || w) : lv.sight || lv.sentences || lettersOf(lv));
+const soundOf = (g) => (spelling() === "uk" && SOUNDS_UK[g]) || SOUNDS[g];
+const lettersOf = (lv) => (lv.id === "sounds" && spelling() === "uk" ? PHONICS_ORDER_UK : lv.letters);
+const itemsOf = (lv) => (lv.words ? lv.words.map((w) => w[spelling()] || w) : lv.sight || lv.sentences || lettersOf(lv));
 const START_SHOP = ["Extra bedtime story", "I choose dinner", "Trip to the park", "Family movie night"];
 const POOL = ["🦖","🦄","🐙","🦋","🐢","🦊","🐼","🐳","🦕","🐝","🐬","🦉","🐸","🦒","🐧","🐯","🐨","🦜","🐞","🦀","🐠","🦔","🐘","🦩","🚀","🚂","🚒","🛸","🚜","🌈","🍓","🍉","🍩","🧁","🎈","🪁","⚽","🎸","🏰","🌋"];
 // each child's colour: light pastels, so the screen says whose turn it is without shouting. [id, name, tint, edge]
@@ -1496,6 +1526,9 @@ function normalize(raw) {
       team: okPhoto({ on: false, icon: "🍕", label: "Pizza night", cost: 60, base: 0, used: 0, ...(s.team || {}) }),
       // today's weather at the top. place = { name, lat, lon } rounded to ~1 km; unit null = from the device's region
       weather: { on: true, place: null, unit: null, ...(s.weather || {}) },
+      // which voice reads aloud: "device" = only voices that run on this device; "online" = a grown-up chose an
+      // online voice (Chrome's "Google …", Edge's "… Online"), which sends the words to the browser's maker
+      voice: s.voice === "online" ? "online" : "device",
       // true once the first-run set-up guide was finished or skipped
       setup: !!s.setup,
       // holidays: { "YYYY-MM-DD": 6 or 0 } = no school that day, and it follows Saturday's (6) or Sunday's (0) jobs
@@ -1518,7 +1551,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.8";
+const VERSION = "1.3.9";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1958,6 +1991,95 @@ function notesHtml(info) {
     ${list.map((n) => `<p class="small"><b>${esc(n.version)}</b>${n.date ? ` · ${esc(n.date)}` : ""}</p><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
     <p class="small">These are the updates you don't have yet. For earlier versions, see <a href="https://github.com/swapanshridhar/star-garden/blob/main/CHANGELOG.md" target="_blank" rel="noopener">all release notes</a>.</p></details>`;
 }
+// Everything this screen sends anywhere, said plainly and worked out from its own settings, so a grown-up can check
+// the promise for themselves. Keep it in step with any new request the page makes (README "Privacy and safety").
+const storeWhere = () => store.kind === "device" ? "device" : store.kind === "gas" || remoteName() === "Google Sheet" ? "sheet" : "home";
+// the voice in use, for the privacy card and the set-up guide: { state: "off" | "local" | "online" | "none" | "wait", v, vs }
+function voiceNow() {
+  if (!state.settings.sound) return { state: "off" };
+  if (!("speechSynthesis" in window)) return { state: "none" };
+  const vs = voiceSet(), v = bestVoice();
+  return { state: v === null ? "wait" : v === false ? "none" : v.localService === false ? "online" : "local", v, vs };
+}
+// how private this screen is, in one line: the voice is the only thing that can send anything about the family
+function privacyLevel() {
+  const vn = voiceNow(), where = storeWhere();
+  if (vn.state === "online") return { warn: true, head: "Almost private: the online voice sends the words it reads", sub: `The voice runs on ${voiceMaker(vn.v)}'s computers, so what it reads aloud, names included, goes there. Choose the voice on this device below to stop it.` };
+  return { warn: false, head: where === "device" ? "Fully private: nothing about your family leaves this screen" : where === "home" ? "Fully private: your family's data stays in your home" : "Private: your family's data is in your own Google Sheet",
+    sub: where === "sheet" ? "Google keeps it in your account, like your other Drive files. No account, adverts or tracking, and no Star Garden server: we never receive anything."
+      : "No account, adverts or tracking. There's no Star Garden server, so we never receive anything." };
+}
+// the voice choice: the same buttons in the set-up guide and at the top of the Grown-up corner
+function voiceChoice(big) {
+  const vn = voiceNow(), vs = vn.vs;
+  if (vn.state === "off") return `<p class="small">The read-aloud voice is off, so nothing is spoken or sent. Turn it on under Screen and sound.</p>`;
+  if (!vs || !vs.any) return `<p class="small">${vn.state === "wait" ? "The voices are still loading. This screen uses the voices made on the device." : "This browser has no read-aloud voice."}</p>`;
+  if (!vs.online) return `<p class="small">🔒 <b>${esc(vs.local.name)}</b>, made on this device. The words it reads never leave it.</p>`;
+  const opt = (v, val, title, sub) => `<button class="${big ? "wzopt" : "popt"}" data-act="voice-set" data-v="${val}" aria-pressed="${(state.settings.voice === "online") === (val === "online")}"><b>${title}</b><span class="small">${sub}</span></button>`;
+  return `<div class="${big ? "wzopts" : "popts"}">${vs.local
+    ? opt(vs.local, "device", `🔒 On this device: ${esc(vs.local.name)}`, "Private: the words never leave this screen.")
+    : opt(null, "device", "🔇 No voice", "This device has no voice of its own. Sounds still play; nothing is read aloud.")}
+    ${opt(vs.online, "online", `🌐 Online: ${esc(vs.online.name)}`, `Can sound more natural, but the words it reads, names included, go to ${voiceMaker(vs.online)}.`)}</div>`;
+}
+// the town for the weather, in the set-up guide's privacy step
+function wxTownField() {
+  const s = state.settings;
+  return `<p class="small">${s.weather.place ? `📍 ${esc(s.weather.place.name)}. The top of the screen shows the weather and what to wear.` : "Choose your town and the top of the screen shows today's weather and what to wear. Only the town's position, rounded to about 1 km, is sent to Open-Meteo, a free weather service."}</p>
+        <div class="frow" style="align-items:flex-end">
+          <label class="field" style="flex:2 1 200px">${s.weather.place ? "Change town" : "Town or city"}<input id="pWxQ" value="${esc(wxQuery)}" maxlength="60" autocomplete="off" enterkeyhint="search"></label>
+          <button class="pbtn" data-act="wx-find">Find</button>
+          ${navigator.geolocation && window.isSecureContext ? `<button class="pbtn" data-act="wx-here">📍 Use this device's location</button>` : ""}
+        </div>
+        ${wxFound.length ? `<div class="frow">${wxFound.map((p, i) => `<button class="pbtn" data-act="wx-pick" data-i="${i}">${esc(p.label)}</button>`).join("")}</div>` : ""}
+        ${notice ? `<p class="small">${esc(notice)}</p>` : ""}`;
+}
+function weatherChoice() {
+  const on = state.settings.weather.on;
+  return `<div class="wzopts">
+    <button class="wzopt" data-act="wx-set" data-v="on" aria-pressed="${on}"><b>⛅ Show the weather</b><span class="small">And what to wear. Sends only your town's position, rounded to about 1 km, to Open-Meteo, a free weather service.</span></button>
+    <button class="wzopt" data-act="wx-set" data-v="off" aria-pressed="${!on}"><b>🚫 No weather</b><span class="small">Nothing is sent.</span></button></div>`;
+}
+// the top of the Grown-up corner: what Star Garden is, then how private this screen is and what it connects to
+function privacyCard() {
+  const lv = privacyLevel(), where = storeWhere(), w = state.settings.weather, vn = voiceNow();
+  const tag = (t, ok) => `<span class="ptag${ok ? " ok" : ""}">${t}</span>`;
+  const row = (ic, t, d, right) => `<div class="prow"><span aria-hidden="true">${ic}</span><div><b>${t}</b><span class="small">${d}</span></div>${right}</div>`;
+  return `<div class="pintro"><b>⭐ Star Garden</b> <span class="small">A picture routine chart that helps children build habits, then steps back. Free and open source.</span></div>
+  <div class="pcard${lv.warn ? " warn" : ""}">
+    <h3>${lv.warn ? "⚠️" : "🔒"} ${lv.head}</h3>
+    <p class="small">${lv.sub}</p>
+    ${row("👪", "Your family's data", where === "device" ? "Saved on this screen only." : where === "home" ? "Saved on your home server, on your Wi-Fi." : "Saved in your own Google Sheet.", tag(where === "sheet" ? "Your Google account" : "Private", true))}
+    ${row("⛅", "Weather", w.on ? (w.place ? `Your town's position goes to Open-Meteo, every 30 minutes.` : "On, but no town chosen yet, so nothing is sent.") : "Off: nothing is sent.",
+      `<label class="toggle ptog"><input type="checkbox" data-f="wx-on"${w.on ? " checked" : ""}> ${w.on ? "On" : "Off"}</label>`)}
+    ${row("🗣️", "Voice", vn.state === "online" ? `Online, so the words go to ${voiceMaker(vn.v)}.` : vn.state === "local" ? `${esc(vn.v.name)}, made on this device.` : vn.state === "none" ? "No voice that stays on this device." : vn.state === "off" ? "Off." : "Made on this device.",
+      tag(vn.state === "online" ? "Online" : "Private", vn.state !== "online"))}
+    ${vn.vs && vn.vs.online ? voiceChoice(false) : ""}
+    ${row("🔄", "Update check", "Once a day, asks where this app came from whether there's a newer version.", tag("Version only", true))}
+    <div class="frow"><button class="pbtn" data-act="priv-more">See every detail</button></div>
+  </div>`;
+}
+function privacyHtml() {
+  const w = state.settings.weather, wxOn = w.on && w.place, vn = voiceNow();
+  const home = storeWhere() === "home", sheet = storeWhere() === "sheet";
+  const host = /^https?:$/.test(location.protocol) ? location.host : "";
+  const rows = [
+    ["👪", "Your family's data", store.kind === "device" ? "Stays on this screen, in its browser. It isn't sent anywhere."
+      : sheet ? "Saved in your own Google Sheet, in your Google account, and nowhere else."
+      : "Saved on your home server, on your own Wi-Fi. Nothing goes to Google or anyone else."],
+    ["⛅", "Weather", wxOn ? `Every 30 minutes, ${home ? "your home server asks" : "this screen asks"} Open-Meteo, a free weather service, for the weather at your town's position, rounded to about 1 km. Finding your town sends the name you type. Nothing about your family goes with either. Turn it off and nothing is sent.`
+      : "Off, so nothing is sent. If you turn it on, only your town's position goes to Open-Meteo, a free weather service."],
+    ["🗣️", "The voice", vn.state === "off" ? "Off." : vn.state === "online"
+      ? `${esc(vn.v.name)} works online, so the words it reads, names included, go to ${voiceMaker(vn.v)}. You chose it; choose the voice on this device at the top of the Grown-up corner to stop it.`
+      : vn.state === "none" ? "This device has no English voice of its own, and an online one isn't allowed, so nothing is read aloud. The sounds still play."
+      : "Made on this device. The words it reads never leave it. Online voices are used only if you choose one."],
+    ["🔄", "Updates", store.kind === "gas" ? "Nothing is checked on its own. \"Check for updates\" asks GitHub, only when you tap it."
+      : `Once a day, this screen asks ${host ? `<b>${esc(host)}</b>, where it came from,` : "where it came from"} whether there's a newer version.${new URL(LATEST).origin === location.origin ? "" : " \"Check for updates\" asks GitHub, only when you tap it."}`],
+  ];
+  return `<section class="psec" ${fold("privacy", "🔒 Privacy, in detail", "Everything this screen sends, and where")}><h3>🔒 Privacy, in detail</h3>
+    <p class="small">No account, adverts, tracking or analytics. There's no Star Garden server, so Star Garden itself never sees anything. This is everything this screen sends:</p>
+    <ul class="privlist">${rows.map(([ic, t, d]) => `<li><span aria-hidden="true">${ic}</span><span><b>${t}.</b> ${d}</span></li>`).join("")}</ul>
+    <p class="small">The lettering and the sounds are inside the page, so nothing else is fetched. Help links open GitHub's website.</p></section>`;
+}
 function aboutHtml() {
   const latest = upd.latest && newer(upd.latest.version, VERSION) ? upd.latest : null;
   const home = store.kind === "sheet" && remoteName() === "home server";
@@ -1990,6 +2112,7 @@ function storageLinks() {
   return "";
 }
 function refreshAll() {
+  voicePick = undefined; // another screen may have changed which voice is allowed
   // another screen finished the set-up while this one was showing it
   if (wz && wz.first && state.settings.setup) closeAll();
   render();
@@ -2238,7 +2361,7 @@ async function loadWeather(force = false) {
 }
 function setWxPlace(place) {
   state.settings.weather.place = place;
-  voicePick = undefined; // on Automatic, the town can change American or British, and with it the voice
+  voicePick = undefined; // on Automatic, the town can change American, British or Indian English, and with it the voice
   wxFound = []; wxQuery = "";
   save(); renderParent(); loadWeather(true);
 }
@@ -2250,17 +2373,35 @@ const RATES = [[0.7, "Slow"], [0.8, "Clear"], [0.95, "Normal"]];
 const voiceRate = () => Number(state.settings.rate) || 0.8;
 // the browser's voices run a little quick, so they're slowed a touch more
 const speechRate = () => voiceRate() * 0.88;
-// the clearest English voice on this device: an enhanced or natural one if installed, never a novelty voice
+// a voice in the family's own English first: Indian English falls back to a British voice, then any
+function langScore(l) {
+  const a = accent();
+  if (a === "in") return /^en-IN/.test(l) ? 0 : /^en-(GB|IE|AU|NZ)/.test(l) ? 50 : 80; // an Indian voice wins over a well-liked British one
+  return (a === "uk" ? /^en-(GB|IE|AU|NZ)/ : /^en-US/).test(l) ? 0 : 40;
+}
+// the clearest English voice: an enhanced or natural one if installed, never a novelty voice
+function voiceRank(v) {
+  const liked = ["Samantha", "Ava", "Allison", "Susan", "Zoe", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Karen", "Moira", "Serena", "Daniel"];
+  return (/enhanced|premium|natural|neural/i.test(v.name) ? 0 : 20) + ((liked.findIndex((n) => v.name.includes(n)) + 1) || 60)
+    + (/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|grandpa|grandma|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name) ? 500 : 0)
+    + langScore(v.lang.replace("_", "-"));
+}
+const topVoice = (vs) => vs.slice().sort((a, b) => voiceRank(a) - voiceRank(b))[0] || null;
+// What this device offers. Some browsers' voices (Chrome's "Google …", Edge's "… Online") run on the maker's
+// servers: the words go there, children's names included. Those are used only if a grown-up chooses one.
+function voiceSet() {
+  const vs = ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).filter((v) => /^en([-_]|$)/i.test(v.lang));
+  return { any: vs.length > 0, local: topVoice(vs.filter((v) => v.localService !== false)), online: topVoice(vs.filter((v) => v.localService === false)) };
+}
+const voiceMaker = (v) => (/google/i.test(v.name) ? "Google" : /microsoft/i.test(v.name) ? "Microsoft" : "the company that makes this browser");
+// the voice to use: null = the list hasn't loaded yet (the browser's default speaks); false = no voice, because
+// this device has only online voices and nobody chose one (the sounds still play)
 let voicePick;
 function bestVoice() {
-  if (voicePick) return voicePick;
-  const vs = speechSynthesis.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
-  if (!vs.length) return null; // the list loads late on some browsers; try again next time
-  const liked = ["Samantha", "Ava", "Allison", "Susan", "Zoe", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Karen", "Moira", "Serena", "Daniel"];
-  const rank = (v) => (/enhanced|premium|natural|neural/i.test(v.name) ? 0 : 20) + ((liked.findIndex((n) => v.name.includes(n)) + 1) || 60)
-    + (/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|grandpa|grandma|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name) ? 500 : 0)
-    + ((accent() === "uk" ? /^en-(GB|IE|AU|NZ)/ : /^en-US/).test(v.lang.replace("_", "-")) ? 0 : 40);
-  voicePick = vs.sort((a, b) => rank(a) - rank(b))[0];
+  if (voicePick !== undefined) return voicePick;
+  const vs = voiceSet();
+  if (!vs.any) return null; // the list loads late on some browsers; try again next time
+  voicePick = (state.settings.voice === "online" && vs.online) || vs.local || false;
   return voicePick;
 }
 let spokeAt = 0;
@@ -2271,7 +2412,9 @@ function say(text) {
     // Safari can drop an utterance spoken straight after cancel(), so cancel only when something is speaking
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume();
-    const u = new SpeechSynthesisUtterance(text), v = bestVoice();
+    const v = bestVoice();
+    if (v === false) return;
+    const u = new SpeechSynthesisUtterance(text);
     if (v) { u.voice = v; u.lang = v.lang; }
     u.rate = speechRate(); u.pitch = 1.05;
     u.onstart = () => { spokeAt = Date.now(); };
@@ -2298,7 +2441,7 @@ function tones(freqs, step = 0.09, len = 0.22) {
 // closely ("c… a… t"). onStep(j) runs as clip j starts; the promise ends when the last has played.
 const clipBufs = {};
 function clipBuf(id) {
-  const set = PHONICS_AUDIO[accent()] || {}, data = set[id] || (PHONICS_AUDIO.us || {})[id];
+  const set = PHONICS_AUDIO[spelling()] || {}, data = set[id] || (PHONICS_AUDIO.us || {})[id];
   if (!data) return Promise.resolve(null);
   return (clipBufs[accent() + id] ||= new Promise((ok) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
@@ -2681,7 +2824,7 @@ const sayCount = (n, onStep, tail) => sayLines(Array.from({ length: n }, (_, i) 
 function sayLines(steps, onStep, tail) {
   const run = ++countRun, n = steps.length;
   clearInterval(countTimer);
-  if (!state.settings.sound || !("speechSynthesis" in window)) return countUp(n, onStep);
+  if (!state.settings.sound || !("speechSynthesis" in window) || bestVoice() === false) return countUp(n, onStep);
   try {
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume();
@@ -3100,7 +3243,7 @@ let ageDone = {};
 // one line for each level in the Grown-up corner's mix
 function levelHelp(lv, uk) {
   return ({ abc: "Each letter's name on the tile, and its sound on 🔊.",
-    sounds: `The sounds in the order many ${uk ? "UK" : "US"} schools teach them (${lettersOf(learnLevel("sounds")).slice(0, 4).join(", ")}…), so ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} can be read after just four.`,
+    sounds: `The sounds in the order many ${ACCENTS[accent()][2]} schools teach them (${lettersOf(learnLevel("sounds")).slice(0, 4).join(", ")}…), so ${uk ? `"sat" and "tap"` : `"mat" and "sat"`} can be read after just four.`,
     cvc: "Tap each letter for its sound, then the picture to blend them: \"c, a, t… cat!\"",
     sight: "Words to know by heart, as they don't sound out (the, said, was…), each said in a short phrase.",
     sentence: "Short sentences (\"The cat is big.\"): each word lights up as it's read.",
@@ -3210,6 +3353,7 @@ function renderParent() {
   const cfg = sheetCfg(), join = joinLink();
   $("#pBody").innerHTML = `
     <div style="display:flex;flex-direction:column;gap:16px">
+    ${privacyCard()}
     <p class="sync" id="syncNote">${syncText()}</p>
     ${backupNudge()}
     ${updateReady() ? `<div class="bknudge"><b>✨ Ready to update: ${behindText(upd.here)}</b><p class="small">Updating keeps every child, job, star and setting.</p>${notesHtml(upd.here)}<div class="frow"><button class="pbtn primary" data-act="update-now">Update now</button></div></div>` : ""}
@@ -3226,7 +3370,7 @@ function renderParent() {
         <label class="field" style="flex:2 1 220px">Say it like (if the voice gets the name wrong)<input data-f="sayas" value="${esc(kid.sayAs || "")}" placeholder="${esc(firstName(kid))}" maxlength="40" autocomplete="off"></label>
         <button class="pbtn" data-act="say-name">🔈 Hear it</button>
       </div>
-      <p class="small">Spell it the way it sounds, for example "Ah-haan" or "Shor-ya". The screen still shows the name as written above.</p>
+      <p class="small">Spell it the way it sounds, for example "Ah-haan" or "Mee-ra". The screen still shows the name as written above.</p>
       <p class="small">Tap a name above to change that child. Everything below is for ${esc(kid.name)}. ${state.kids.length > 1 ? "On the main screen each child taps their own face." : "Add a brother or sister and each gets their own jobs, stars and stickers."}</p>
     </section>
     <section class="psec" ${fold("guide", "Set-up guide", "Go through it all again, one step at a time")}>
@@ -3242,7 +3386,7 @@ function renderParent() {
       ${ageBox(kid)}
       <h3 class="psub">📚 Learn with me</h3>
       <label class="toggle"><input type="checkbox" data-f="learn-on"${s.learn.on ? " checked" : ""}> Show "Learn with me" (from age 4, for every child)</label>
-      ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = accent() === "uk"; return `
+      ${s.learn.on ? (() => { const n = nowLearn(kid), m = kid.learn, b = numBase(kid), items = itemsOf(n.lv), nm = esc(firstName()), uk = spelling() === "uk"; return `
       <p class="small">${nm} is on <b>${n.lv.name}</b>: ${n.w ? `the word <b>${esc(n.w.w)}</b>` : n.sw ? `the word <b>${esc(n.sw.w)}</b>` : n.sn ? `"<b>${esc(n.sn.s)}</b>"` : `<b>${n.big}</b>, ${n.S[0]}`}${m.num === false ? "" : `, and the number <b>${n.N}</b>`}. Each part of the day with jobs (morning, daytime, evening) brings the next one; a part with no jobs, or that nobody opens, is skipped, so ${nm} carries on from where they left off. After the last one of a level, ${nm} moves on to the next level ticked below, and after the last ticked level starts again from the first.</p>
       <div class="frow">
         <label class="field" style="max-width:280px">Level for ${nm}<select data-f="learn-level">${LEARN_LEVELS.map((x) => `<option value="${x.id}"${x === n.lv ? " selected" : ""}>${x.name} (${x.ages})</option>`).join("")}</select></label>
@@ -3254,7 +3398,7 @@ function renderParent() {
       ${!n.lv.letters ? "" : `<label class="toggle"><input type="checkbox" data-f="learn-word"${m.word ? " checked" : ""}> Also practise a three-letter word under the letter: one made only of the letters ${nm} has met so far, or until there are enough of those, one with the letter of the day in it</label>`}
       <label class="toggle"><input type="checkbox" data-f="learn-bigview"${s.learn.big === false ? "" : " checked"}> Big Learn screen (the ⤢ button)</label>
       <div class="frow">${accentField()}</div>
-      <p class="small">${uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
+      <p class="small">${accent() === "in" ? "Indian: British sounds, spelling and words (maths, chips), as most Indian schools teach, in the order s, a, t, p…, read by an Indian English voice if this device has one (otherwise a British one)." : uk ? "British: the sounds in the order most UK schools teach them (s, a, t, p…), British sounds and words (maths, chips) and a British voice." : "American: the sounds in the order many US schools teach them (a, m, s, t…), American sounds and words (math, chess) and an American voice."} The voice is the whole app's.</p>
       <h3 class="psub">In the mix</h3>
       <p class="small">The levels follow the way ${uk ? "UK" : "US"} schools teach reading (phonics). ${nm} goes through the ticked ones in this order, and can tap ➜ to go on whenever they like. Untick a level ${nm} has got, and tick it again later to bring it back for practice.</p>
       <div class="mixl">${LEARN_LEVELS.map((x) => { const on = mixOf(kid).includes(x.id); return `<label class="toggle"><input type="checkbox" data-f="learn-mix" data-v="${x.id}"${on ? " checked" : ""}> <span><b>${x.name}</b> <span class="small">(${x.ages})</span>${x === n.lv ? ` <span class="now">${nm} is here</span>` : ""}<br><span class="small">${levelHelp(x, uk)}</span></span></label>`; }).join("")}</div>
@@ -3452,9 +3596,29 @@ function renderParent() {
       ${confirmBox("restore", "Replace everything on this screen with the pasted backup?", "bk-restore-yes", "Restore", true)}
       ${startOverHtml()}
     </section>
+    ${privacyHtml()}
     ${aboutHtml()}
     </div>`;
+  groupParent($("#pBody > div"));
   foldSections($("#pBody"));
+}
+// The Grown-up corner, calmer: the sections used most days first (Children stays first, since it picks whose
+// settings follow), and the rest under one "More settings" button, so a tired grown-up sees a short list.
+const EVERYDAY = ["children", "jobs", "shop", "bonus", "review", "today"];
+// and the rest in this order (any section not named here goes last)
+const MORE_ORDER = ["age", "about", "week", "weather", "screen", "print", "realjar", "team", "saving", "privacy", "guide", "aboutsg"];
+let pMore = false;
+function groupParent(box) {
+  if (!box) return;
+  const secs = [...box.children].filter((e) => e.matches("section.psec[data-fold]"));
+  EVERYDAY.map((k) => secs.find((e) => e.dataset.fold === k)).filter(Boolean).forEach((e) => box.appendChild(e));
+  const at = (e) => { const i = MORE_ORDER.indexOf(e.dataset.fold); return i < 0 ? 99 : i; };
+  const more = secs.filter((e) => !EVERYDAY.includes(e.dataset.fold) && e.dataset.fold !== "holiday").sort((a, b) => at(a) - at(b));
+  if (!more.length) return;
+  const open = pMore || more.some((e) => pOpen.has(e.dataset.fold));
+  box.insertAdjacentHTML("beforeend", `<button class="pmore" data-act="pmore" aria-expanded="${open}"><span><b>⚙️ More settings</b><small>Age and learning, your week, weather, screen and sound, printing, saving and backups, privacy</small></span><span aria-hidden="true">${open ? "▴" : "▾"}</span></button><div class="pmorebox"${open ? "" : " hidden"}></div>`);
+  const mb = box.lastElementChild;
+  more.forEach((e) => mb.appendChild(e));
 }
 // A clean slate for one screen: after trying Star Garden out, or after setting it up by mistake (on an iPhone, in the
 // browser instead of from the Home Screen icon). Only for a screen saving on its own: on a shared Sheet or home
@@ -3998,7 +4162,10 @@ function setPic(icon, photo) {
    has been read, so a new screen joining a family that's already set up never sees it. Every step edits the
    real data, so stopping half-way loses nothing. It can be run again from the Grown-up corner. */
 // the steps shown: "Saving" only when this screen isn't connected to a Sheet or home server yet
-const wzSteps = () => ["Welcome", ...(wz && wz.first && store.kind === "device" ? ["Saving"] : []), "Children", "Jobs", "Rewards", "Your week", "Ready"];
+// Quick start: only the privacy choices and the children; jobs, rewards and the week start from the suggestions for
+// each age, and everything stays on this screen until a grown-up connects a Sheet or home server later
+const wzSteps = () => wz && wz.quick ? ["Welcome", "Privacy", "Children", "Ready"]
+  : ["Welcome", ...(wz && wz.first && store.kind === "device" ? ["Saving"] : []), "Privacy", "Children", "Jobs", "Rewards", "Your week", "Ready"];
 // wz: { step (index into wzSteps()), first, fresh (ids of children whose jobs and rewards are still the suggestions), addPart }
 let wz = null, wzChecked = false;
 // a day with nothing in it but screen time (a fresh screen counts its own taps from the start)
@@ -4073,8 +4240,12 @@ function renderWelcome(top) {
       <li><span>👧👦</span><div><b>One or more children</b>Each child gets their own jobs, stars and rewards, and taps their own face to switch.</div></li>
       <li><span>🔒</span><div><b>The Grown-up corner</b>Tap the lock at the top and answer a quick sum to change anything later. Children can't get in.</div></li>
     </ul>
-    <section class="psec"><h3>Setting up takes about 3 minutes</h3>
-      <ol class="wzplan">${steps.slice(1, -1).map((w) => `<li>${{ Saving: "Where your data is saved", Children: "Your children: names, birthdays, pictures", Jobs: "Jobs: start from suggestions for each age", Rewards: "Rewards: what the stars buy", "Your week": "Your week: school days, times, weather" }[w]}</li>`).join("")}</ol>
+    <div class="wzopts wzways">
+      <button class="wzopt" data-act="wz-quick"><b>⚡ Quick start, about a minute</b><span class="small">Your children's names and birthdays, and two privacy choices. Jobs, rewards and times start from the suggestions for each age. Change any of it later.</span></button>
+      <button class="wzopt" data-act="wz-steps"><b>🧭 Step by step, about 3 minutes</b><span class="small">Go through each part below: where it's saved, privacy, children, jobs, rewards and your week.</span></button>
+    </div>
+    <section class="psec"><h3>Step by step</h3>
+      <ol class="wzplan">${steps.slice(1, -1).map((w) => `<li>${{ Saving: "Where your data is saved", Privacy: "Privacy: the weather and the voice", Children: "Your children: names, birthdays, pictures", Jobs: "Jobs: start from suggestions for each age", Rewards: "Rewards: what the stars buy", "Your week": "Your week: school days, times, wall tablet" }[w]}</li>`).join("")}</ol>
       ${store.kind === "device" ? "" : `<p class="small">✅ ${esc(syncText())}</p>`}</section>`;
   else if (step === "Saving") {
     const cfg = sheetCfg();
@@ -4091,6 +4262,11 @@ function renderWelcome(top) {
           ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
           <div class="frow"><button class="pbtn primary" data-act="wz-connect">Connect and check</button></div></div>
       </div>`;
+  } else if (step === "Privacy") {
+    body = `<h2 id="wzTitle">What this screen connects to</h2>
+      <p>Your children's names, photos and stars never go to Star Garden: there's no Star Garden server, no account and no tracking. Only two things can use the internet, and you choose. You can change both later, at the top of the Grown-up corner.</p>
+      <section class="psec"><h3>Weather and what to wear</h3>${weatherChoice()}${state.settings.weather.on ? `<div class="wztown">${wxTownField()}</div>` : ""}</section>
+      <section class="psec"><h3>The read-aloud voice</h3>${voiceChoice(true)}</section>`;
   } else if (step === "Children") {
     const a = ageOf(kid);
     body = `<h2 id="wzTitle">Who is Star Garden for?</h2>
@@ -4165,18 +4341,8 @@ function renderWelcome(top) {
         </div>
         <p class="small">The screen moves to the right part of the day on its own.</p>
       </section>
-      <section class="psec"><h3>Weather</h3>
-        <p class="small">${s.weather.place ? `📍 ${esc(s.weather.place.name)}. The top of the screen shows the weather and what to wear.` : "Choose your town and the top of the screen shows today's weather and what to wear. Only the town's position, rounded to about 1 km, is sent to Open-Meteo, a free weather service."}</p>
-        <div class="frow" style="align-items:flex-end">
-          <label class="field" style="flex:2 1 200px">${s.weather.place ? "Change town" : "Town or city"}<input id="pWxQ" value="${esc(wxQuery)}" maxlength="60" autocomplete="off" enterkeyhint="search"></label>
-          <button class="pbtn" data-act="wx-find">Find</button>
-          ${navigator.geolocation && window.isSecureContext ? `<button class="pbtn" data-act="wx-here">📍 Use this device's location</button>` : ""}
-        </div>
-        ${wxFound.length ? `<div class="frow">${wxFound.map((p, i) => `<button class="pbtn" data-act="wx-pick" data-i="${i}">${esc(p.label)}</button>`).join("")}</div>` : ""}
-        ${notice ? `<p class="small">${esc(notice)}</p>` : ""}
-      </section>
       ${s.learn.on ? `<section class="psec"><h3>Learning to read</h3>
-        <p class="small">Learn with me teaches letters, their sounds and first words, the way ${accent() === "uk" ? "UK" : "US"} schools do. It follows your town${s.weather.place ? "" : ", or this device until you choose one"}; change it here, or any time in the Grown-up corner → Age and learning.</p>
+        <p class="small">Learn with me teaches letters, their sounds and first words, the way ${ACCENTS[accent()][2]} schools do. It follows your town${s.weather.place ? "" : ", or this device until you choose one"}; change it here, or any time in the Grown-up corner → Age and learning.</p>
         <div class="frow">${accentField()}</div>
       </section>` : ""}
       <section class="psec"><h3>This screen</h3>
@@ -4191,6 +4357,7 @@ function renderWelcome(top) {
         ${state.kids.map((k) => { const n = allTasksFor(k).length, g = k.rewards.find((r) => r.id === k.goal), km = AGES[k.age];
           return `<li><span>${avHTML(k)}</span><div><b>${esc(firstName(k))} · ${esc(km.label)}</b>${n} ${n === 1 ? "job" : "jobs"} today${g && km.reward ? `, saving for ${esc(g.label)} (${g.cost} ⭐)` : ""}.</div></li>`; }).join("")}
         ${many ? `<li><span>👆</span><div><b>Switching children</b>The main screen shows each child's face at the top. Tapping a face shows that child's jobs, stars and rewards. Each screen remembers who used it last.</div></li>` : ""}
+        ${wz.quick ? `<li><span>✨</span><div><b>Ready-made for each age</b>Jobs, rewards, school days and times are the suggestions for each child's age. Change them any time in the Grown-up corner, or run the set-up guide again from there.</div></li>` : ""}
         <li><span>🔒</span><div><b>Change anything later</b>Tap the lock at the top and answer the sum. The Grown-up corner has timers, clock times, bonus stars, a weekly review, backups, more children and this guide.</div></li>
         <li><span>💾</span><div><b>${store.kind === "device" ? "Saved on this device only" : "Saved and shared"}</b>${store.kind === "device" ? "Connect a Google Sheet or a home server any time in the Grown-up corner → Saving and backup, so phones can share it." : esc(syncText())}</div></li>
       </ul>
@@ -4201,7 +4368,7 @@ function renderWelcome(top) {
     : step === "Children" && !wz.first ? `<button class="pbtn" data-act="wz-close">Close</button>`
     : `<button class="pbtn" data-act="wz-back">← Back</button>`;
   const right = st === 0 && homeFirst() ? ""
-    : st === 0 ? `<button class="btn go" data-act="wz-next">Let's set up →</button>`
+    : st === 0 ? `<span class="wzr"><button class="pbtn" data-act="wz-steps">Step by step</button><button class="btn go" data-act="wz-quick">⚡ Quick start →</button></span>`
     : st === steps.length - 1 ? `<button class="btn go" data-act="wz-done">${wz.first ? "Start Star Garden 🌻" : "Done"}</button>`
     : step === "Saving" ? "" : `<button class="btn go" data-act="wz-next">Next →</button>`;
   const sheet = $("#welcome .sheet"), y = sheet.scrollTop;
@@ -4273,6 +4440,8 @@ document.addEventListener("click", async (e) => {
     case "pk-own": { const v = ($("#pkOwn").value || "").trim(); if (v) setPic(v); break; }
     case "pk-photo": $("#pkFile").click(); break;
     case "pk-nophoto": { const t = pkTarget(); if (t) { delete t.photo; save(); render(); renderParent(); renderPicker(); } break; }
+    case "wz-quick": wz.quick = true; wz.step = 1; pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
+    case "wz-steps": wz.quick = false; wz.step = 1; pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
     case "wz-next": wz.step = Math.min(wzSteps().length - 1, wz.step + 1); pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
     case "wz-back": wz.step = Math.max(0, wz.step - 1); pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
     case "wz-connect": {
@@ -4492,6 +4661,12 @@ document.addEventListener("click", async (e) => {
         { maximumAge: 3600e3, timeout: 15000 });
       break;
     case "wx-unit": state.settings.weather.unit = b.dataset.v; save(); renderParent(); renderWeather(); break;
+    case "wx-set": state.settings.weather.on = b.dataset.v === "on"; save(); renderParent(); loadWeather(true); break;
+    // the chosen voice says a line, so the grown-up hears what they picked
+    case "voice-set": state.settings.voice = b.dataset.v === "online" ? "online" : "device"; voicePick = undefined; save(); renderParent();
+      say(bestVoice() ? "Hello! This is the voice Star Garden will use." : ""); break;
+    case "pmore": pMore = !(b.getAttribute("aria-expanded") === "true"); if (!pMore) [...document.querySelectorAll("#pBody .pmorebox [data-fold]")].forEach((e) => pOpen.delete(e.dataset.fold)); renderParent(); break;
+    case "priv-more": { pMore = true; pOpen.add("privacy"); renderParent(); const sec = $('#pBody [data-fold="privacy"]'); if (sec) sec.scrollIntoView({ block: "start", behavior: "smooth" }); break; }
     case "wx": {
       const d = ensureDay(), w = WEATHER.find((x) => x[0] === b.dataset.v);
       d.weather = d.weather === w[0] ? null : w[0];

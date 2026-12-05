@@ -1,11 +1,11 @@
 // Star Garden's offline helper: an installed copy still opens without the internet.
 // Network first, so every screen gets the newest version as soon as it's online; the last copy it saw is
-// kept for when it's offline. Only the page, its icons and its fonts are kept. Data never goes through
-// here: saves are POSTs (never cached), and the children's data lives in the browser or the Sheet/server.
+// kept for when it's offline. Only the page and its icons are kept; the fonts are inside the page. Data never
+// goes through here: saves are POSTs (never cached), and the children's data lives in the browser or the
+// Sheet/server.
 const CACHE = "star-garden-v1";
 const KEEP = (url) =>
-  (url.origin === location.origin && !/\/(api|weather|days\.csv|log\.csv|health|version\.json)$/.test(url.pathname)) ||
-  url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+  url.origin === location.origin && !/\/(api|weather|days\.csv|log\.csv|health|version\.json)$/.test(url.pathname);
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(

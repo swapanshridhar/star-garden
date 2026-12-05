@@ -279,32 +279,45 @@ work, a wall tablet, updating, moving your data, and backups.
 
 ## First run
 
-A new Star Garden explains itself, then walks you through the steps below. **None of it has to be right the first
-time:** the suggested jobs and rewards are ready to use as they are, and everything can be changed later in the
+A new Star Garden explains itself, then offers two ways to set up:
+
+- **⚡ Quick start, about a minute:** the two privacy choices and your children's names and birthdays. Jobs,
+  rewards, school days and times start from the suggestions for each child's age.
+- **🧭 Step by step, about 3 minutes:** every step below.
+
+**None of it has to be right the first time:** the suggested jobs and rewards are ready to use as they are, and everything can be changed later in the
 **Grown-up corner** (tap **🔒 Grown-ups** and answer a sum). On an iPhone or iPad that hasn't added it to the Home
 Screen yet, the first screen is how to do that; everything stays on the device, and the guide says so up front.
 
 1. **Where it's saved.** Shown only when nothing is syncing yet. Keep it on this screen (and install it), or
    connect a Google Sheet or a home server (checked before you go on). You can connect one later, too.
-2. **Your children.** Name, birthday and a photo or an animal for each. **+ Add a child** for brothers and
+2. **What this screen connects to.** Your choice of the weather (it sends only your town's position), and the
+   town if it's on; and, where the browser has online voices, whether the read-aloud voice stays on the device.
+   Both can change later.
+3. **Your children.** Name, birthday and a photo or an animal for each. **+ Add a child** for brothers and
    sisters.
-3. **Jobs.** Suggestions for each child's age, to keep, remove or add to, now or any time later.
-4. **Rewards.** What the stars buy and what each costs, and a family team goal if you like. Also changeable later.
-5. **Your week.** School days, when morning and evening start, your town for the weather, and whether it's a
-   wall tablet.
+4. **Jobs.** Suggestions for each child's age, to keep, remove or add to, now or any time later.
+5. **Rewards.** What the stars buy and what each costs, and a family team goal if you like. Also changeable later.
+6. **Your week.** School days, when morning and evening start, American, British or Indian English, and
+   whether it's a wall tablet.
 
 The last screen shows a QR code so phones can open the same Star Garden.
 
 | | |
 |---|---|
-| ![Set-up guide: welcome](docs/screenshots/setup-welcome.png) | ![Set-up guide: children](docs/screenshots/setup-children.png) |
-| **Welcome:** what Star Garden is, and that its data stays on the device. | **Children:** a tab for each child, with + Add a child. |
-| ![Set-up guide: jobs for each child](docs/screenshots/setup-jobs.png) | ![Set-up guide: rewards and their star prices](docs/screenshots/setup-rewards.png) |
-| **Jobs:** suggestions for each child's age; nothing here is final. | **Rewards:** prices, days to reach each, and the first goal; change them any time. |
-| ![Set-up guide: school days, times, weather and wall tablet](docs/screenshots/setup-week.png) | ![Set-up guide: all set, with a QR code for phones](docs/screenshots/setup-ready.png) |
-| **Your week:** school days, times, weather, wall tablet. | **All set:** a summary, and a QR code for phones. |
+| ![Set-up guide: welcome](docs/screenshots/setup-welcome.png) | ![Set-up guide: what this screen connects to, with a choice of weather and of an on-device or online voice](docs/screenshots/setup-privacy.png) |
+| **Welcome:** what Star Garden is, and that its data stays on the device. | **Privacy:** weather or not (and the town), and a voice on the device or online. |
+| ![Set-up guide: children](docs/screenshots/setup-children.png) | ![Set-up guide: jobs for each child](docs/screenshots/setup-jobs.png) |
+| **Children:** a tab for each child, with + Add a child. | **Jobs:** suggestions for each child's age; nothing here is final. |
+| ![Set-up guide: rewards and their star prices](docs/screenshots/setup-rewards.png) | ![Set-up guide: school days, times, American, British or Indian English, and wall tablet](docs/screenshots/setup-week.png) |
+| **Rewards:** prices, days to reach each, and the first goal; change them any time. | **Your week:** school days, times, the English, wall tablet. |
+| ![Set-up guide: all set, with a QR code for phones](docs/screenshots/setup-ready.png) | |
+| **All set:** a summary, and a QR code for phones. | |
 
-Everything can be changed later in the **Grown-up corner**: tap **🔒 Grown-ups** and answer the sum.
+Everything can be changed later in the **Grown-up corner**: tap **🔒 Grown-ups** and answer the sum. It opens
+with how private the screen is, then the things used most days (children, jobs, the reward shop, bonus stars,
+how the week went, today). Everything else, from age and learning to the wall screen, printing and backups, is
+under **⚙️ More settings**.
 
 ## Your own jobs and pictures
 
@@ -460,12 +473,14 @@ behind it [29]. Starting with a few common sounds, a vowel among them, lets a ch
 first week, rather than after all 26 letters. We also looked at England's *Letters and Sounds* [30], which works
 the same way with a different order (s, a, t, p, i, n).
 
-**American or British.** Age and learning has **Sounds and words**: American English (US) or British English
-(UK). British changes the order of the sounds to the UK one (s, a, t, p…), a few words (maths, chips), the
-recorded sounds (a British voice) and the app's voice. Until a grown-up chooses, it follows the country of the
-weather town, or else the device's region: UK, Ireland, Australia and New Zealand get British, everyone else
-American. The set-up guide shows the choice under the town, and it can be changed any time in the Grown-up
-corner → Age and learning. US is the focus; the UK set follows the same method.
+**American, British or Indian English.** Age and learning has **Sounds and words**: American English (US),
+British English (UK) or Indian English. British changes the order of the sounds to the UK one (s, a, t, p…), a
+few words (maths, chips), the recorded sounds (a British voice) and the app's voice. Indian English uses the
+British sounds, spelling and words, as most Indian schools teach, read by an Indian English voice where the device
+has one (most phones and tablets do), or else a British one. Until a grown-up chooses, it follows the country of
+the weather town, or else the device's region: India gets Indian English; the UK, Ireland, Australia and New
+Zealand get British; everyone else American. The set-up guide shows the choice in *Your week*, and it can be
+changed any time in the Grown-up corner → Age and learning. US is the focus; the UK set follows the same method.
 
 **The sounds** are 38 short recordings in an American voice (and 38 in a British one), one for each sound, in
 [`src/phonics`](src/phonics). A voice can't say "b" on its own (it says "bee"), so each is cut from a short word,
@@ -616,14 +631,28 @@ Releases** tells you when a new one comes out.
     does your other Drive files. Its web app answers anyone with the link and its secret token, so share the
     Connect link and QR code only with your family.
   - **A home server:** only on your own computer, and nothing goes to Google.
-- The weather sends only your town's position, rounded to about 1 km, to [Open-Meteo](https://open-meteo.com),
-  and only if the weather is on. The page also loads two fonts from Google Fonts.
+- **How private it is, at a glance.** The top of the Grown-up corner says it in one line, such as *Fully
+  private: nothing about your family leaves this screen*, with a switch for each thing that could connect out.
+
+  <img src="docs/screenshots/privacy-card.png" width="560" alt="Top of the Grown-up corner: Fully private, nothing about your family leaves this screen; rows for your family's data, the weather with an on switch, the voice on this device or online, and the update check">
+
+- **What leaves the screen, all of it.** The Grown-up corner's **🔒 Privacy, in detail** section lists it:
+  - **The weather, if it's on:** your town's position, rounded to about 1 km, goes to
+    [Open-Meteo](https://open-meteo.com), a free weather service with no account, every 30 minutes (through the
+    home server, if you have one). Finding your town sends the name you type. Turn the weather off and nothing
+    is sent. Nothing is sent until a grown-up chooses a town.
+  - **The update check:** once a day, the screen asks where it came from (GitHub Pages, or your home server)
+    whether there's a newer version.
+  - **The voice** runs on the device. Some browsers (Chrome and Edge on a computer) also offer online voices,
+    which send the words they read, names included, to Google or Microsoft. Star Garden never uses one unless a
+    grown-up chooses it, and then the top of the Grown-up corner says *Almost private* until it's switched back.
+  - Nothing else: no analytics, no ads, no outside scripts. The fonts and sounds are inside the page.
 - The sum in front of the Grown-up corner is a **child lock, not security**.
 - Keep a home server on your home network; don't forward its port to the internet.
 - The "add another screen" QR code, and the Sheet's "Connect a screen" link, contain the connection key, so only
   share them with your family.
 
-English only for now: the words and the read-aloud voice are English.
+English only for now (American, British or Indian English): the words and the read-aloud voice are English.
 
 ## Maintainer
 
@@ -635,5 +664,8 @@ changes.
 
 Free software under the [GNU Affero General Public License v3.0](LICENSE): use it, change it and share it. If
 you run a changed copy as a service for other people, you must offer them your source code too.
+
+The fonts, [Fredoka](https://github.com/hafontia/Fredoka-One) and [Nunito](https://github.com/googlefonts/nunito),
+are under the SIL Open Font License 1.1 (see [`src/fonts`](src/fonts)).
 
 Copyright © 2026 Swapan Shridhar.
