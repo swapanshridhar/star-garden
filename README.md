@@ -401,15 +401,20 @@ With the jar off, none of these jobs appear.
 
 **Printouts** (Grown-up corner → Print, and 🎟️ in the reward shop)
 
-- **This week's chart** (or next week's, or every child's): one A4 page per child in their colour, each job as a
-  picture with a box for every day it happens. School-day jobs are greyed at the weekend and on holidays. There
-  are rows for the day's stars and the jar.
-- **Reward tickets:** the reward's picture, the child's name, the stars it took and the date, and a reminder to
-  take those stars out of the jar. Hand it over, and take it back when the trip happens.
+- **This week's chart** (or next week's, or every child's): one A4 page per child, with their name, their photo
+  (or animal) and the colour picked for them, and the reward they're saving up for. Each job is a picture with a
+  box for every day it happens. School-day jobs are greyed at the weekend and on holidays. There are rows for the
+  day's stars and the jar.
+- **Reward tickets:** the child's own ticket, with the reward's picture, their name and photo, the stars it took
+  and the date, and a reminder to take those stars out of the jar. Hand it over, and take it back when the trip
+  happens.
+- **Colour, or black and white:** prints are in colour; choose **⚫ Black and white** under Print to save colour
+  ink (the choice is kept on that screen). If a colour print still comes out grey, the print screen or the
+  printer is set to black and white: look for **Colour** there.
 
-![A printed weekly chart: Maya's week, a row per job with its picture and a box for each day](docs/screenshots/print-chart.png)
+![A printed weekly chart: Maya's week in her peach colour, with her picture and the reward she's saving up for, a row per job with its picture and a box for each day](docs/screenshots/print-chart.png)
 
-<p align="center"><img src="docs/screenshots/print-ticket.png" width="460" alt="A printed reward ticket: Trip to the park, for Maya, earned with 40 stars, take 40 stars out of the jar tonight"></p>
+<p align="center"><img src="docs/screenshots/print-ticket.png" width="460" alt="Maya's printed reward ticket: Trip to the park, with her picture, earned with 40 stars, take 40 stars out of the jar tonight"></p>
 
 **Printing from a tablet or phone:** no download needed. **Print** opens the device's own print screen: choose a
 printer, or save a PDF. On an iPad, tap Print, then the share button, then **Save to Files**; on Android, choose

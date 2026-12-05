@@ -21,6 +21,14 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.8 (4 December 2026)
+
+- Printouts in strong colour: the chart and reward tickets use a deeper shade of the colour picked for each child,
+  so they show on paper (the screen's soft colours printed almost white). Each chart has the child's name, photo
+  and the reward they're saving up for; each ticket is the child's own, with their photo.
+- Grown-up corner → Print → **⚫ Black and white**, to save colour ink. It's kept per screen.
+- A reward ticket no longer prints a cream background on the rest of the page.
+
 ## 1.3.7 (4 December 2026)
 
 - The grown-ups' sum: the right answer works on the first tap of **Open**. On a full-screen tablet, that tap used

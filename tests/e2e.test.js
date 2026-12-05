@@ -544,6 +544,28 @@ test("at night, a grown-up can open the sleeping screen for 30 minutes behind th
   await page.close();
 });
 
+test("printouts: the week's chart has the child's name, picture, colour and goal, and can be printed in black and white", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const chart = await page.eval(`window.print = () => {}; printCharts([K()], false);
+    const sec = $("#printArea .pchart"), k = K();
+    return { title: sec.querySelector("h1").textContent, pic: sec.querySelector(".pav").textContent, deep: sec.style.getPropertyValue("--deep"),
+      goal: sec.querySelector(".pgoal b").textContent, want: [k.avatar, colorOf(k)[4], goalReward(k).label], bw: $("#printArea").classList.contains("pbw") }`);
+  assert.equal(chart.title, "Maya's week", "the chart is the child's, by name");
+  assert.deepEqual([chart.pic, chart.deep, chart.goal], chart.want, "with their picture, a strong version of their colour, and the reward they're saving for");
+  assert.equal(chart.bw, false, "colour unless a grown-up chooses otherwise");
+  const bw = await page.eval(`pOpen.add("print"); renderParent(); open("parent");
+    document.querySelector('[data-act="print-bw"][data-v="1"]').click();
+    const pressed = document.querySelector('[data-act="print-bw"][data-v="1"]').getAttribute("aria-pressed");
+    const k = K(); printDoc(PRINT_CSS + ticketHtml(k, goalReward(k), Date.now()));
+    const t = $("#printArea .pticket");
+    return { pressed, bw: $("#printArea").classList.contains("pbw"), deep: getComputedStyle(t).getPropertyValue("--deep").trim(), grey: getComputedStyle(t.querySelector(".pav")).filter, title: t.querySelector(".kind").textContent.trim() }`);
+  assert.deepEqual(bw, { pressed: "true", bw: true, deep: "#26314A", grey: "grayscale(1)", title: "🎟️ Maya's reward ticket" }, "black and white: ink lines, grey pictures, still the child's ticket");
+  await page.eval(`document.querySelector('[data-act="print-bw"][data-v=""]').click(); printCharts([K()], false); return 1`);
+  assert.equal(await page.eval(`return $("#printArea").classList.contains("pbw")`), false, "and back to colour");
+  await page.close();
+});
+
 test("days more than a week ago stay read-only", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

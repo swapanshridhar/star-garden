@@ -687,6 +687,7 @@ a.pbtn.primary { color: var(--paper); }
 .pbtn.primary { background: var(--ink); color: var(--paper); }
 .pbtn.danger { border-color: var(--berry); color: var(--berry); }
 .pbtn[disabled] { opacity: .4; cursor: not-allowed; }
+.pbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .toggle { display: flex; align-items: center; gap: 8px; font-weight: 800; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--leaf); }
 .confirm { background: var(--sun-soft); border: 2px solid var(--sun); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -944,7 +945,7 @@ button.dvjob.fix.on { border-style: solid; }
 #printArea { display: none; }
 @media print {
   body.printing > *:not(#printArea) { display: none !important; }
-  body.printing { background: #fff !important; }
+  html, body.printing { background: #fff !important; transition: none !important; }
   body.printing #printArea { display: block !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -1350,8 +1351,9 @@ const itemsOf = (lv) => (lv.words ? lv.words.map((w) => w[accent()] || w) : lv.s
 const START_SHOP = ["Extra bedtime story", "I choose dinner", "Trip to the park", "Family movie night"];
 const POOL = ["🦖","🦄","🐙","🦋","🐢","🦊","🐼","🐳","🦕","🐝","🐬","🦉","🐸","🦒","🐧","🐯","🐨","🦜","🐞","🦀","🐠","🦔","🐘","🦩","🚀","🚂","🚒","🛸","🚜","🌈","🍓","🍉","🍩","🧁","🎈","🪁","⚽","🎸","🏰","🌋"];
 // each child's colour: light pastels, so the screen says whose turn it is without shouting. [id, name, tint, edge]
-const PALETTE = [["peach", "Peach", "#FFE8D9", "#F2B48C"], ["mint", "Mint", "#E0F4E6", "#8ECDA2"], ["sky", "Sky", "#E0EDFA", "#8CB8E5"], ["lavender", "Lavender", "#ECE5F8", "#B29CDF"],
-  ["butter", "Butter", "#FFF3CF", "#E3C25F"], ["rose", "Rose", "#FBE3EB", "#E89FB8"], ["aqua", "Aqua", "#DCF2F2", "#84C7C7"], ["sand", "Sand", "#F3EADD", "#C8AC88"]];
+// [id, name, background, edge, deep]: deep is the same colour strong enough for paper, where the pastels print almost white
+const PALETTE = [["peach", "Peach", "#FFE8D9", "#F2B48C", "#E0773E"], ["mint", "Mint", "#E0F4E6", "#8ECDA2", "#2F9A58"], ["sky", "Sky", "#E0EDFA", "#8CB8E5", "#2F78C4"], ["lavender", "Lavender", "#ECE5F8", "#B29CDF", "#7A58C2"],
+  ["butter", "Butter", "#FFF3CF", "#E3C25F", "#C99210"], ["rose", "Rose", "#FBE3EB", "#E89FB8", "#D0507E"], ["aqua", "Aqua", "#DCF2F2", "#84C7C7", "#1E9696"], ["sand", "Sand", "#F3EADD", "#C8AC88", "#9C7442"]];
 // a child without a chosen colour gets one by their place in the family, so two children never share one
 const colorOf = (k) => PALETTE.find((p) => p[0] === k.color) || PALETTE[Math.max(0, state.kids.indexOf(k)) % PALETTE.length];
 const freeColor = () => (PALETTE.find((p) => !state.kids.some((k) => colorOf(k)[0] === p[0])) || PALETTE[0])[0];
@@ -1528,7 +1530,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.7";
+const VERSION = "1.3.8";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -3329,7 +3331,10 @@ function renderParent() {
         <button class="pbtn" data-act="print-chart" data-v="next">Next week's</button>
         ${state.kids.length > 1 ? `<button class="pbtn" data-act="print-chart" data-v="all">This week, every child</button>` : ""}
       </div>
-      <p class="small">A chart for the fridge in ${esc(firstName())}'s colour: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files).</p>
+      <div class="frow" role="group" aria-label="Print in" style="align-items:center"><span class="small"><b>Print in</b></span>
+        <button class="pbtn" data-act="print-bw" data-v="" aria-pressed="${!printBW()}">🎨 Colour</button>
+        <button class="pbtn" data-act="print-bw" data-v="1" aria-pressed="${printBW()}">⚫ Black and white</button></div>
+      <p class="small">A chart for the fridge with ${esc(firstName())}'s name, photo and colour${AGES[K().age].reward ? " and the reward they're saving for" : ""}: each job as a picture, a box for every day it happens (school days, weekends and holidays included), and a row for the day's stars. Reward tickets: 🎟️ in the reward shop. Black and white saves colour ink, for this screen's prints. It prints from this tablet or phone: choose a printer, or save a PDF (on an iPad: Print, then the share button, then Save to Files). Still coming out grey? The print screen or the printer is set to black and white: look for Colour there.</p>
     </section>
     <section class="psec" ${fold("bonus", `Bonus stars${s.takeback.on ? " and take-backs" : ""}`, "Extra stars for being kind, brave or helpful")}>
       <h3>Bonus stars${s.takeback.on ? " and take-backs" : ""}</h3>
@@ -3816,11 +3821,14 @@ function jarCardHtml(list) {
 function printDoc(html, landscape) {
   const el = $("#printArea");
   el.innerHTML = `<style>@page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 9mm; }</style>` + html;
+  el.classList.toggle("pbw", printBW());
   document.body.classList.add("printing");
   const done = () => { document.body.classList.remove("printing"); removeEventListener("afterprint", done); };
   addEventListener("afterprint", done);
   setTimeout(() => window.print(), 60); // let photos in the page load first
 }
+// colour or black and white is per screen, since it's about the printer next to it
+const printBW = () => lsGet(LS + "-printbw") === "1";
 const printPic = (x) => (x.photo ? `<img src="${x.photo}" alt="">` : esc(x.icon || x.avatar));
 function weekDates(next) {
   const m = new Date(mondayKey() + "T12:00:00"); if (next) m.setDate(m.getDate() + 7);
@@ -3832,21 +3840,23 @@ function chartHtml(kid, dates) {
   const rows = PARTS.map((p) => {
     const jobs = (kid.parts[p.id] || []).filter((t) => !t.off);
     if (!jobs.length) return "";
-    return `<tr class="ph"><td colspan="8">${p.icon} ${p.label}</td></tr>` + jobs.map((t) => {
+    return `<tr class="ph"><td colspan="8"><span class="pi">${p.icon}</span> ${p.label}</td></tr>` + jobs.map((t) => {
       const ds = daysOf(t);
       return `<tr><td class="job"><span class="ppic">${printPic(t)}</span>${esc(t.label)}</td>${dates.map((k) => (!ds || ds.includes(planDay(k)) ? `<td><span class="pbox"></span></td>` : `<td class="no">–</td>`)).join("")}</tr>`;
     }).join("");
   }).join("");
-  const extra = `<tr class="ph"><td colspan="8">⭐ Stars</td></tr><tr><td class="job"><span class="ppic">⭐</span>Stars today</td>${dates.map(() => `<td><span class="pbox wide"></span></td>`).join("")}</tr>`
+  const extra = `<tr class="ph"><td colspan="8"><span class="pi">⭐</span> Stars</td></tr><tr><td class="job"><span class="ppic">⭐</span>Stars today</td>${dates.map(() => `<td><span class="pbox wide"></span></td>`).join("")}</tr>`
     + (jarOn(kid) ? `<tr><td class="job"><span class="ppic">🫙</span>In my jar</td>${dates.map(() => `<td><span class="pbox"></span></td>`).join("")}</tr>` : "");
   // rows shrink to fit, so a child's whole week is always one page
   const nJobs = PARTS.reduce((n, p) => n + (kid.parts[p.id] || []).filter((t) => !t.off).length, 0) + (jarOn(kid) ? 2 : 1);
   const nHeads = PARTS.filter((p) => (kid.parts[p.id] || []).some((t) => !t.off)).length + 1;
-  const rh = Math.max(5, Math.min(8.4, (146 - nHeads * 5.2) / nJobs));
-  return `<section class="pchart" style="--edge:${col[3]};--tint:${col[2]};--rh:${rh.toFixed(2)}mm">
-    <header><span class="pav">${printPic(kid)}</span><div><h1>${name}'s week</h1><p>${nice(dates[0], { day: "numeric", month: "long" })} to ${nice(dates[6], { day: "numeric", month: "long" })}</p></div><span class="brand">🌻 Star Garden</span></header>
+  const rh = Math.max(5, Math.min(8.4, (134 - nHeads * 5.2) / nJobs));
+  const g = AGES[kid.age].reward && goalReward(kid);
+  return `<section class="pchart" style="--edge:${col[3]};--tint:${col[2]};--deep:${col[4]};--rh:${rh.toFixed(2)}mm">
+    <header><span class="pav">${printPic(kid)}</span><div class="pttl"><h1>${name}'s week</h1><p>${nice(dates[0], { day: "numeric", month: "long" })} to ${nice(dates[6], { day: "numeric", month: "long" })}</p></div>
+      ${g ? `<div class="pgoal"><span class="ppic">${printPic(g)}</span><div><small>Saving up for</small><b>${esc(g.label)}</b><small>${g.cost} <span class="pi">⭐</span></small></div></div>` : ""}</header>
     <table>${head}${rows}${extra}</table>
-    <footer>Tick a box, or add a sticker, when a job is done.${jarOn(kid) ? " Every evening, put the day's stars in the jar; after a reward, take its stars out." : ""}</footer>
+    <footer><span>Tick a box, or add a sticker, when a job is done.${jarOn(kid) ? " Every evening, put the day's stars in the jar; after a reward, take its stars out." : ""}</span><span class="brand">🌻 Star Garden</span></footer>
   </section>`;
 }
 function printCharts(kids, next) {
@@ -3855,12 +3865,12 @@ function printCharts(kids, next) {
 }
 function ticketHtml(kid, r, when) {
   const col = colorOf(kid);
-  return `<section class="pticket" style="--edge:${col[3]};--tint:${col[2]}">
-    <p class="kind">🎟️ Reward ticket</p>
+  return `<section class="pticket" style="--edge:${col[3]};--tint:${col[2]};--deep:${col[4]}">
+    <p class="kind"><span class="pi">🎟️</span> ${esc(firstName(kid))}'s reward ticket</p>
     <div class="pbig">${printPic(r)}</div>
     <h1>${esc(r.label)}</h1>
-    <p class="for">for <b>${esc(firstName(kid))}</b> <span class="pav">${printPic(kid)}</span></p>
-    <p class="cost">Earned with ${r.cost ?? r.stars} ⭐ · ${new Date(when).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+    <p class="for"><span class="pav">${printPic(kid)}</span><span>for <b>${esc(firstName(kid))}</b></span></p>
+    <p class="cost">Earned with ${r.cost ?? r.stars} <span class="pi">⭐</span> · ${new Date(when).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
     ${jarOn(kid) ? `<p class="pjarline">🫙 Take ${r.cost ?? r.stars} stars out of the jar tonight.</p>` : ""}
     <p class="pnote">Give this ticket back when you have your reward!</p>
   </section>`;
@@ -3868,33 +3878,45 @@ function ticketHtml(kid, r, when) {
 const PRINT_CSS = `<style>
   #printArea { font-family: Nunito, system-ui, sans-serif; color: #26314A; }
   .pchart { page-break-after: always; break-after: page; }
-  .pchart header { display: flex; align-items: center; gap: 10px; border-bottom: 3mm solid var(--edge); padding-bottom: 3mm; margin-bottom: 3mm; }
-  .pchart .pav { width: 16mm; height: 16mm; font-size: 30pt; line-height: 16mm; text-align: center; border-radius: 50%; background: var(--tint); overflow: hidden; display: inline-block; }
+  .pchart header { display: flex; align-items: center; gap: 4mm; background: var(--tint); border-bottom: 2mm solid var(--deep); border-radius: 4mm 4mm 0 0; padding: 1.8mm 4mm; margin-bottom: 1.5mm; }
+  .pchart .pav { flex: none; width: 18mm; height: 18mm; font-size: 32pt; line-height: 16mm; text-align: center; border-radius: 50%; border: 1mm solid var(--deep); background: #fff; overflow: hidden; display: inline-block; }
   .pchart .pav img { width: 100%; height: 100%; object-fit: cover; }
-  .pchart h1 { font-family: Fredoka, sans-serif; font-size: 22pt; margin: 0; }
-  .pchart header p { margin: 0; font-size: 11pt; font-weight: 700; color: #5E6A86; }
-  .pchart .brand { margin-left: auto; font-weight: 800; color: #5E6A86; font-size: 10pt; }
+  .pchart .pttl { flex: 1; min-width: 0; }
+  .pchart h1 { font-family: Fredoka, sans-serif; font-size: 25pt; line-height: 1.05; margin: 0; color: var(--deep); }
+  .pchart header p { margin: 0.5mm 0 0; font-size: 12pt; font-weight: 800; color: #26314A; }
+  .pchart .pgoal { flex: none; display: flex; align-items: center; gap: 2.5mm; background: #fff; border: 0.6mm solid var(--deep); border-radius: 3mm; padding: 1.5mm 3.5mm 1.5mm 2mm; max-width: 72mm; }
+  .pchart .pgoal .ppic { font-size: 24pt; line-height: 1; } .pchart .pgoal .ppic img { width: 13mm; height: 13mm; border-radius: 2mm; object-fit: cover; display: block; }
+  .pchart .pgoal small { display: block; font-size: 8.5pt; font-weight: 800; color: #5E6A86; }
+  .pchart .pgoal b { display: block; font-size: 12pt; line-height: 1.15; }
   .pchart table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .pchart th { font-size: 10pt; padding: 1mm; width: 11%; } .pchart th:first-child { width: 23%; }
-  .pchart th small { display: block; font-weight: 700; color: #5E6A86; }
+  .pchart th { font-size: 10.5pt; padding: 0.5mm 1mm; width: 11%; color: var(--deep); } .pchart th:first-child { width: 23%; }
+  .pchart th small { display: block; font-weight: 700; color: #26314A; }
   .pchart td { border: 0.3mm solid #E2D6BE; text-align: center; height: var(--rh); padding: 0.2mm; }
   .pchart td.job { text-align: left; font-weight: 800; font-size: 10pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pchart td.job .ppic { display: inline-block; width: 8mm; font-size: calc(var(--rh) * 0.7); vertical-align: middle; text-align: center; margin-right: 1.5mm; line-height: 1; }
-  .pchart td.job .ppic img { width: calc(var(--rh) * 0.85); height: calc(var(--rh) * 0.85); border-radius: 1.5mm; object-fit: cover; vertical-align: middle; }
-  .pchart tr.ph td { background: var(--tint); border-color: var(--edge); text-align: left; font-weight: 800; font-size: 9.5pt; height: 5.2mm; padding: 0 1.5mm; }
+  .pchart td.job .ppic { display: inline-block; width: 9mm; font-size: calc(var(--rh) * 0.78); vertical-align: middle; text-align: center; margin-right: 1.5mm; line-height: 1; }
+  .pchart td.job .ppic img { width: calc(var(--rh) * 0.9); height: calc(var(--rh) * 0.9); border-radius: 1.5mm; object-fit: cover; vertical-align: middle; }
+  .pchart tr.ph td { background: var(--tint); border-color: var(--edge); border-left: 1.6mm solid var(--deep); color: var(--deep); text-align: left; font-weight: 800; font-size: 10pt; height: 5.2mm; padding: 0 1.5mm; }
   .pchart td.no { color: #C9BFAE; background: #F6F2EA; }
-  .pchart .pbox { display: inline-block; width: calc(var(--rh) * 0.74); height: calc(var(--rh) * 0.74); border: 0.5mm solid var(--edge); border-radius: 1.5mm; vertical-align: middle; }
+  .pchart .pbox { display: inline-block; width: calc(var(--rh) * 0.74); height: calc(var(--rh) * 0.74); border: 0.55mm solid var(--deep); border-radius: 1.5mm; vertical-align: middle; background: #fff; }
   .pchart .pbox.wide { width: 15mm; }
   .pchart { break-inside: avoid; }
-  .pchart footer { margin-top: 2.5mm; font-size: 9.5pt; font-weight: 700; color: #5E6A86; }
-  .pticket { width: 140mm; margin: 8mm auto; border: 1.2mm dashed var(--edge); border-radius: 8mm; background: var(--tint); padding: 8mm; text-align: center; }
-  .pticket .kind { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 11pt; margin: 0; color: #5E6A86; }
+  .pchart footer { display: flex; gap: 4mm; margin-top: 2mm; font-size: 9.5pt; font-weight: 700; color: #5E6A86; }
+  .pchart .brand { margin-left: auto; font-weight: 800; white-space: nowrap; }
+  .pticket { width: 140mm; margin: 8mm auto; border: 1.2mm dashed var(--deep); border-radius: 8mm; background: var(--tint); padding: 8mm; text-align: center; }
+  .pticket .kind { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 11pt; margin: 0; color: var(--deep); }
   .pticket .pbig { font-size: 64pt; line-height: 1.1; margin: 3mm 0; } .pticket .pbig img { width: 40mm; height: 40mm; border-radius: 6mm; object-fit: cover; }
   .pticket h1 { font-family: Fredoka, sans-serif; font-size: 26pt; margin: 0; }
-  .pticket .for { font-size: 15pt; font-weight: 700; margin: 3mm 0 1mm; } .pticket .pav { font-size: 18pt; } .pticket .pav img { width: 9mm; height: 9mm; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+  .pticket .for { font-size: 16pt; font-weight: 700; margin: 3mm 0 1mm; display: flex; align-items: center; justify-content: center; gap: 3mm; }
+  .pticket .pav { display: inline-block; width: 16mm; height: 16mm; font-size: 28pt; line-height: 14mm; border-radius: 50%; border: 0.8mm solid var(--deep); background: #fff; overflow: hidden; }
+  .pticket .pav img { width: 100%; height: 100%; object-fit: cover; }
   .pticket .cost { font-size: 12pt; font-weight: 700; color: #5E6A86; margin: 1mm 0; }
   .pticket .pjarline { font-size: 13pt; font-weight: 800; margin: 3mm 0 1mm; }
   .pticket .pnote { font-size: 10pt; color: #5E6A86; margin: 2mm 0 0; }
+  /* black and white: ink lines on white, and the pictures in grey */
+  #printArea.pbw .pchart, #printArea.pbw .pticket { --deep: #26314A !important; --edge: #9AA0AE !important; --tint: #fff !important; }
+  #printArea.pbw img, #printArea.pbw .ppic, #printArea.pbw .pav, #printArea.pbw .pbig, #printArea.pbw .pi, #printArea.pbw .brand { filter: grayscale(1); }
+  #printArea .pi { display: inline-block; }
+  #printArea.pbw .pchart header { border-bottom-width: 1mm; }
 </style>`;
 
 /* ---------- whose turn: "Who's here?" and the secret picture ----------
@@ -4534,6 +4556,7 @@ document.addEventListener("click", async (e) => {
     }
     case "jar-say": { const n = jarDiff(); if (n) say(jarWords(n).replace(/\bmy\b/g, "your") + "." + (n > 0 ? countAloud(n) : "")); break; }
     case "jar-match": { const k = state.kids.find((x) => x.id === id); if (k) { k.jar = { count: bank(k), at: Date.now() }; save(); render(); renderParent(); } break; }
+    case "print-bw": lsSet(LS + "-printbw", b.dataset.v || null); renderParent(); break;
     case "print-chart": printCharts(b.dataset.v === "all" ? state.kids : [kid], b.dataset.v === "next"); break;
     case "print-ticket": { const r = kid.rewards.find((x) => x.id === id); if (r) printDoc(PRINT_CSS + ticketHtml(kid, r, Date.now())); break; }
     case "print-claim": { const c = (kid.claims || []).find((x) => String(x.at) === b.dataset.at); if (c) printDoc(PRINT_CSS + ticketHtml(kid, { label: c.label, stars: c.stars, icon: (kid.rewards.find((r) => r.label === c.label) || { icon: "🎁" }).icon }, c.at)); break; }
