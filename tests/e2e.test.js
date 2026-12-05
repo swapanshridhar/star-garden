@@ -35,7 +35,7 @@ test("first run: the set-up guide greets a new family, says the data stays on th
   assert.ok(await page.exists("#welcome"), "the guide opens by itself");
   assert.match(await page.text("#wzBody"), /Private by design/);
   const steps = await page.eval(`return wzSteps()`);
-  assert.deepEqual(steps, ["Welcome", "Saving", "Children", "Jobs", "Rewards", "Your week", "Ready"]);
+  assert.deepEqual(steps, ["Welcome", "Saving", "Privacy", "Children", "Jobs", "Rewards", "Your week", "Ready"]);
   for (const name of ["Jobs", "Rewards"]) {
     await page.eval(`wzGo(${JSON.stringify(name)}); return 1`);
     assert.match(await page.text("#wzBody"), /Nothing here is final/, `${name} says it can change later`);
@@ -53,10 +53,11 @@ test("first run on an iPhone: add it to the Home Screen first, with the steps fo
   assert.match(text, /First, add Star Garden to your Home Screen/);
   assert.match(text, /View More/);
   assert.match(text, /stay on this iPhone/);
-  assert.equal(await page.exists('#wzBody [data-act="wz-next"]'), false, "no Let's set up until it's added, or the grown-up chooses to stay");
+  assert.equal(await page.exists('#wzBody [data-act="wz-quick"]'), false, "no Quick start until it's added, or the grown-up chooses to stay");
   await page.click('[data-act="wz-here"]');
   assert.match(await page.text("#wzBody"), /Setting it up in the browser/);
-  assert.ok(await page.exists('#wzBody [data-act="wz-next"]'));
+  assert.ok(await page.exists('#wzBody [data-act="wz-quick"]'));
+  assert.ok(await page.exists('#wzBody [data-act="wz-steps"]'));
   await page.close();
 });
 
@@ -207,7 +208,13 @@ test("the Grown-up corner's Done stays on screen while the settings scroll", { s
 test("the Grown-up corner's sections fold: a name and a line each, and they stay open while it redraws", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
-  const r = await page.eval(`renderParent(); open("parent");
+  // the everyday sections come first; the rest wait under More settings
+  const g = await page.eval(`renderParent(); open("parent");
+    const vis = [...document.querySelectorAll("#pBody section.psec[data-fold]")].filter((e) => !e.closest("[hidden]")).map((e) => e.dataset.fold);
+    return { vis, more: !!$("#pBody .pmore"), hidden: $("#pBody .pmorebox").hidden }`);
+  assert.deepEqual(g.vis, ["holiday", "children", "jobs", "shop", "bonus", "review", "today"]);
+  assert.deepEqual([g.more, g.hidden], [true, true]);
+  const r = await page.eval(`$("#pBody .pmore").click(); await new Promise((r) => setTimeout(r, 100));
     const secs = [...document.querySelectorAll("#pBody section.psec[data-fold]")], shut = (k) => document.querySelector('#pBody [data-fold="' + k + '"]').classList.contains("shut");
     const before = [secs.length > 10, secs.filter((x) => !x.classList.contains("shut")).map((x) => x.dataset.fold), !!document.querySelector('#pBody [data-fold="age"] .pft small').textContent];
     document.querySelector('#pBody [data-fold="age"] .pfold').click();
@@ -541,6 +548,121 @@ test("at night, a grown-up can open the sleeping screen for 30 minutes behind th
   assert.equal(await page.exists("#sleep"), false, "not in the middle of a tap");
   await page.eval(`lastTouch = Date.now() - 61e3; wallTick(); return 1`);
   assert.equal(await page.exists("#sleep"), true, "back to sleep after the half hour");
+  await page.close();
+});
+
+test("privacy: the fonts are inside the page, nothing is fetched from anywhere else, and the corner says what's sent", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`await document.fonts.ready; await document.fonts.load("700 20px Fredoka"); await document.fonts.load("800 14px Nunito");
+    const outside = performance.getEntriesByType("resource").map((e) => e.name).filter((u) => new URL(u).origin !== location.origin && !u.startsWith("data:"));
+    renderParent(); open("parent");
+    const sec = document.querySelector('#pBody [data-fold="privacy"]');
+    return { fonts: [document.fonts.check("700 20px Fredoka"), document.fonts.check("800 14px Nunito")], outside, text: sec.textContent }`);
+  assert.deepEqual(r.fonts, [true, true], "both typefaces load from inside the page");
+  assert.deepEqual(r.outside, [], "no request leaves for another site");
+  assert.match(r.text, /Stays on this screen/);
+  assert.match(r.text, /Weather\. Off, so nothing is sent/);
+  assert.match(r.text, /asks 127\.0\.0\.1:\d+, where it came from, whether there's a newer version/);
+  await page.eval(`state.settings.weather.place = { name: "Springfield", lat: 40.1, lon: -89.6 }; save(); renderParent(); return 1`);
+  assert.match(await page.eval(`return document.querySelector('#pBody [data-fold="privacy"]').textContent`), /Open-Meteo.*rounded to about 1 km/);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+// a computer's browser with one voice of its own and one that runs online (like Chrome's "Google US English")
+const TWO_VOICES = `speechSynthesis.getVoices = () => [{ name: "Samantha", lang: "en-US", localService: true }, { name: "Google US English", lang: "en-US", localService: false }]; voicePick = undefined;
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };`; // made-up voices can't go on a real utterance
+
+test("privacy card: the top of the Grown-up corner says how private this screen is, and the voice stays on the device unless a grown-up chooses", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`${TWO_VOICES} renderParent(); open("parent");
+    const card = $("#pBody .pcard"), first = $("#pBody").firstElementChild.firstElementChild;
+    const before = { intro: first.classList.contains("pintro"), head: card.querySelector("h3").textContent, voice: bestVoice().name, warn: card.classList.contains("warn") };
+    say("Well done Maya"); const said = window.__said.length;
+    card.querySelector('[data-act="voice-set"][data-v="online"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const after = { head: $("#pBody .pcard h3").textContent, voice: bestVoice().name, warn: $("#pBody .pcard").classList.contains("warn"), detail: $('#pBody [data-fold="privacy"]').textContent };
+    return { before, said, after }`);
+  assert.equal(r.before.intro, true, "a line about Star Garden comes first");
+  assert.match(r.before.head, /Fully private: nothing about your family leaves this screen/);
+  assert.equal(r.before.voice, "Samantha", "the voice on the device, though the online one ranks well");
+  assert.equal(r.before.warn, false);
+  assert.equal(r.said, 1);
+  assert.equal(r.after.voice, "Google US English");
+  assert.match(r.after.head, /Almost private: the online voice sends the words it reads/);
+  assert.equal(r.after.warn, true);
+  assert.match(r.after.detail, /go to Google/);
+  // a device with only an online voice says nothing aloud until a grown-up allows it
+  const r2 = await page.eval(`state.settings.voice = "device"; speechSynthesis.getVoices = () => [{ name: "Google US English", lang: "en-US", localService: false }]; voicePick = undefined;
+    window.__said = []; say("Well done Maya"); renderParent(); return { said: window.__said.length, pick: bestVoice(), card: $("#pBody .pcard").textContent }`);
+  assert.equal(r2.said, 0);
+  assert.equal(r2.pick, false);
+  assert.match(r2.card, /No voice/);
+  // the weather switch on the card turns it off, and the main screen's tile goes with it
+  const r3 = await page.eval(`state.settings.weather.place = { name: "Springfield", lat: 40.1, lon: -89.6 }; save(); renderParent();
+    const box = $('#pBody .pcard [data-f="wx-on"]'); box.click(); await new Promise((r) => setTimeout(r, 100));
+    return { on: state.settings.weather.on, tile: $("#wxNow").hidden, card: $("#pBody .pcard").textContent }`);
+  assert.deepEqual([r3.on, r3.tile], [false, true]);
+  assert.match(r3.card, /Off: nothing is sent/);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("set-up guide: a privacy step to choose the weather and the voice", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  const r = await page.eval(`${TWO_VOICES} wzGo("Privacy");
+    const body = $("#wzBody").textContent;
+    $('#wzBody [data-act="wx-set"][data-v="off"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const off = state.settings.weather.on;
+    wzGo("Your week"); const week = $("#wzBody").textContent;
+    return { body, off, weekWeather: /Town or city/.test(week), voiceButtons: 0 }`);
+  assert.match(r.body, /What this screen connects to/);
+  assert.match(r.body, /On this device: Samantha/);
+  assert.match(r.body, /Online: Google US English/);
+  assert.equal(r.off, false);
+  assert.equal(r.weekWeather, false, "no town to choose once the weather is off");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("Indian English: a town in India picks British spelling and sounds with an Indian voice", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`state.settings.weather.place = { name: "Pune", lat: 18.5, lon: 73.9, cc: "IN" }; state.settings.learn.accent = null;
+    speechSynthesis.getVoices = () => [{ name: "Samantha", lang: "en-US", localService: true }, { name: "Daniel", lang: "en-GB", localService: true }, { name: "Rishi", lang: "en-IN", localService: true }]; voicePick = undefined;
+    const india = [accent(), spelling(), bestVoice().name, itemsOf(learnLevel("sounds")).slice(0, 4).join("")];
+    speechSynthesis.getVoices = () => [{ name: "Samantha", lang: "en-US", localService: true }, { name: "Daniel", lang: "en-GB", localService: true }]; voicePick = undefined;
+    const noIndianVoice = bestVoice().name;
+    state.settings.weather.place = { name: "Austin", lat: 30.3, lon: -97.7, cc: "US" }; voicePick = undefined;
+    const us = [accent(), spelling(), bestVoice().name];
+    renderParent(); open("parent"); const opts = [...document.querySelectorAll('[data-f="learn-accent"] option')].map((o) => o.value);
+    return { india, noIndianVoice, us, opts }`);
+  assert.deepEqual(r.india, ["in", "uk", "Rishi", "satp"]);
+  assert.equal(r.noIndianVoice, "Daniel", "a British voice when there's no Indian one");
+  assert.deepEqual(r.us, ["us", "us", "Samantha"]);
+  assert.deepEqual(r.opts, ["", "us", "uk", "in"]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("set-up guide: Quick start asks only privacy and the children, then it's ready with the suggestions", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.click('#wzBody [data-act="wz-quick"]');
+  const r = await page.eval(`return { steps: wzSteps(), now: wzSteps()[wz.step], town: !!$("#wzBody #pWxQ") }`);
+  assert.deepEqual(r.steps, ["Welcome", "Privacy", "Children", "Ready"]);
+  assert.equal(r.now, "Privacy");
+  assert.equal(r.town, true, "the town is chosen with the weather");
+  await page.click('#wzBody [data-act="wz-next"]');
+  await page.eval(`$("#pName").value = "Maya"; $("#pName").dispatchEvent(new Event("input", { bubbles: true })); return 1`);
+  await page.click('#wzBody [data-act="wz-next"]');
+  assert.match(await page.text("#wzBody"), /Ready-made for each age/);
+  await page.click('#wzBody [data-act="wz-done"]');
+  await page.waitFor(`state.settings.setup === true && $("#welcome").hidden`);
+  const k = await page.eval(`return { name: K().name, jobs: allTasksFor(K()).length, rewards: K().rewards.length }`);
+  assert.equal(k.name, "Maya");
+  assert.ok(k.jobs > 3 && k.rewards > 2, "the age's suggested jobs and rewards are in place");
+  assert.deepEqual(page.errors, []);
   await page.close();
 });
 

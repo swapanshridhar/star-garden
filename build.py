@@ -23,6 +23,20 @@ PHONICS = ",".join(f'"{d.name}":{{' + ",".join(f'"{p.stem}":"{base64.b64encode(p
                     for d in sorted((ROOT / "src" / "phonics").iterdir()) if d.is_dir())
 APP = APP.replace("/*PHONICS*/", PHONICS)
 
+# the two typefaces (src/fonts) go inside the page too, so it never asks Google Fonts or anyone else for them, and the
+# lettering is right offline. Each is a variable font, one file per alphabet range; see src/fonts/README.md.
+FONT_FACES = [  # family, weights the variable font covers, file stem, which letters
+    ("Fredoka", "300 700", "Fredoka-latin-ext", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"),
+    ("Fredoka", "300 700", "Fredoka-latin", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"),
+    ("Nunito", "200 1000", "Nunito-latin-ext", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"),
+    ("Nunito", "200 1000", "Nunito-latin", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"),
+]
+def font_css(src):
+    return "\n".join(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url({src(stem)}) format('woff2');unicode-range:{rng}}}"
+                     for fam, w, stem, rng in FONT_FACES)
+FONTS = ROOT / "src" / "fonts"
+APP = APP.replace("/*FONTS*/", font_css(lambda stem: "data:font/woff2;base64," + base64.b64encode((FONTS / f"{stem}.woff2").read_bytes()).decode()))
+
 HEAD = """<!doctype html>
 <html lang="en">
 <head>
@@ -113,3 +127,12 @@ for out in [ROOT / "dist"] + ([ROOT / "docs" / "app"] if (ROOT / "docs").is_dir(
     # what "Check for updates" compares with: the VERSION in src/app.html
     (out / "version.json").write_text(json.dumps({"version": VERSION, "notes": release_notes()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {out.relative_to(ROOT)}/ (page, icons, manifest, sw.js)")
+
+# the front page and the start page load the same fonts from docs/fonts, next to them on GitHub Pages
+if (ROOT / "docs").is_dir():
+    out = ROOT / "docs" / "fonts"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in sorted(FONTS.iterdir()):
+        if f.suffix in (".woff2", ".txt"): shutil.copyfile(f, out / f.name)
+    (out / "fonts.css").write_text("/* made by build.py from src/fonts; see src/fonts/README.md */\n" + font_css(lambda stem: f"{stem}.woff2") + "\n", encoding="utf-8")
+    print("wrote docs/fonts/ (fonts.css, the fonts and their licences)")
