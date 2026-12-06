@@ -52,7 +52,8 @@ Then ask for what you want in your own words. Some examples:
 - "Make the read-aloud voice use Spanish (Spain)."
 
 **Ages and stages**
-- "Add a stage for 8-year-olds: checklist only, no timers, stars worth pocket money."
+- "Add a stage for 8-year-olds: checklist only, no timers, stars worth pocket money. Let the birthday allow
+  age 8 too." (A birthday is kept only if it makes the child 2 to 7, so a new stage needs that widened as well.)
 - "At age 5, don't show clock times yet."
 
 **Looks**

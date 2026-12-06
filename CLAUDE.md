@@ -100,7 +100,8 @@ Days older than 120 days are folded into `archived` by `prune()`.
 Search `src/app.html` for these:
 
 - `AGES`: the four stages and what each turns on (`numbers`, `times`, `clock`, `list`, `reading`,
-  `money`, `reward`, `goal`). `stageFor()` maps an age in years to a stage.
+  `money`, `reward`, `goal`). `stageFor()` maps an age in years to a stage. `bdayRange()` and `bdayOk()` hold
+  the 2-to-7 birthday limit, so a stage for another age needs them widened too.
 - `SETS`: the starting jobs for each stage. `LIB`: the job ideas in "Choose from the list". `SHOP`: reward
   ideas, priced for age 4 and scaled by `priceFor()`. `TEAM_IDEAS`, `LEVELS`, `BADGES`, `POOL` (stickers),
   `LETTERS`.
