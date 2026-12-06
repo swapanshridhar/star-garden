@@ -2,7 +2,9 @@
 // it. Each test opens a fresh tablet or phone (empty storage). Run with tests/run.sh, or:
 //   python3 build.py && node --test tests/
 // Needs Google Chrome or Chromium (CHROME_BIN can point at it); without one these tests are skipped.
-const test = require("node:test");
+const nodeTest = require("node:test");
+// a test that hangs fails after 90 seconds instead of holding the run open (each test, not the whole file)
+const test = Object.assign((name, opts, fn) => nodeTest(name, { timeout: 90000, ...opts }, fn), { before: nodeTest.before, after: nodeTest.after });
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs");

@@ -8,5 +8,5 @@ python3 build.py > /dev/null
 echo "== home server (Python)"
 python3 -W ignore -m unittest discover -s tests -p "test_*.py"
 echo "== Google Sheet script and the app (Node, Chrome)"
-# a test that hangs fails after 90 seconds instead of holding the run open
-node --test --test-timeout=90000 tests/*.test.js
+# each browser test has its own 90-second limit (in e2e.test.js); this one is for a whole file, as a backstop
+node --test --test-timeout=600000 tests/*.test.js
