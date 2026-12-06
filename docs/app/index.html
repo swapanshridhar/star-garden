@@ -1606,7 +1606,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.10";
+const VERSION = "1.3.11";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -1635,6 +1635,21 @@ function ageOf(kid = K()) {
   const b = new Date(kid.birthday + "T12:00:00"), n = new Date();
   let m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0);
   return m < 0 ? null : { y: Math.floor(m / 12), m: m % 12 };
+}
+// Star Garden is for ages 2 to 7: a birthday from 8 years ago (and a day) up to 2 years ago
+function bdayRange(n = new Date()) {
+  const at = (y, plus = 0) => keyOf(new Date(n.getFullYear() - y, n.getMonth(), n.getDate() + plus, 12));
+  return { min: at(8, 1), max: at(2) };
+}
+const bdayOk = (v) => { const a = ageOf({ birthday: v }); return !!a && a.y >= 2 && a.y <= 7; };
+// a birthday outside 2 to 7 isn't saved: the field says why, and which dates fit (cleared when the step changes)
+let bdayBad = null; // { kid, v }
+function bdayNote(kid, later) {
+  if (!bdayBad || bdayBad.kid !== kid.id) return "";
+  const a = ageOf({ birthday: bdayBad.v }), r = bdayRange(), nm = esc(firstName(kid));
+  const nice = (k) => new Date(k + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  const was = !a ? "That date hasn't come yet." : `That date makes ${unnamed(kid) ? "your child" : nm} ${a.y === 0 ? "under 1" : a.y} ${a.y === 1 ? "year" : "years"} old.`;
+  return `<p class="small warnnote" role="alert"><b>${was}</b> Star Garden is made for ages 2 to 7, so the birthday is between <b>${nice(r.min)}</b> and <b>${nice(r.max)}</b>. Please check the year. For a child a little younger or older, leave the birthday empty and choose the nearest stage${later ? " in Age and learning" : " below"}.</p>`;
 }
 const stageFor = (y) => (y < 4 ? "tiny" : y < 5 ? "little" : y < 6 ? "growing" : "big");
 const mode = () => AGES[K().age] || AGES.little;
@@ -3276,7 +3291,7 @@ function closeAll() {
   if ($("#celAsk")) $("#celAsk").hidden = true;
   OVERLAYS.forEach((o) => ($("#" + o).hidden = true));
   closePicker(); wz = null;
-  clearInterval(tmTimer); tmTimer = null; pendingConfirm = null; notice = ""; gateThen = null; dvFix = null;
+  clearInterval(tmTimer); tmTimer = null; pendingConfirm = null; notice = ""; bdayBad = null; gateThen = null; dvFix = null;
   wallTick();
 }
 function openBook() {
@@ -3510,9 +3525,9 @@ function renderParent() {
     <section class="psec" ${fold("about", `About ${kid.name}`, "Birthday, picture, colour and secret picture")}>
       <h3>About ${esc(kid.name)}</h3>
       <div class="frow">
-        <label class="field" style="max-width:180px">Birthday<input id="pBday" data-f="bday" type="date" value="${esc(kid.birthday || "")}" max="${todayKey()}"></label>
+        <label class="field" style="max-width:180px">Birthday<input id="pBday" data-f="bday" type="date" value="${esc(kid.birthday || "")}" min="${bdayRange().min}" max="${bdayRange().max}"></label>
       </div>
-      <p class="small">${(() => {
+      ${bdayNote(kid, true)}<p class="small">${(() => {
         const a = ageOf(kid);
         if (!a) return "The screen says hello using the first name, or the name on screen if you set one. Add a birthday to show the age and get a birthday greeting on the day.";
         const st = stageFor(a.y);
@@ -4348,7 +4363,7 @@ function startWelcome(stepName, first) {
   wz = { step: 0, first, fresh: new Set(first ? state.kids.map((k) => k.id) : []), addPart: null };
   wzGo(stepName);
 }
-function wzGo(name) { wz.step = Math.max(0, wzSteps().indexOf(name)); pendingConfirm = null; notice = ""; renderWelcome(true); }
+function wzGo(name) { wz.step = Math.max(0, wzSteps().indexOf(name)); pendingConfirm = null; notice = ""; bdayBad = null; renderWelcome(true); }
 // The set-up guide's steps, and its closing, cross-fade where the browser can (View Transitions), instead of
 // jumping; elsewhere, and for anyone who asks for less motion, they change at once as before. Speech stays outside
 // the callback, which runs a moment later, after an iPhone's tap permission has passed.
@@ -4439,13 +4454,13 @@ function renderWelcome(top) {
       ${wzKidTabs(true)}
       <div class="frow">
         <label class="field" style="flex:2 1 200px">Child's first name<input id="pName" data-f="name" value="${unnamed(kid) ? "" : esc(kid.name)}" placeholder="Little Star" maxlength="40" autocomplete="off"></label>
-        <label class="field" style="max-width:190px">Birthday<input id="pBday" data-f="bday" type="date" value="${esc(kid.birthday || "")}" max="${todayKey()}"></label>
+        <label class="field" style="max-width:190px">Birthday<input id="pBday" data-f="bday" type="date" value="${esc(kid.birthday || "")}" min="${bdayRange().min}" max="${bdayRange().max}"></label>
       </div>
       <div class="frow" style="align-items:flex-end">
         <label class="field" style="flex:2 1 220px">Say it like (only if the voice gets the name wrong)<input data-f="sayas" value="${esc(kid.sayAs || "")}" placeholder="${unnamed(kid) ? "" : esc(firstName(kid))}" maxlength="40" autocomplete="off"></label>
         <button class="pbtn" data-act="say-name">🔈 Hear it</button>
       </div>
-      <p class="small">${a ? `${a.y} ${a.y === 1 ? "year" : "years"} old, so <b>${AGES[stageFor(a.y)].label} · ${AGES[stageFor(a.y)].name}</b> is picked below. Choose another stage if it suits ${name} better.` : "Add the birthday and the right stage below is picked for you. On the day, the screen says happy birthday."}</p>
+      ${bdayNote(kid)}<p class="small">${a ? `${a.y} ${a.y === 1 ? "year" : "years"} old, so <b>${AGES[stageFor(a.y)].label} · ${AGES[stageFor(a.y)].name}</b> is picked below. Choose another stage if it suits ${name} better.` : "Add the birthday and the right stage below is picked for you. On the day, the screen says happy birthday."}</p>
       <h3>Picture on the screen</h3>
       ${avatarChoice(kid)}
       <input type="file" id="pPhoto" data-f="photo" accept="image/*" hidden>
@@ -4602,10 +4617,10 @@ document.addEventListener("click", async (e) => {
     case "pk-own": { const v = ($("#pkOwn").value || "").trim(); if (v) setPic(v); break; }
     case "pk-photo": $("#pkFile").click(); break;
     case "pk-nophoto": { const t = pkTarget(); if (t) { delete t.photo; save(); render(); renderParent(); renderPicker(); } break; }
-    case "wz-quick": wz.quick = true; wz.step = 1; pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
-    case "wz-steps": wz.quick = false; wz.step = 1; pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
-    case "wz-next": wz.step = Math.min(wzSteps().length - 1, wz.step + 1); pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
-    case "wz-back": wz.step = Math.max(0, wz.step - 1); pendingConfirm = null; notice = ""; smooth(() => renderWelcome(true)); break;
+    case "wz-quick": wz.quick = true; wz.step = 1; pendingConfirm = null; notice = ""; bdayBad = null; smooth(() => renderWelcome(true)); break;
+    case "wz-steps": wz.quick = false; wz.step = 1; pendingConfirm = null; notice = ""; bdayBad = null; smooth(() => renderWelcome(true)); break;
+    case "wz-next": wz.step = Math.min(wzSteps().length - 1, wz.step + 1); pendingConfirm = null; notice = ""; bdayBad = null; smooth(() => renderWelcome(true)); break;
+    case "wz-back": wz.step = Math.max(0, wz.step - 1); pendingConfirm = null; notice = ""; bdayBad = null; smooth(() => renderWelcome(true)); break;
     case "wz-connect": {
       if (!(await connectSheet())) break;
       // joined a family that's already set up: nothing left to do here
@@ -5055,7 +5070,11 @@ document.addEventListener("input", (e) => {
     return;
   }
   else if (f === "sayas") { if (el.value.trim()) kid.sayAs = el.value.trim(); else delete kid.sayAs; }
-  else if (f === "bday") { if (el.value) kid.birthday = el.value; else delete kid.birthday; }
+  else if (f === "bday") {
+    if (!el.value) { delete kid.birthday; bdayBad = null; }
+    else if (bdayOk(el.value)) { kid.birthday = el.value; bdayBad = null; }
+    else return; // said when the picker closes (the change handler), so the wheels aren't redrawn mid-turn
+  }
   else if (f === "sound") s.sound = el.checked;
   else if (f === "wx-on") { s.weather.on = el.checked; save(); renderParent(); loadWeather(true); return; }
   else if (f === "team-on") {
@@ -5140,10 +5159,16 @@ document.addEventListener("input", (e) => {
 // a new job or reward named by a grown-up gets a picture from its name, until someone picks one
 document.addEventListener("change", (e) => {
   const el = e.target, f = el.dataset && el.dataset.f;
-  if (f === "bday" && wz && !$("#welcome").hidden) {
-    // iPhone's date wheels send a change on every turn, and redrawing the guide would close them mid-choice,
-    // so the guide catches up when the picker closes
-    const done = () => { const a = ageOf(); if (a) setStage(stageFor(a.y)); renderWelcome(); };
+  if (f === "bday") {
+    // iPhone's date wheels send a change on every turn, and redrawing would close them mid-choice,
+    // so the screen catches up when the picker closes
+    const kid = K(), inWz = wz && !$("#welcome").hidden;
+    const done = () => {
+      const had = bdayBad;
+      bdayBad = el.value && !bdayOk(el.value) ? { kid: kid.id, v: el.value } : null;
+      if (inWz) { const a = ageOf(kid); if (a && !bdayBad) setStage(stageFor(a.y)); renderWelcome(); }
+      else if (bdayBad || had) renderParent();
+    };
     if (document.activeElement === el) el.addEventListener("blur", done, { once: true }); else done();
     return;
   }
@@ -5165,7 +5190,7 @@ $("#gateForm").addEventListener("submit", (e) => {
     const r = then.team ? redeemTeam() : redeem(then.redeem);
     if (r) celebrateReward(r, then.team);
   }
-  else if (right) { pendingConfirm = null; notice = ""; libOpen = false; rwOpen = false; reviewBack = 0; parentTab = part; renderParent(); open("parent"); }
+  else if (right) { pendingConfirm = null; notice = ""; bdayBad = null; libOpen = false; rwOpen = false; reviewBack = 0; parentTab = part; renderParent(); open("parent"); }
   else { const s = $("#gateForm"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); freshGateInput(); }
 });
 document.addEventListener("keydown", (e) => {
