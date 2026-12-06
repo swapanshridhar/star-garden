@@ -308,7 +308,9 @@ Screen yet, the first screen is how to do that; everything stays on the device, 
    British or Indian, already picked from the town or the device, with the others a tap away. All of it can
    change later.
 3. **Your children.** Name, birthday and a photo or an animal for each. **+ Add a child** for brothers and
-   sisters.
+   sisters. The birthday has to make the child 2 to 7: a date outside that, such as a slip of the year, isn't
+   kept, and the guide says which dates fit. For a child a little younger or older, leave it empty and pick the
+   nearest stage.
 4. **Jobs.** Suggestions for each child's age, to keep, remove or add to, now or any time later.
 5. **Rewards.** What the stars buy and what each costs, and a family team goal if you like. Also changeable later.
 6. **Your week.** School days, when morning and evening start, and whether it's a wall tablet.

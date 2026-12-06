@@ -21,6 +21,14 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.11 (5 December 2026)
+
+- **🎂 A birthday has to fit ages 2 to 7.** Star Garden is made for ages 2 to 7, so the birthday picker, in the
+  set-up guide and in the Grown-up corner, offers only dates that make a child 2 to 7. A date outside that, such
+  as a slip of the year, isn't kept: a note says how old that date would make the child, and which dates fit
+  (today, 6 December 2018 to 5 December 2024). For a child a little younger or older, leave the birthday empty
+  and pick the nearest stage. A child already in Star Garden who turns 8 carries on as before.
+
 ## 1.3.10 (5 December 2026)
 
 - **🌱 A quick check on the jobs.** No need to get the jobs right on the first evening. After a few days of real

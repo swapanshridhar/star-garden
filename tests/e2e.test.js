@@ -82,6 +82,45 @@ test("the birthday picker isn't closed while it's being turned (iPhone date whee
   await page.close();
 });
 
+test("a birthday outside ages 2 to 7 isn't kept: it says which dates fit", { skip }, async () => {
+  const page = await freshApp({ ...SIZES.phone, userAgent: IPHONE });
+  // the set-up guide: a slip of the year (a 12-year-old) is refused, and the dates that fit are named
+  const r = await page.eval(`wz.here = true; wzGo("Children"); const el = $("#pBday"), rg = bdayRange();
+    const y = new Date().getFullYear() - 12;
+    el.value = y + "-03-02"; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 100));
+    const note = document.querySelector("#wzBody .warnnote");
+    return { min: $("#pBday").min, max: $("#pBday").max, rg, kept: K().birthday || "", field: $("#pBday").value, note: note ? note.textContent : "", stage: K().age }`);
+  assert.equal(r.min, r.rg.min);
+  assert.equal(r.max, r.rg.max);
+  assert.equal(r.kept, "", "not saved");
+  assert.equal(r.field, "", "the field goes back to what was there");
+  assert.match(r.note, /12 years old/);
+  assert.match(r.note, /made for ages 2 to 7/);
+  assert.match(r.note, new RegExp(String(new Date().getFullYear() - 8)), "names the earliest year");
+  assert.match(r.note, /leave the birthday empty/);
+  // a date that fits is kept, the note goes and the stage follows
+  const ok = await page.eval(`const el = $("#pBday"), v = (new Date().getFullYear() - 5) + "-01-15";
+    el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 100));
+    return { kept: K().birthday === v, note: !!document.querySelector("#wzBody .warnnote"), stage: K().age }`);
+  assert.deepEqual(ok, { kept: true, note: false, stage: "growing" });
+  // the edges: 2 today is fine, a day short of 2 isn't; 7 is fine, 8 isn't
+  const edges = await page.eval(`const { min, max } = bdayRange(), d = (k, n) => { const x = new Date(k + "T12:00:00"); x.setDate(x.getDate() + n); return keyOf(x); };
+    return [bdayOk(max), bdayOk(d(max, 1)), bdayOk(min), bdayOk(d(min, -1))]`);
+  assert.deepEqual(edges, [true, false, true, false]);
+  // the Grown-up corner: a date in the future is refused there too, and the kept birthday stays
+  const g = await page.eval(`closeAll(); state.settings.setup = true; pOpen.add("about"); renderParent(); open("parent");
+    const el = $("#pBday"); el.value = keyOf(new Date(Date.now() + 864e5 * 3)); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 100));
+    const note = document.querySelector("#parent .warnnote");
+    return { kept: K().birthday, note: note ? note.textContent : "" }`);
+  assert.equal(g.kept, (new Date().getFullYear() - 5) + "-01-15");
+  assert.match(g.note, /hasn't come yet/);
+  assert.match(g.note, /in Age and learning/);
+  await page.close();
+});
+
 // ---------- a child's day ----------
 
 test("ticking a job gives its star, cheers it aloud, and finishing a part finds a sticker", { skip }, async () => {
