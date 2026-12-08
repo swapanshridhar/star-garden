@@ -48,8 +48,9 @@ in the same shape as what is here.
 - Once a version's commit is pushed (and its tests pass), publish it as a GitHub Release: an annotated tag
   `vX.Y.Z` on that commit (`git tag -a vX.Y.Z <sha> -m "Star Garden X.Y.Z (date)"`, push the tag), then
   `gh release create vX.Y.Z --verify-tag --title "Star Garden X.Y.Z" --notes-file <notes>`, the notes being that
-  version's CHANGELOG lines and a last line pointing to CHANGELOG.md for how each copy updates. The newest is
-  marked Latest. Every version from 1.0.0 has one (github.com/swapanshridhar/star-garden/releases).
+  version's CHANGELOG bullets, each joined onto one line (GitHub keeps line breaks inside release notes, so a
+  wrapped bullet breaks mid-sentence there), and a last line pointing to CHANGELOG.md for how each copy updates.
+  The newest is marked Latest. Every version from 1.0.0 has one (github.com/swapanshridhar/star-garden/releases).
 - A changed `apps-script/Code.gs` that pages rely on bumps `SCRIPT_VERSION` there and `SHEET_SCRIPT` in the app.
 - A screen may skip versions and may run beside older ones on a shared Sheet: `normalize()` carries fields it
   doesn't know (`...sNew`, `...rNew`, `...k`), so an older screen never drops a newer one's data.
