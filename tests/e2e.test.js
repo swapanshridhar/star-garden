@@ -160,6 +160,18 @@ test("the garden bar goes back a week at a time, up to four; last Sunday can be 
   await page.close();
 });
 
+test("the Grown-ups button: its lock and word sit in the middle, at every size", { skip }, async () => {
+  for (const size of [SIZES.tablet, SIZES.portrait, SIZES.phone, { width: 1920, height: 1080 }]) {
+    const page = await freshApp(size);
+    await page.eval(SET_UP);
+    const r = await page.eval(`const btn = document.querySelector(".top-actions .lock"), R = btn.getBoundingClientRect(), bw = parseFloat(getComputedStyle(btn).borderTopWidth);
+      const i = btn.querySelector(".lki").getBoundingClientRect(), t = btn.querySelector(".lkw").getBoundingClientRect();
+      return { above: i.top - R.top - bw, below: R.bottom - bw - t.bottom }`);
+    assert.ok(Math.abs(r.above - r.below) <= 1.5, `${size.width}×${size.height}: ${r.above.toFixed(1)} above, ${r.below.toFixed(1)} below`);
+    await page.close();
+  }
+});
+
 test("ticking a job gives its star, cheers it aloud, and finishing a part finds a sticker", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

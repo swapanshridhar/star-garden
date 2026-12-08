@@ -21,6 +21,11 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.13 (7 December 2026)
+
+- The Grown-ups button's lock and word sit in the middle of the button. They were pushed up to the top, with
+  the empty space below.
+
 ## 1.3.12 (7 December 2026)
 
 - **🌷 Look back at earlier weeks in the garden.** ◀ beside the garden at the bottom of the screen shows last
