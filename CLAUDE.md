@@ -171,6 +171,9 @@ Search `src/app.html` for these:
 - The day view (`openDay`, tapping a day in the garden) lets a grown-up, after the sum (`openGate({ fix })`), tick
   missed jobs on the last `FIX_DAYS` days (`tickPast`): stars and stickers count for that day; a sticker the fixing
   gave goes back if undone (`lateGot`). Older days stay read-only.
+- The garden bar shows one whole week, Monday to Sunday. ◀ ▶ (`week-back`, `week-fwd`) move `gardenBack` up to
+  `GARDEN_WEEKS` (4) weeks back, with the week's dates in the heading (shown on a phone too while looking back);
+  `wallTick()` brings it back to this week after a minute without a tap. Fixing stays `FIX_DAYS`.
 - Backups for a screen saving on its own: `backupNudge()` at the top of the Grown-up corner when `backupDue()`
   (14 days, or 7 with the per-screen *weekly* tick, `LS-autobk`; the date is `LS-backup-at`). `saveBackup()` uses the
   share sheet on touch screens, else a download. **Restore from a backup file** fills the box and asks first.

@@ -125,6 +125,41 @@ test("a birthday outside ages 2 to 7 isn't kept: it says which dates fit", { ski
 
 // ---------- a child's day ----------
 
+test("the garden bar goes back a week at a time, up to four; last Sunday can be fixed from Monday; it comes back by itself", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`const sun = shiftKey(mondayOf(todayKey()), -1), k = K();
+    // last Sunday: every job done, so its bed has a sunflower
+    k.days[sun] = { done: {}, mood: null, got: {}, read: 0 }; for (const p of PARTS) for (const t of tasks(p.id, sun)) k.days[sun].done[t.id] = { at: Date.now(), s: 1 };
+    render();
+    const now = { title: $("#garden h3").textContent, fwd: $('#garden [data-act="week-fwd"]').disabled, keys: [...document.querySelectorAll("#garden [data-k]")].map((b) => b.dataset.k) };
+    $('#garden [data-act="week-back"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const last = { title: $("#garden h3").textContent, back: $("#garden").parentElement.classList.contains("back"), fwd: $('#garden [data-act="week-fwd"]').disabled,
+      sun: !!document.querySelector('#garden [data-k="' + sun + '"]'), plant: document.querySelector('#garden [data-k="' + sun + '"] .pl').textContent, note: $("#garden .streak").textContent,
+      future: document.querySelectorAll("#garden .bed.future").length };
+    document.querySelector('#garden [data-k="' + sun + '"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const fix = !!document.querySelector('#dvBody [data-act="dv-fix"]'); closeAll();
+    for (let i = 0; i < 6; i++) $('#garden [data-act="week-back"]').click();
+    const far = { title: $("#garden h3").textContent, back: $('#garden [data-act="week-back"]').disabled, first: document.querySelector("#garden [data-k]").dataset.k };
+    lastTouch = Date.now() - 61000; wallTick();
+    return { now, last, fix, far, sun, said: __said.slice(-1)[0], home: $("#garden h3").textContent, monday4: shiftKey(mondayOf(todayKey()), -28) }`);
+  assert.equal(r.now.title, "My garden this week");
+  assert.equal(r.now.fwd, true, "no ▶ on this week");
+  assert.equal(r.now.keys[0], await page.eval(`return mondayOf(todayKey())`));
+  assert.match(r.last.title, /^My garden last week .+ to .+/);
+  assert.ok(r.last.back && !r.last.fwd && r.last.sun, "last week's days, with a way back");
+  assert.equal(r.last.plant, "🌻");
+  assert.match(r.last.note, /that week|🌷/, "the week's flowers, in words or pictures for the age");
+  assert.equal(r.last.future, 0, "every day of a past week opens");
+  assert.ok(r.fix, "last Sunday can still be fixed");
+  assert.match(r.far.title, /^My garden 4 weeks ago/);
+  assert.equal(r.far.back, true, "four weeks back at most");
+  assert.equal(r.far.first, r.monday4);
+  assert.equal(r.home, "My garden this week", "back to this week after a minute without a tap");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("ticking a job gives its star, cheers it aloud, and finishing a part finds a sticker", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);
