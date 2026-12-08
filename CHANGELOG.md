@@ -21,6 +21,15 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.12 (7 December 2026)
+
+- **🌷 Look back at earlier weeks in the garden.** ◀ beside the garden at the bottom of the screen shows last
+  week, and up to four weeks back, with the week's dates and its flowers; ▶ comes back. So on a Monday, a
+  Saturday or Sunday whose jobs weren't ticked is a tap away: tap the day, then **Forgot to tick something?**
+  (behind the grown-up sum). Fixing is still for the last 7 days, so last weekend can always be fixed; older days
+  are for looking at. A child can look back too. After a minute without a tap, the garden goes back to this week
+  by itself, so a wall tablet never stays on an old week.
+
 ## 1.3.11 (5 December 2026)
 
 - **🎂 A birthday has to fit ages 2 to 7.** Star Garden is made for ages 2 to 7, so the birthday picker, in the
