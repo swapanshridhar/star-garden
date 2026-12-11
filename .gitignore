@@ -12,3 +12,7 @@ __pycache__/
 .env
 # made by tools/phonics_sounds.py (its recorded words)
 build/
+# launch material: reels, Product Hunt and Peerlist images, posting drafts. Never public.
+marketing/
+# the demo videos live in the star-garden-media repo, so new recordings never grow this one
+docs/demo/*.mp4

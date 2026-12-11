@@ -973,6 +973,10 @@ button.dvjob.fix.on { border-style: solid; }
 .wzways { margin: 4px 0; }
 .wzr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .wzways .wzopt b { font-size: 17px; }
+.wzrestore { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; border: 2px dashed var(--line); }
+.wzrestore > span { flex: 1 1 260px; }
+.wzrestore .pbtn { min-height: 44px; }
+.wzrestore .warnnote { flex-basis: 100%; margin: 0; }
 .wztown { margin-top: 10px; }
 .wznav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; position: sticky; bottom: 0; background: var(--paper); padding: 12px 0 24px; margin-top: auto; border-top: 2px solid var(--line); }
 @media (max-width: 600px) { .wznav .btn.go { font-size: 20px; padding: 12px 18px; } .sheet.welcome h2 { font-size: 26px; } }
@@ -1596,7 +1600,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.13";
+const VERSION = "1.3.14";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2150,7 +2154,7 @@ function privacyCard() {
     ${w.on && !w.place ? `<p class="small">📍 No town chosen yet, so no weather is fetched. <button class="pbtn" data-act="wx-open">Choose your town</button></p>` : ""}
     ${row("👪", "Your family's data", where === "device" ? "Saved on this screen only." : where === "home" ? "Saved on your home server, on your Wi-Fi." : "Saved in your own Google Sheet.", tag(where === "sheet" ? "Your Google account" : "Private", true))}
     ${row("⛅", "Weather", w.on ? (w.place ? `${esc(w.place.name)}: its position goes to Open-Meteo every 30 minutes.` : "On, but no town yet, so nothing is sent.") : "Off: nothing is sent.", tag(w.on && w.place ? "Town only" : "Off", true))}
-    ${row("🗣️", "Voice", (vn.state === "online" ? `${esc(vn.v.name)}, online: the words it reads go to ${voiceMaker(vn.v)}.` : vn.state === "local" ? `${esc(vn.v.name)}, made on this device.` : vn.state === "none" ? "No voice of its own on this device, so nothing is read aloud." : vn.state === "off" ? "Off (Screen and sound)." : "Made on this device.") + other,
+    ${row("🗣️", "Voice", (vn.state === "online" ? `${esc(vn.v.name)}, online: the words it reads go to ${voiceMaker(vn.v)}.` : vn.state === "local" ? `${esc(vn.v.name)}, made on this device.` : vn.state === "none" ? "No voice of its own on this device, so nothing is read aloud." : vn.state === "off" ? "Off (Screen and sound)." : "This device's own voice (it hasn't said which). Star Garden sends the words nowhere.") + other,
       tag(vn.state === "online" ? "Online" : "Private", vn.state !== "online"))}
     ${row("🔄", "The app itself", store.kind === "gas" ? "Opened from your Google Sheet's script. It checks for a newer version only when you tap Check for updates." : `Opened and kept up to date from ${host}: once a day it asks there for the newest version number.`, tag("Version only", true))}
     <div class="frow"><button class="pbtn" data-act="priv-more">See every detail</button><button class="pbtn" data-act="priv-open">Done</button></div>
@@ -2169,6 +2173,7 @@ function privacyHtml() {
     ["🗣️", "The voice", vn.state === "off" ? "Off." : vn.state === "online"
       ? `${esc(vn.v.name)} works online, so the words it reads, names included, go to ${voiceMaker(vn.v)}. You chose it; choose Weather only or Closed at the top of the Grown-up corner to stop it.`
       : vn.state === "none" ? "This device has no English voice of its own, and an online one isn't allowed, so nothing is read aloud. The sounds still play."
+      : vn.state === "wait" ? "Read by this device's own text-to-speech. It hasn't listed its voices, so their name can't be shown here; Star Garden sends the words nowhere. If Hear it (in Children) stays silent, the device may have no voice installed: the note under Hear it says where to add one."
       : "Made on this device. The words it reads never leave it. Online voices are used only if you choose one."],
     ["🔄", "Updates", store.kind === "gas" ? "Nothing is checked on its own. \"Check for updates\" asks GitHub, only when you tap it."
       : `Once a day, this screen asks ${host ? `<b>${esc(host)}</b>, where it came from,` : "where it came from"} whether there's a newer version.${new URL(LATEST).origin === location.origin ? "" : " \"Check for updates\" asks GitHub, only when you tap it."}`],
@@ -2502,7 +2507,9 @@ function bestVoice() {
   voicePick = (state.settings.voice === "online" && vs.online) || vs.local || false;
   return voicePick;
 }
-let spokeAt = 0;
+let spokeAt = 0, sayErr = "";
+// with no voice listed, ask the device for the family's English, or it may try its own default language
+const SAY_LANG = { us: "en-US", uk: "en-GB", in: "en-IN" };
 function say(text) {
   if (!state.settings.sound || !text) return;
   if (!("speechSynthesis" in window)) return;
@@ -2513,9 +2520,11 @@ function say(text) {
     const v = bestVoice();
     if (v === false) return;
     const u = new SpeechSynthesisUtterance(text);
-    if (v) { u.voice = v; u.lang = v.lang; }
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = SAY_LANG[accent()] || "en-US";
     u.rate = speechRate(); u.pitch = 1.05;
-    u.onstart = () => { spokeAt = Date.now(); };
+    u.onstart = () => { spokeAt = Date.now(); sayErr = ""; };
+    // "interrupted" and "canceled" are only the next line cutting in; anything else means the device couldn't speak
+    u.onerror = (e) => { if (!/interrupted|canceled/.test(e.error || "")) sayErr = e.error || "error"; };
     speechSynthesis.speak(u);
   } catch {}
 }
@@ -4383,6 +4392,20 @@ function finishWelcome() {
   save(); smooth(() => { closeAll(); render(); });
   if (first) say(state.kids.length > 1 ? `Hi ${state.kids.map((k) => spokenName(k)).join(" and ")}! Let's grow your gardens.` : `Hi ${spokenName()}! Let's grow your garden.`);
 }
+// A new phone, or one that was reset: its backup brings the family back in place of setting up again. The guide's
+// first page only shows on an empty screen, so nothing here is replaced and there's nothing to ask first.
+function wzRestore(txt) {
+  let raw = null;
+  try { raw = JSON.parse(txt); } catch {}
+  const ok = raw && typeof raw === "object" && ((Array.isArray(raw.kids) && raw.kids.length) || (raw.settings && (raw.settings.parts || raw.settings.name)));
+  if (!ok) { wz.bkNote = "That file isn't a Star Garden backup. Pick the one called star-garden-backup and a date, saved from the Grown-up corner."; renderWelcome(); return; }
+  state = normalize(raw);
+  state.settings.setup = true;
+  setKid(state.kids[0].id);
+  forceSave = true; save();
+  smooth(() => { closeAll(); render(); });
+  say(`Welcome back, ${state.kids.map((k) => spokenName(k)).join(" and ")}!`);
+}
 function startRewards(kid) {
   kid.rewards = SHOP.flatMap(([, l]) => l).filter((r) => START_SHOP.includes(r[1])).map((r) => rewardOf(kid.age, r));
   kid.goal = (kid.rewards.find((r) => r.label === "Trip to the park") || kid.rewards[0]).id;
@@ -4417,6 +4440,10 @@ function renderWelcome(top) {
     <div class="wzhero"><span class="wzlogo">🌻</span><h2 id="wzTitle">Welcome to Star Garden</h2>
       <p>A picture checklist that helps young children, about 2 to 7, through their morning, day and bedtime. Made for a tablet on the wall, and works on any phone.</p></div>
     ${privateNote()}
+    <div class="wzrestore"><span>💾 <b>Used Star Garden before?</b> If you saved a backup on another phone or tablet, pick it here and the children, stars and settings all come back.</span>
+      <button class="pbtn" data-act="wz-restore">Restore from a backup</button>
+      ${wz.bkNote ? `<p class="small warnnote" role="alert">${esc(wz.bkNote)}</p>` : ""}
+      <input type="file" id="wzBkFile" data-f="wz-bk-file" accept=".json,application/json,text/plain" hidden></div>
     <ul class="wzhow">
       <li><span>☀️</span><div><b>Three parts of the day</b>Morning, daytime and evening each have a few picture jobs. Your child taps a picture when it's done, and the screen reads it aloud.</div></li>
       <li><span>⭐</span><div><b>Stars, stickers and a garden</b>Each job earns a star. Finishing a part of the day finds a sticker, and a good day grows a flower.</div></li>
@@ -4601,6 +4628,25 @@ document.addEventListener("pointercancel", endDrag);
 // video's. The voice is how a young child hears what to do, so on the first tap Star Garden asks for playback audio
 // like a video (the Audio Session API where there is one, and a twentieth of a second of silence played), so it
 // speaks in Silent mode too; the volume buttons still set how loud. Sound off in Screen and sound stays silent.
+// Chrome's "Desktop site" on an Android tablet calls itself Linux, so a Linux touch screen gets the Android steps too
+const androidish = () => /Android/.test(navigator.userAgent) || (/Linux/.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
+// Why Hear it was silent, for this device. When an Android tablet's speech app updates itself, the browser loses
+// its link to it: no voices listed, or each one fails, until the browser is closed fully. A page can't reconnect it,
+// so that comes first; then where to add a voice, in case there's none.
+function quietHint() {
+  if (!state.settings.sound) return "Sound is off: turn it on in Screen and sound.";
+  if (!("speechSynthesis" in window)) return "This browser can't read aloud; try Chrome or Safari.";
+  const vn = voiceNow(), failed = /unavailable|synthesis|language|voice|error/.test(sayErr);
+  if (vn.state === "none") return "This device's only voices are online ones, so nothing is read aloud. Add a voice of its own in the device's settings, or choose Weather and online voice at the top of the Grown-up corner.";
+  const volume = appleTouch() ? "Turn the volume up with the buttons on the side" : androidish() ? "Turn up the media volume (press a volume button and drag the media slider)" : "Turn the volume up";
+  if (vn.state !== "wait" && !failed) return `${volume}, then tap Hear it again.`;
+  const fix = androidish() ? "In the tablet's Settings, open System → Languages → Text-to-speech output, tap ⚙️ next to the engine → Install voice data → English, and download a voice. Tap Play there to check it speaks, then close the browser fully and open Star Garden again."
+    : appleTouch() ? "In Settings → Accessibility → Spoken Content → Voices, add an English voice, then open Star Garden again."
+    : "Check the computer's speech (text-to-speech) settings have an English voice, then open Star Garden again.";
+  const restart = androidish() ? "Close Star Garden and the browser fully (swipe both away in the recent apps), then open Star Garden again: after the tablet's speech app updates, the browser needs a fresh start to reach it."
+    : "Close the browser fully and open Star Garden again.";
+  return `${failed ? "This device's voice didn't answer." : `${volume}. Still nothing?`} ${restart} If it's still quiet, the device may have no voice to read with. ${fix}`;
+}
 let audioAsked = false;
 document.addEventListener("click", () => {
   if (audioAsked || !appleTouch()) return;
@@ -4660,6 +4706,7 @@ document.addEventListener("click", async (e) => {
       renderParent(); break;
     }
     case "wz-skip": state.settings.setup = true; save(); smooth(closeAll); break;
+    case "wz-restore": $("#wzBkFile").click(); break;
     case "wz-here": wz.here = true; smooth(() => renderWelcome(true)); break;
     case "wz-close": smooth(closeAll); break;
     case "wz-done": finishWelcome(); break;
@@ -4697,7 +4744,7 @@ document.addEventListener("click", async (e) => {
       say(`Hi ${spokenName()}! Great job, ${spokenName()}!`);
       setTimeout(() => {
         if (spokeAt >= asked || !b.isConnected || (row.nextElementSibling && row.nextElementSibling.classList.contains("sayhint"))) return;
-        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${!state.settings.sound ? "Sound is off: turn it on in Screen and sound." : !("speechSynthesis" in window) ? "This browser can't read aloud; try Chrome or Safari." : appleTouch() ? "Turn the volume up with the buttons on the side, then tap Hear it again." : /Android/.test(navigator.userAgent) ? "Turn up the media volume (press a volume button and drag the media slider), then tap Hear it again." : "Turn the volume up, then tap Hear it again."}</p>`);
+        row.insertAdjacentHTML("afterend", `<p class="small sayhint">No sound? ${esc(quietHint())}</p>`);
       }, 2500);
       break;
     }
@@ -5051,6 +5098,7 @@ document.addEventListener("input", (e) => {
   const s = state.settings, kid = K();
   if (f === "pk-q") { pk.q = el.value; renderPkGrid(); return; }
   if (f === "autobk") { lsSet(LS + "-autobk", el.checked ? "1" : null); renderParent(); return; }
+  if (f === "wz-bk-file") { const file = el.files && el.files[0]; if (file) file.text().then(wzRestore); return; }
   if (f === "bk-file") {
     // a chosen backup file goes into the box and asks before replacing anything, as a pasted one does
     const file = el.files && el.files[0];

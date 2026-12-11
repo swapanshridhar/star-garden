@@ -21,6 +21,18 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.14 (10 December 2026)
+
+- **Restore a backup on a new phone or tablet, straight from the start.** The set-up guide's first page now has
+  **Restore from a backup**: pick the file you saved, and the children, stars and settings all come back.
+- No need to set it up again first and then find the backup in the Grown-up corner.
+- A file that isn't a Star Garden backup is turned away, and nothing changes.
+- **A clearer answer when nothing is read aloud.** When an Android tablet's speech app updates itself, the browser
+  can lose its voice until it's closed fully. "Hear it" now says so, and how to add a voice if there's none.
+- Android tablets showing websites as on a computer get the Android steps too.
+- When the device doesn't say which voice it has, Star Garden now asks it for English by name, and the privacy notes
+  no longer claim a voice they can't see.
+
 ## 1.3.13 (7 December 2026)
 
 - The Grown-ups button's lock and word sit in the middle of the button. They were pushed up to the top, with

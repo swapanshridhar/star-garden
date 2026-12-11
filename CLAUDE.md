@@ -26,9 +26,14 @@ in the same shape as what is here.
   push and every release, check the README's screenshots and captions against what changed, and retake any that
   now look different (same demo family, 1180×820 at 2×, saved 1400 wide).
 - Before every release, check everything a family sees about the app against what changed, and update it first;
-  only then release: the README's words, its screenshots, the two videos in `docs/demo/` (the 1-minute set-up and
-  the 3-minute demo) with their cover pictures (`docs/screenshots/*-video.png`), and `docs/install.md`. A change
+  only then release: the README's words, its screenshots, the two videos (the 1-minute set-up and the 3-minute
+  demo) with their cover pictures (`docs/screenshots/*-video.png`), and `docs/install.md`. A change
   to the videos or the README alone needs no release: pushing it updates the GitHub page.
+- Keep the repository small to download. The videos and their captions live in a separate repository,
+  `star-garden-media`, served at https://swapanshridhar.github.io/star-garden-media/ (the front page plays them from
+  there); it keeps only the newest copy, so its history is replaced when they're re-recorded. Never commit a video
+  here (`docs/demo/*.mp4` is ignored). Retake only the screenshots that changed. Reels, launch images and posting
+  drafts go in `marketing/`, which git ignores: they are never part of the public repository.
 
 ## Versions and updates
 
@@ -180,6 +185,7 @@ Search `src/app.html` for these:
 - Backups for a screen saving on its own: `backupNudge()` at the top of the Grown-up corner when `backupDue()`
   (14 days, or 7 with the per-screen *weekly* tick, `LS-autobk`; the date is `LS-backup-at`). `saveBackup()` uses the
   share sheet on touch screens, else a download. **Restore from a backup file** fills the box and asks first.
+  On an empty screen the set-up guide's first page offers **Restore from a backup** (`wzRestore()`): nothing to replace, so it doesn't ask.
 - `startOverHtml()` (Saving and backup) erases one screen saving on its own and reopens the set-up guide, like
   "Start fresh" for an empty server. On a shared Sheet or home server it only explains, since it would erase every screen.
 - `homeFirst()`: on an iPad or iPhone not yet on the Home Screen, the guide's first screen is the adding itself

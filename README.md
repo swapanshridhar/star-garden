@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <i>Designed from 26 published sources on young children, rewards and screens, including the<br>
+  <i>Designed from 30 published sources on young children, rewards, screens and early reading, including the<br>
   American Academy of Pediatrics, the World Health Organization and decades of child-development research.</i>
 </p>
 
@@ -235,8 +235,9 @@ That page shows three steps for the device and browser you're on:
 It gets its own icon, opens full screen like an app, and works without the internet. The set-up guide starts by
 itself. Everything is kept on that screen: no account, and the children's data isn't sent anywhere. Every two weeks (or
 weekly, if you choose) the Grown-up corner offers a one-tap backup to Files, Drive or a message to yourself, and
-**Restore from a backup file** brings it back on any screen. Set up by mistake, or want a clean slate after trying it out? Grown-up corner →
-Saving and backup → **Start over on this screen**.
+**Restore from a backup** brings it back on any screen (on a new phone or tablet, it's on the set-up guide's
+first page). Set up by mistake, or want a clean slate after trying it out? Grown-up corner → Saving and backup →
+**Start over on this screen**.
 
 ### 2. Add your phones: a Google Sheet
 
@@ -265,7 +266,7 @@ Desktop): the data stays in your house, it works when the internet is down, and 
 1. **Start it** on that computer:
 
    ```bash
-   git clone https://github.com/swapanshridhar/star-garden.git
+   git clone --depth 1 https://github.com/swapanshridhar/star-garden.git
    cd star-garden
    docker compose up -d --build
    ```
@@ -322,8 +323,8 @@ Star Garden needs.
 
 | | |
 |---|---|
-| ![Set-up guide: welcome](docs/screenshots/setup-welcome.png) | ![Set-up guide: what this screen connects to, with a choice of weather and of an on-device or online voice](docs/screenshots/setup-privacy.png) |
-| **Welcome:** what Star Garden is, and that its data stays on the device. | **Privacy:** three levels, the town if the weather is on, and which English. |
+| ![Set-up guide: welcome, with Restore from a backup for a family moving to a new screen](docs/screenshots/setup-welcome.png) | ![Set-up guide: what this screen connects to, with a choice of weather and of an on-device or online voice](docs/screenshots/setup-privacy.png) |
+| **Welcome:** what Star Garden is, that its data stays on the device, and **Restore from a backup** for a new phone. | **Privacy:** three levels, the town if the weather is on, and which English. |
 | ![Set-up guide: children](docs/screenshots/setup-children.png) | ![Set-up guide: jobs for each child](docs/screenshots/setup-jobs.png) |
 | **Children:** a tab for each child, with + Add a child. | **Jobs:** suggestions for each child's age; nothing here is final. |
 | ![Set-up guide: rewards and their star prices](docs/screenshots/setup-rewards.png) | ![Set-up guide: school days, times and wall tablet](docs/screenshots/setup-week.png) |

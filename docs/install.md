@@ -41,7 +41,9 @@ so keep a backup somewhere else:
   backup), the top of the Grown-up corner offers **Save a backup now**. On a phone or tablet it opens the share
   sheet: choose *Save to Files*, Drive, or send it to yourself. Browsers don't let a page save files on its own,
   so it's one tap each time.
-- **To restore**, on this screen or a new one: Saving and backup → **Restore from a backup file**, then pick the
+- **To restore on a new or reset phone or tablet:** the set-up guide's first page has **Restore from a backup**.
+  Pick the file and everything comes back. A backup sent by email needs saving to Files or Drive first.
+- **To restore on a screen already in use:** Saving and backup → **Restore from a backup file**, then pick the
   file. It asks before replacing anything.
 - A phone that's lost or reset, a deleted Home Screen icon, or cleared browsing data takes the screen's copy with
   it, so the backup is what brings the stars back.
@@ -116,7 +118,7 @@ own address on every screen; it saves there by itself, with nothing to type.
 On any always-on computer with Docker (a NAS, a mini PC, a Raspberry Pi, a Linux server):
 
 ```bash
-git clone https://github.com/swapanshridhar/star-garden.git
+git clone --depth 1 https://github.com/swapanshridhar/star-garden.git
 cd star-garden
 docker compose up -d --build
 ```

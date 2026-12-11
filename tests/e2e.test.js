@@ -906,6 +906,58 @@ test("backups: a reminder after two weeks, one tap saves, and a file restores", 
   await page.close();
 });
 
+test("a new phone brings the family back from a backup on the set-up guide's first page", { skip }, async () => {
+  const old = await freshApp(SIZES.tablet);
+  await old.eval(SET_UP);
+  const backup = await old.eval(`K().days[shiftKey(todayKey(), -1)] = { done: { [allTasks()[0].id]: true }, got: {} }; save(); return JSON.stringify(state)`);
+  await old.close();
+  const page = await freshApp(SIZES.phone);
+  assert.ok(await page.exists("#welcome"), "the guide opens by itself");
+  assert.match(await page.text("#wzBody .wzrestore"), /Used Star Garden before\?/);
+  const pick = (text, name) => page.eval(`const input = $("#wzBkFile"), dt = new DataTransfer();
+    dt.items.add(new File([${JSON.stringify(text)}], ${JSON.stringify(name)})); input.files = dt.files;
+    input.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((r) => setTimeout(r, 400)); return 1`);
+  // the wrong file says so, and changes nothing
+  await pick("just some notes", "notes.txt");
+  assert.match(await page.text("#wzBody .warnnote"), /isn't a Star Garden backup/);
+  assert.equal(await page.eval(`return state.kids[0].name`), "Little Star");
+  await page.eval(`__said.length = 0; return 1`);
+  await pick(backup, "star-garden-backup-2026-12-10.json");
+  await page.waitFor(`$("#welcome").hidden`);
+  const r = await page.eval(`return { name: state.kids[0].name, days: Object.keys(K().days).length, setup: state.settings.setup }`);
+  assert.equal(r.name, "Maya");
+  assert.ok(r.days >= 1, "the history comes back");
+  assert.equal(r.setup, true, "the guide doesn't open again");
+  assert.match(await page.text("body"), /Maya/);
+  assert.ok((await page.eval(`return __said`)).some((x) => /Welcome back, Maya/.test(x)), "it says who's back");
+  await page.close();
+});
+
+test("a wall tablet with no reading-aloud voice says so, and Hear it says where to add one on Android", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  // Chrome's "Desktop site" on an Android tablet: it calls itself Linux, lists no voice, and the speech fails
+  const r = await page.eval(`Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
+    Object.defineProperty(navigator, "maxTouchPoints", { get: () => 5 });
+    window.__lang = []; speechSynthesis.getVoices = () => []; voicePick = undefined;
+    speechSynthesis.speak = (u) => { __said.push(u.text); __lang.push(u.lang); setTimeout(() => u.onerror && u.onerror({ error: "language-unavailable" }), 0); };
+    renderParent(); open("parent");
+    $('#pBody .pcard [data-act="priv-open"]').click(); await new Promise((r) => setTimeout(r, 100));
+    const card = $("#pBody .pcard").textContent, detail = $('#pBody [data-fold="privacy"]').textContent;
+    $('#pBody [data-act="say-name"]').click(); await new Promise((r) => setTimeout(r, 2800));
+    return { card, detail, hint: $("#pBody .sayhint") && $("#pBody .sayhint").textContent, lang: __lang[0], said: __said.slice(-1)[0] }`);
+  assert.doesNotMatch(r.card, /Made on this device/, "no claim about a voice it can't see");
+  assert.match(r.card, /hasn't said which/);
+  assert.match(r.detail, /hasn't listed its voices/);
+  assert.match(r.said, /Hi Maya/, "it still tries");
+  assert.equal(r.lang, "en-US", "with no voice listed, it asks the device for English by name");
+  assert.match(r.hint, /voice didn't answer/);
+  assert.match(r.hint, /swipe both away/, "a fresh start first: what brings back a voice lost in a speech-app update");
+  assert.match(r.hint, /Text-to-speech output/, "the Android steps, though the browser says it's Linux");
+  assert.match(r.hint, /Install voice data/);
+  await page.close();
+});
+
 test("start over erases this screen and opens the set-up guide again", { skip }, async () => {
   const page = await freshApp(SIZES.tablet);
   await page.eval(SET_UP);

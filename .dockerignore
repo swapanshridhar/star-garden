@@ -3,5 +3,5 @@ dist
 **/__pycache__
 .git
 # videos and the docs site are not part of the app image
-short-form
+marketing
 docs
