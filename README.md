@@ -219,8 +219,9 @@ That page shows three steps for the device and browser you're on:
 2. **Put it on the home screen**, before setting anything up:
    - **iPad or iPhone:** Share → **Add to Home Screen** (under *View More* on iOS 26) → **Add**. In Safari, Share may be inside •••; in Chrome
      it's at the top right (or in its ••• menu). (The icon keeps its own copy, apart from the browser's, so set it up from the icon.)
-   - **Android:** tap **Install** when Star Garden offers it, or ⋮ → **Add to Home screen**. In Samsung
-     Internet: ☰ → **Add page to** → **Home screen**.
+   - **Android:** tap **Install** when Star Garden offers it, or ⋮ → **Add to Home screen**. In Firefox:
+     ⋮ → **More** → **Add to Home screen**. In Samsung Internet: ⋮ (☰ on older versions) → **Add page to** →
+     **Home screen**.
    - **Laptop:** **Install** in Chrome or Edge, or **File → Add to Dock** in Safari on a Mac. Or just keep it
      in a tab.
 3. **Open it from the new icon.** The set-up guide starts by itself: your child's name and age, then the jobs.

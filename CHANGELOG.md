@@ -36,6 +36,11 @@ misses nothing.
   longer look switched off after dark.
 - On a phone, the set-up guide's first page has two buttons at the bottom instead of three, leaving room to see
   **Restore from a backup**.
+- **Installing on Android says it's done.** After you accept the browser's install, the welcome page says it's
+  installed, instead of still showing how to install it.
+- In Firefox on Android, the welcome page and the start page say where Firefox keeps it: ⋮, then **More**, then
+  **Add to Home screen**.
+- Samsung Internet's steps name the menu it has now, ⋮ at the bottom right (☰ on older versions).
 
 ## 1.3.13 (7 December 2026)
 

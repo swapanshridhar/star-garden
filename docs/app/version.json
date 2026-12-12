@@ -12,7 +12,10 @@
     "Android tablets showing websites as on a computer get the Android steps too.",
     "When the device doesn't say which voice it has, Star Garden now asks it for English by name, and the privacy notes no longer claim a voice they can't see.",
     "Calm evenings dim only the children's screen. The set-up guide and the Grown-up corner stay bright, so they no longer look switched off after dark.",
-    "On a phone, the set-up guide's first page has two buttons at the bottom instead of three, leaving room to see Restore from a backup."
+    "On a phone, the set-up guide's first page has two buttons at the bottom instead of three, leaving room to see Restore from a backup.",
+    "Installing on Android says it's done. After you accept the browser's install, the welcome page says it's installed, instead of still showing how to install it.",
+    "In Firefox on Android, the welcome page and the start page say where Firefox keeps it: ⋮, then More, then Add to Home screen.",
+    "Samsung Internet's steps name the menu it has now, ⋮ at the bottom right (☰ on older versions)."
    ]
   },
   {

@@ -27,8 +27,8 @@ same link.
   this first: on Apple devices the Home Screen copy keeps its own data, apart from the browser's, so anything set
   up in the browser stays behind. The set-up guide says so too.
 - **Android (Chrome):** tap **Install** when Star Garden offers it, or ⋮ menu → **Add to Home screen** (or
-  *Install app*). **Samsung Internet:** the install icon in the address bar, or ☰ → **Add page to** → **Home
-  screen**. Grown-up corner → Screen and sound also has an **Install** button.
+  *Install app*). **Firefox:** ⋮ → **More** → **Add to Home screen**. **Samsung Internet:** the install icon in
+  the address bar, or ⋮ at the bottom right (☰ on older versions) → **Add page to** → **Home screen**. Grown-up corner → Screen and sound also has an **Install** button.
 - **Laptop or computer:** **Install** in Chrome or Edge (or the install icon at the end of the address bar), or
   **File → Add to Dock** in Safari on a Mac (do this before setting up, for the same reason as on an iPad).
   Firefox can't install it; it works the same in a tab.

@@ -86,7 +86,8 @@
     <li data-n="2"><h2>Install it</h2>
       <div class="ways">
         <p data-b="chrome"><b>In Chrome:</b> tap <b>Install</b> when Star Garden offers it. Don't see it? Tap <span class="key">⋮</span> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</p>
-        <p data-b="samsung"><b>In Samsung Internet:</b> tap <b>Install</b> when Star Garden offers it, or the install icon <span class="key">⬇</span> in the address bar. Don't see either? Tap <span class="key">☰</span> at the bottom right, then <b>Add page to</b>, then <b>Home screen</b>.</p>
+        <p data-b="samsung"><b>In Samsung Internet:</b> tap <b>Install</b> when Star Garden offers it, or the install icon in the address bar. Don't see either? Tap <span class="key">⋮</span> at the bottom right (<span class="key">☰</span> on older versions), then <b>Add page to</b>, then <b>Home screen</b>.</p>
+        <p data-b="firefox"><b>In Firefox:</b> tap <span class="key">⋮</span>, then <b>More</b>, then <b>Add to Home screen</b>.</p>
         <p data-b="other"><b>In another browser:</b> look in its menu for <b>Install</b> or <b>Add to Home screen</b>. Can't find it? Open the link in Chrome instead.</p>
       </div></li>
     <li data-n="3"><h2>Open it from the new icon</h2><p>Find the <b>Star Garden</b> icon on the home screen and open it. Set it up: your child's name and age, then pick the jobs. The suggestions are ready to use, and you can change anything later in the Grown-up corner.</p></li>
@@ -123,7 +124,7 @@
   // Which browser this is, so the steps can name its own buttons. iPhone browsers all say "Safari" in their name,
   // so the others are told apart by their own marks (CriOS is Chrome).
   const browser = apple ? (/CriOS/.test(ua) ? "chrome" : /FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|YaBrowser|Brave/.test(ua) ? "other" : "safari")
-    : android ? (/SamsungBrowser/.test(ua) ? "samsung" : /Firefox|EdgA|OPR\/|DuckDuckGo|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|; wv\)/.test(ua) ? "other" : /Chrome\//.test(ua) ? "chrome" : "other")
+    : android ? (/SamsungBrowser/.test(ua) ? "samsung" : /Firefox\//.test(ua) ? "firefox" : /EdgA|OPR\/|DuckDuckGo|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|; wv\)/.test(ua) ? "other" : /Chrome\//.test(ua) ? "chrome" : "other")
     : computer ? (/Edg\//.test(ua) ? "edge" : /Firefox\//.test(ua) ? "firefox" : /Chrome\//.test(ua) ? "chrome" : /Safari\//.test(ua) && /Macintosh/.test(ua) ? "safari" : "chrome")
     : null;
   // Show just this browser's steps, the others a tap away. On a phone or tablet viewing the computer steps (or the

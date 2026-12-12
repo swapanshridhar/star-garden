@@ -14,6 +14,7 @@ const { launch, serveFolder, findChrome, sleep } = require("./lib/browser");
 const ROOT = path.join(__dirname, "..");
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+const FIREFOX_ANDROID = "Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0";
 const SIZES = { tablet: { width: 1180, height: 820 }, portrait: { width: 820, height: 1180 }, phone: { width: 375, height: 812, mobile: true } };
 
 const skip = !findChrome() ? "no Chrome or Chromium found (set CHROME_BIN)" : !fs.existsSync(path.join(ROOT, "docs/app/index.html")) ? "run python3 build.py first" : false;
@@ -84,6 +85,25 @@ test("first run on Android: no Home Screen screen first; the welcome says how to
   assert.doesNotMatch(text, /First, add Star Garden/);
   assert.match(text, /Welcome to Star Garden/);
   assert.match(text, /home screen/i);
+  await page.close();
+});
+
+test("first run in Firefox on Android: the welcome says where Firefox keeps Add to Home screen", { skip }, async () => {
+  const page = await freshApp({ ...SIZES.phone, userAgent: FIREFOX_ANDROID });
+  assert.match(await page.text("#wzBody"), /Tap ⋮, then More, then Add to Home screen/);
+  await page.close();
+});
+
+test("on Android, after the parent accepts Chrome's install, the welcome says it's installed, not how to install", { skip }, async () => {
+  const page = await freshApp({ ...SIZES.phone, userAgent: ANDROID });
+  // Chrome's install offer, as the browser sends it; the parent says yes
+  await page.eval(`const e = new Event("beforeinstallprompt", { cancelable: true }); e.prompt = () => {}; e.userChoice = Promise.resolve({ outcome: "accepted" }); dispatchEvent(e); return 1`);
+  assert.match(await page.text("#wzBody"), /Install Star Garden on this screen/);
+  await page.eval(`$('#wzBody [data-act=install]').click(); await new Promise((r) => setTimeout(r, 200)); return 1`);
+  const text = await page.text("#wzBody");
+  assert.match(text, /Installed/);
+  assert.match(text, /same copy/);
+  assert.doesNotMatch(text, /Put it on your home screen|Install Star Garden on this screen|⋮/, "no second way to install");
   await page.close();
 });
 
@@ -1116,7 +1136,7 @@ test("after a home server is updated, an open screen reloads itself once nobody'
 // ---------- the start page ----------
 
 test("the /start page shows the steps for the visitor's device", { skip }, async () => {
-  for (const [ua, os, words] of [[IPHONE, "apple", /View More/], [ANDROID, "android", /Install/], [null, "computer", /Install/]]) {
+  for (const [ua, os, words] of [[IPHONE, "apple", /View More/], [ANDROID, "android", /Install/], [FIREFOX_ANDROID, "android", /In Firefox:.*More.*Add to Home screen/], [null, "computer", /Install/]]) {
     const page = await browser.newPage(ua ? { ...SIZES.phone, userAgent: ua } : SIZES.tablet);
     await page.goto(site.url + "/start/", "true");
     const shown = await page.eval(`return [...document.querySelectorAll("ol[data-os]")].filter((o) => !o.hidden).map((o) => o.dataset.os)`);
