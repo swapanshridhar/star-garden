@@ -21,7 +21,7 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
-## 1.3.14 (10 December 2026)
+## 1.3.14 (12 December 2026)
 
 - **Restore a backup on a new phone or tablet, straight from the start.** The set-up guide's first page now has
   **Restore from a backup**: pick the file you saved, and the children, stars and settings all come back.
