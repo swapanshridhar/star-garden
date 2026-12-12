@@ -65,16 +65,18 @@ thing, from anywhere. You keep using the copy from step 1; the Sheet only stores
    - **Continue**, then choose your account.
    - "Google hasn't verified this app" is normal: it's your own script, not a published app. Choose
      **Advanced → Go to … (unsafe)**.
-   - It asks only for this one Sheet, and to show its menu and windows. **Allow**.
+   - It asks only for this one Sheet, and to show its menu and windows. Tick both boxes (or **Select all**), then
+     **Continue**. Leave one unticked and saving, or the Connect a screen window, won't work.
 
    It adds three tabs: **State** (the data; don't edit it), **Log** and **Days**.
 4. **Put it online.** Back in Apps Script: **Deploy → New deployment**. Next to *Select type*, click ⚙ →
    **Web app**. Set *Execute as:* **Me** and *Who has access:* **Anyone**, then **Deploy** (allow it again if
    asked). "Anyone" lets your screens reach it without signing in to Google; every request still needs the Sheet's
-   secret token, which only your link has.
-5. **Connect the tablet.** In the Sheet: **Star Garden → Connect a screen**. Open its link on the tablet (send it
-   to yourself, or copy it). Star Garden asks before it connects. If the Sheet is new, the tablet's children and
-   stars move into it.
+   secret token, which only your link has. Then press **Copy** under *Web app URL*: the next step asks for it.
+5. **Connect the tablet.** In the Sheet: **Star Garden → Connect a screen**. The first time, it asks for the web
+   app's address: paste the URL you copied (it's also under Deploy → Manage deployments). Open the link it makes
+   on the tablet (send it to yourself, or copy it). Star Garden asks before it connects. If the Sheet is new, the
+   tablet's children and stars move into it.
 6. **Add the phones.** On the tablet: Grown-up corner → Saving and backup → **Add another screen**. Scan the QR
    code with each phone's camera, open it, and install it there too.
 
@@ -174,8 +176,8 @@ It prints the address to open on the tablet, such as `http://192.168.1.20:8080` 
 | No **Install** button | iPad and iPhone: Share → Add to Home Screen, under View More on iOS 26 (Safari, Chrome and other browsers since iOS 16.4). Android: Chrome's ⋮ menu → Install app. A home server's `http://` address can't be installed: see [HTTPS at home](#https-at-home). |
 | Set up by mistake, or want a clean slate after trying it | Grown-up corner → Saving and backup → **Start over on this screen** (download a backup first if you might want anything back). It erases that screen's children, jobs and stars, then the set-up guide starts again. On an iPad or iPhone, deleting the Home Screen icon also erases its copy; and something set up in the browser instead of from the icon is a separate copy, cleared from Settings → Apps → Safari → Advanced → Website Data. To just change a name, job or reward, use **Open the set-up guide** instead. |
 | No **Star Garden** menu in the Sheet | Reload the Sheet and wait a few seconds. Still nothing? Check that `Code.gs` was saved in Extensions → Apps Script. |
-| "Deploy it first" after Connect a screen | Do step 4 (Deploy → New deployment → Web app), then choose Connect a screen again. |
-| "Couldn't reach that address" | The deployment's *Who has access* must be **Anyone**. Pasting the address by hand? Use the one ending in `/exec` from Deploy → Manage deployments, not the editor's address. |
+| "That isn't the web app's address" after Connect a screen | Paste the address from Deploy → Manage deployments → Web app URL (it ends in `/exec`), not the Sheet's own address. No web app yet? Do step 4 first. |
+| "Couldn't reach that address" | The deployment's *Who has access* must be **Anyone**. Then in the Sheet choose **Star Garden → Change the web app address** and paste the one ending in `/exec` from Deploy → Manage deployments, not the editor's address; it makes a new link. |
 | "The token was refused" | The link came from another Sheet, or a different copy of the script. Choose Star Garden → Connect a screen in this Sheet and use its link. |
 | A phone shows an empty Star Garden | It isn't connected yet. Scan the QR code from the tablet (Grown-up corner → Saving and backup), rather than opening the plain address. |
 | The hosted page can't reach a home server | A page on `https://` isn't allowed to reach a plain `http://` address. Open the home server's own address on that screen instead. |

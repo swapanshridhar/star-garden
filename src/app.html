@@ -3903,7 +3903,7 @@ async function connectSheet(url = ($("#pUrl")?.value || "").trim(), token = ($("
     redraw();
     return true;
   } catch (e) {
-    notice = e && e.error === "bad_token" ? "The token was refused. Copy it again from the Sheet's Star Garden menu, or from the home server's data/token.txt." : "Couldn't reach that address. For a Sheet, use the web app URL from Deploy → Manage deployments (access: Anyone). For a home server, check it's running and on the same Wi-Fi.";
+    notice = e && e.error === "bad_token" ? "The token was refused. Copy it again from the Sheet's Star Garden menu, or from the home server's data/token.txt." : "Couldn't reach that address. For a Sheet: in the Sheet, choose Star Garden → Change the web app address, and paste the web app URL from Deploy → Manage deployments (access: Anyone). For a home server, check it's running and on the same Wi-Fi.";
     store.kind = "device"; lsSet(LS + "-sheet-url", null); lsSet(LS + "-sheet-token", null); setSync("device");
     redraw();
     return false;

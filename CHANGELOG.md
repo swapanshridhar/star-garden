@@ -41,6 +41,12 @@ misses nothing.
 - In Firefox on Android, the welcome page and the start page say where Firefox keeps it: ⋮, then **More**, then
   **Add to Home screen**.
 - Samsung Internet's steps name the menu it has now, ⋮ at the bottom right (☰ on older versions).
+- **The Google Sheet's Connect a screen link works.** Google could give the Sheet's script an address that
+  doesn't open, so the link never connected. Now **Connect a screen** asks once for the web app address (the one
+  Google shows with a Copy button when you deploy) and uses that.
+- A Sheet set up before keeps working as it is. Only a new Sheet needs the newer `Code.gs`.
+- If a link can't reach its Sheet, Star Garden now says to use **Star Garden → Change the web app address**.
+- The install guide's permission step now says to tick both boxes, as Google asks today.
 
 ## 1.3.13 (7 December 2026)
 

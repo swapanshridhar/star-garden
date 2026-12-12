@@ -12,6 +12,8 @@ const SRC = fs.readFileSync(path.join(__dirname, "..", "apps-script", "Code.gs")
 // a pretend Sheet: each tab is an array of rows; enough of each Google service for Code.gs
 function fakeGoogle() {
   const sheets = {}, props = {}, deletedColumns = [];
+  // the Sheet's menus and windows: answers queued for each prompt, and what was shown
+  const ui = { answers: [], prompts: [], alerts: [], dialogs: [] };
   const tab = (name) => {
     const rows = sheets[name];
     const range = (r, c, nr, nc) => ({
@@ -27,16 +29,22 @@ function fakeGoogle() {
     };
   };
   const services = {
-    SpreadsheetApp: { getActive: () => ({ getSheetByName: (n) => (sheets[n] ? tab(n) : null), insertSheet: (n) => { sheets[n] = []; return tab(n); }, getUrl: () => "https://docs.google.com/spreadsheets/d/demo" }) },
+    SpreadsheetApp: { getUi: () => ({
+      ButtonSet: { OK: "ok", OK_CANCEL: "ok_cancel" }, Button: { OK: "OK", CANCEL: "CANCEL" },
+      prompt: (title, text) => { ui.prompts.push(title + ": " + text); const a = ui.answers.shift(); return { getSelectedButton: () => (a == null ? "CANCEL" : "OK"), getResponseText: () => a || "" }; },
+      alert: (title, text) => ui.alerts.push(title + ": " + text),
+      showModalDialog: (html, title) => ui.dialogs.push(html.html),
+    }), getActive: () => ({ getSheetByName: (n) => (sheets[n] ? tab(n) : null), insertSheet: (n) => { sheets[n] = []; return tab(n); }, getUrl: () => "https://docs.google.com/spreadsheets/d/demo" }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => (props[k] = v) }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => "owner@example.com" }), getActiveUser: () => ({ getEmail: () => "owner@example.com" }) },
-    Utilities: { getUuid: () => "1234-5678-9abc" },
+    Utilities: { getUuid: () => "1234-5678-9abc", base64EncodeWebSafe: (t) => Buffer.from(t).toString("base64").replace(/\+/g, "-").replace(/\//g, "_") },
+    HtmlService: { createHtmlOutput: (html) => ({ html, setWidth() { return this; }, setHeight() { return this; } }) },
     ContentService: { createTextOutput: (t) => ({ setMimeType() { return t; } }), MimeType: { JSON: "json" } },
     ScriptApp: { getService: () => ({ getUrl: () => "https://script.google.com/macros/s/demo/exec" }) },
   };
-  const code = new Function(...Object.keys(services), SRC + "; return { sg_load, sg_save, doPost, token_, SCRIPT_VERSION };")(...Object.values(services));
-  return { code, sheets, deletedColumns };
+  const code = new Function(...Object.keys(services), SRC + "; return { sg_load, sg_save, doPost, token_, connectScreen, changeAppUrl, sg_appUrl, SCRIPT_VERSION };")(...Object.values(services));
+  return { code, sheets, deletedColumns, ui, props };
 }
 const post = (code, body) => JSON.parse(code.doPost({ postData: { contents: JSON.stringify(body) } }));
 
@@ -107,4 +115,43 @@ test("new tabs keep only the columns they use (the cell limit counts empty ones)
   code.sg_save(JSON.stringify({ updated: 1 }), JSON.stringify(log), "[]", 0, false);
   const kept = Object.fromEntries(deletedColumns.map(([name, at]) => [name, at - 1]));
   assert.deepEqual(kept, { State: 2, Log: 8, Days: 9 });
+});
+
+// the address inside the link Connect a screen shows
+const linkTo = (html) => JSON.parse(Buffer.from(html.match(/#connect=([\w-]+)/)[1], "base64url").toString()).u;
+const WEB_APP = "https://script.google.com/macros/s/AKfyc-the-real-one_123/exec";
+
+test("Connect a screen asks once for the web app's address and links to it, not to Google's own guess", () => {
+  const { code, ui } = fakeGoogle();
+  ui.answers.push("  " + WEB_APP + " ");
+  code.connectScreen();
+  assert.match(ui.prompts[0], /Deploy → Manage deployments/);
+  assert.equal(linkTo(ui.dialogs[0]), WEB_APP, "the pasted address, not ScriptApp's demo one");
+  assert.match(ui.dialogs[0], /Change the web app address/, "says what to do if the link doesn't connect");
+  code.connectScreen();
+  assert.equal(ui.prompts.length, 1, "asked only the first time");
+  assert.equal(linkTo(ui.dialogs[1]), WEB_APP);
+  assert.equal(code.sg_appUrl(), WEB_APP, "the QR code on the Sheet's own page uses it too");
+});
+
+test("Connect a screen turns away the Sheet's own address, and Cancel shows nothing", () => {
+  const { code, ui, props } = fakeGoogle();
+  ui.answers.push("https://docs.google.com/spreadsheets/d/demo/edit");
+  code.connectScreen();
+  assert.match(ui.alerts[0], /isn't the web app's address/);
+  assert.equal(ui.dialogs.length, 0); assert.equal(props.APP_URL, undefined);
+  code.connectScreen(); // Cancel
+  assert.equal(ui.dialogs.length, 0);
+  ui.answers.push("https://script.google.com/a/macros/school.org/s/AKfyc_x/exec"); // a Workspace account's form
+  code.connectScreen();
+  assert.equal(ui.dialogs.length, 1);
+});
+
+test("Change the web app address replaces the kept one and shows a new link", () => {
+  const { code, ui } = fakeGoogle();
+  ui.answers.push(WEB_APP); code.connectScreen();
+  const next = WEB_APP.replace("the-real-one", "redeployed");
+  ui.answers.push(next); code.changeAppUrl();
+  assert.equal(linkTo(ui.dialogs[1]), next);
+  assert.equal(code.sg_appUrl(), next);
 });

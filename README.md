@@ -250,10 +250,11 @@ Google Sheet in your own Drive; Star Garden itself stays the copy you opened in 
 
 1. Make a new Google Sheet ([sheets.new](https://sheets.new)) and choose **Extensions → Apps Script**.
 2. Replace what's there with [`apps-script/Code.gs`](apps-script/Code.gs) (copy it all), and save.
-3. Back in the Sheet, reload it, then choose **Star Garden → Set up this Sheet**, and allow it.
+3. Back in the Sheet, reload it, then choose **Star Garden → Set up this Sheet**, and allow it (tick both boxes).
 4. In Apps Script: **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*.
-5. In the Sheet: **Star Garden → Connect a screen**, and open its link on the tablet. The tablet's children and
-   stars move into the Sheet.
+   Copy the **Web app URL** it shows.
+5. In the Sheet: **Star Garden → Connect a screen**, paste that address (only the first time), and open the link
+   it makes on the tablet. The tablet's children and stars move into the Sheet.
 6. On each phone: Grown-up corner → Saving and backup, and scan the **Add another screen** QR code.
 
 The Sheet's **Log** and **Days** tabs show every tick in plain rows. The [install guide](docs/install.md#2-add-your-phones-a-google-sheet)

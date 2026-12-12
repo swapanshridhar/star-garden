@@ -30,6 +30,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu("Star Garden")
     .addItem("Set up this Sheet", "setup")
     .addItem("Connect a screen", "connectScreen")
+    .addItem("Change the web app address", "changeAppUrl")
     .addItem("Show connection token", "showToken")
     .addToUi();
 }
@@ -39,8 +40,8 @@ function setup() {
   token_();
   const ui = SpreadsheetApp.getUi();
   ui.alert("Star Garden is set up",
-    "Next: Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.\n\n" +
-    "Then choose Star Garden → Connect a screen, and open its link on the tablet.", ui.ButtonSet.OK);
+    "Next: Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the Web app URL it shows.\n\n" +
+    "Then choose Star Garden → Connect a screen, paste that address, and open its link on the tablet.", ui.ButtonSet.OK);
 }
 
 function showToken() {
@@ -51,16 +52,38 @@ function showToken() {
     ui.ButtonSet.OK);
 }
 
+/* The web app's address comes from the person who deployed it, asked once and kept. Google's own answer
+   (ScriptApp.getService().getUrl()) can name a deployment that doesn't open, which made links that never
+   connected; checking it from here would need one more permission (reaching outside services). */
+const WEBAPP = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/|macros\/)s\/[\w-]+\/exec$/;
+function appUrl_() {
+  return PropertiesService.getScriptProperties().getProperty("APP_URL") || "";
+}
+function askAppUrl_(ui, title) {
+  const r = ui.prompt(title,
+    "In Apps Script, choose Deploy → Manage deployments, pick the web app, and press Copy under Web app URL. " +
+    "Paste it here: it starts with https://script.google.com/ and ends with /exec.\n\n" +
+    "No web app yet? Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.", ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return "";
+  const url = r.getResponseText().trim();
+  if (!WEBAPP.test(url)) {
+    ui.alert("That isn't the web app's address",
+      "It starts with https://script.google.com/ and ends with /exec. Copy it from Deploy → Manage deployments " +
+      "(not the Sheet's own address), then choose Star Garden → Connect a screen again.", ui.ButtonSet.OK);
+    return "";
+  }
+  PropertiesService.getScriptProperties().setProperty("APP_URL", url);
+  return url;
+}
+function changeAppUrl() {
+  if (askAppUrl_(SpreadsheetApp.getUi(), "Change the web app address")) connectScreen();
+}
+
 /* A link that opens Star Garden and connects it to this Sheet: the web app address and the token, packed the
    way the app's own "Add another screen" QR code packs them. The app always asks before connecting. */
 function connectScreen() {
-  const ui = SpreadsheetApp.getUi(), url = ScriptApp.getService().getUrl() || "";
-  if (!/\/exec$/.test(url)) {
-    ui.alert("Deploy it first",
-      "Choose Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. " +
-      "Then choose Star Garden → Connect a screen again.", ui.ButtonSet.OK);
-    return;
-  }
+  const ui = SpreadsheetApp.getUi(), url = appUrl_() || askAppUrl_(ui, "Paste the web app address");
+  if (!url) return;
   const packed = Utilities.base64EncodeWebSafe(JSON.stringify({ u: url, t: token_() })).replace(/=+$/, "");
   const link = APP + "#connect=" + packed, safe = link.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const html = '<div style="font:15px/1.45 sans-serif;color:#26314A">' +
@@ -69,8 +92,9 @@ function connectScreen() {
     '<p>On the tablet or a phone, open this link (send it to yourself, or copy it):</p>' +
     '<textarea readonly style="width:100%;height:70px" onclick="this.select()">' + safe + '</textarea>' +
     '<p style="color:#5E6A86">Star Garden asks before it connects. Once one screen is connected, the others can scan ' +
-    'its QR code in Grown-up corner → Saving and backup. The link holds the key to your data: only share it with your family.</p></div>';
-  ui.showModalDialog(HtmlService.createHtmlOutput(html).setWidth(480).setHeight(330), "Connect a screen");
+    'its QR code in Grown-up corner → Saving and backup. The link holds the key to your data: only share it with your family.</p>' +
+    '<p style="color:#5E6A86">Star Garden says it couldn\'t reach the address? Choose Star Garden → Change the web app address.</p></div>';
+  ui.showModalDialog(HtmlService.createHtmlOutput(html).setWidth(480).setHeight(380), "Connect a screen");
 }
 
 function token_() {
@@ -112,7 +136,7 @@ function sg_url() {
 // this web app's own address, shown as a QR code so a phone can open it too
 function sg_appUrl() {
   ownerOnly_();
-  return ScriptApp.getService().getUrl();
+  return appUrl_() || ScriptApp.getService().getUrl();
 }
 
 // answers as JSON text: {ok, updated} or {ok: false, error: "conflict", state}
