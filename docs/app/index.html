@@ -759,7 +759,9 @@ body[data-age="tiny"] .face .e { font-size: 52px; }
 
 /* wall tablet: night screen */
 /* calm evenings: a warm dimming over everything, which never catches a tap */
-body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rgba(40, 24, 8, .2); pointer-events: none; z-index: 200; }
+/* under the sheets (.overlay is 50): the children's screen dims in the evening, but a grown-up's set-up guide and
+   corner stay bright and clear, not greyed as if they were switched off; a sheet's own backdrop dims the page behind */
+body.eveningcalm::after { content: ""; position: fixed; inset: 0; background: rgba(40, 24, 8, .2); pointer-events: none; z-index: 45; }
 .sleep { position: fixed; inset: 0; z-index: 70; background: #141A3A; color: #E9E7FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 .sleep .moon { font-size: 120px; line-height: 1; animation: bob 6s ease-in-out infinite; }
 .sleep h2 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 44px); margin: 0; }
@@ -991,7 +993,6 @@ button.dvjob.fix.on { border-style: solid; }
 .pmore small { color: var(--ink-soft); font-weight: 700; font-size: 13px; }
 .pmorebox { display: flex; flex-direction: column; gap: 16px; }
 .wzways { margin: 4px 0; }
-.wzr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .wzways .wzopt b { font-size: 17px; }
 .wzrestore { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; border: 2px dashed var(--line); }
 .wzrestore > span { flex: 1 1 260px; }
@@ -1000,6 +1001,7 @@ button.dvjob.fix.on { border-style: solid; }
 .wztown { margin-top: 10px; }
 .wznav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; position: sticky; bottom: 0; background: var(--paper); padding: 12px 0 24px; margin-top: auto; border-top: 2px solid var(--line); }
 @media (max-width: 600px) { .wznav .btn.go { font-size: 20px; padding: 12px 18px; } .sheet.welcome h2 { font-size: 26px; } }
+@media (max-width: 420px) { .wznav { flex-wrap: nowrap; } .wznav > * { white-space: nowrap; min-width: 0; } .wznav .pbtn { padding-inline: 10px; } .wznav .btn.go { font-size: 17px; padding: 12px 12px; gap: 6px; } }
 /* the jar card, and printing: #printArea only shows on paper */
 .card.jarcard { background: var(--sun-soft); border-color: var(--sun); border-style: dashed; }
 .jarstars { font-size: 16px; letter-spacing: -2px; line-height: 1.2; max-width: 100%; word-break: break-all; }
@@ -4597,7 +4599,8 @@ function renderWelcome(top) {
     : step === "Children" && !wz.first ? `<button class="pbtn" data-act="wz-close">Close</button>`
     : `<button class="pbtn" data-act="wz-back">← Back</button>`;
   const right = st === 0 && homeFirst() ? ""
-    : st === 0 ? `<span class="wzr"><button class="pbtn" data-act="wz-steps">Step by step</button><button class="btn go" data-act="wz-quick">⚡ Quick start →</button></span>`
+    // Step by step is already one of the two big choices above; on a phone a third button here took a whole row
+    : st === 0 ? `<button class="btn go" data-act="wz-quick">⚡ Quick start →</button>`
     : st === steps.length - 1 ? `<button class="btn go" data-act="wz-done">${wz.first ? "Start Star Garden 🌻" : "Done"}</button>`
     : step === "Saving" ? "" : `<button class="btn go" data-act="wz-next">Next →</button>`;
   const sheet = $("#welcome .sheet"), y = sheet.scrollTop;

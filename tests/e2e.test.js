@@ -60,6 +60,21 @@ test("first run on an iPhone: add it to the Home Screen first, with the steps fo
   assert.match(await page.text("#wzBody"), /Setting it up in the browser/);
   assert.ok(await page.exists('#wzBody [data-act="wz-quick"]'));
   assert.ok(await page.exists('#wzBody [data-act="wz-steps"]'));
+  // the buttons at the foot fit one row on a phone, so the page above them has room to show Restore from a backup
+  const foot = await page.eval(`const nav = $("#wzBody .wznav"), tops = [...nav.children].map((b) => { const r = b.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); });
+    return { buttons: nav.children.length, rows: new Set(tops).size, wide: document.documentElement.scrollWidth > innerWidth,
+      fits: [...nav.children].every((b) => b.scrollWidth <= b.clientWidth + 1) && nav.scrollWidth <= nav.clientWidth + 1 }`);
+  assert.deepEqual(foot, { buttons: 2, rows: 1, wide: false, fits: true }, "Skip for now and Quick start, side by side, each on one line");
+  await page.close();
+});
+
+test("in the evening the children's screen dims, but the set-up guide and Grown-up corner stay bright", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  const r = await page.eval(`document.body.classList.add("eveningcalm");
+    const dim = Number(getComputedStyle(document.body, "::after").zIndex), sheet = Number(getComputedStyle($("#welcome")).zIndex);
+    return { dim, sheet, shown: !$("#welcome").hidden }`);
+  assert.equal(r.shown, true);
+  assert.ok(r.dim > 0 && r.dim < r.sheet, `the dimming (${r.dim}) sits under the guide (${r.sheet}), over the page`);
   await page.close();
 });
 

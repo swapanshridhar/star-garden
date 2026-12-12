@@ -32,6 +32,10 @@ misses nothing.
 - Android tablets showing websites as on a computer get the Android steps too.
 - When the device doesn't say which voice it has, Star Garden now asks it for English by name, and the privacy notes
   no longer claim a voice they can't see.
+- **Calm evenings dim only the children's screen.** The set-up guide and the Grown-up corner stay bright, so they no
+  longer look switched off after dark.
+- On a phone, the set-up guide's first page has two buttons at the bottom instead of three, leaving room to see
+  **Restore from a backup**.
 
 ## 1.3.13 (7 December 2026)
 
