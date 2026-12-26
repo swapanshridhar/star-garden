@@ -177,11 +177,12 @@ Search `src/app.html` for these:
   plainly elsewhere or with reduced motion: used for the set-up guide's steps and closing. Keep `say()` outside it
   (the callback runs after an iPhone's tap permission has passed), and don't use it for a child's taps.
 - The day view (`openDay`, tapping a day in the garden) lets a grown-up, after the sum (`openGate({ fix })`), tick
-  missed jobs on the last `FIX_DAYS` days (`tickPast`): stars and stickers count for that day; a sticker the fixing
+  missed jobs on the last `fixDays()` days (`tickPast`; `state.settings.fixDays`, one of `FIX_CHOICES`: 7, 14, 21
+  or 31, picked in Grown-up corner → Today and missed days; anything else reads as 7): stars and stickers count for that day; a sticker the fixing
   gave goes back if undone (`lateGot`). Older days stay read-only.
 - The garden bar shows one whole week, Monday to Sunday. ◀ ▶ (`week-back`, `week-fwd`) move `gardenBack` up to
-  `GARDEN_WEEKS` (4) weeks back, with the week's dates in the heading (shown on a phone too while looking back);
-  `wallTick()` brings it back to this week after a minute without a tap. Fixing stays `FIX_DAYS`.
+  `gardenWeeks()` weeks back (`GARDEN_WEEKS`, 4, or more so the oldest fixable day shows), with the week's dates in the heading (shown on a phone too while looking back);
+  `wallTick()` brings it back to this week after a minute without a tap. Fixing stays `fixDays()`.
 - Backups for a screen saving on its own: `backupNudge()` at the top of the Grown-up corner when `backupDue()`
   (14 days, or 7 with the per-screen *weekly* tick, `LS-autobk`; the date is `LS-backup-at`). `saveBackup()` uses the
   share sheet on touch screens, else a download. **Restore from a backup file** fills the box and asks first.

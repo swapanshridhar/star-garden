@@ -89,8 +89,8 @@ their own colours, a school morning, printouts and the real star jar.
 **For grown-ups**
 - A step-by-step set-up guide on first run, and again any time.
 - **Forgot to tick it?** Asleep before ticking teeth or the story? Tap the day in the garden and tick what was
-  missed, for the last 7 days (behind the grown-up sum). It counts for that day. On a Monday, **◀** beside the
-  garden shows last week, so Saturday and Sunday are a tap away.
+  missed, for the last week (behind the grown-up sum), or up to a month back if you choose. It counts for that
+  day. On a Monday, **◀** beside the garden shows last week, so Saturday and Sunday are a tap away.
 - **56 ready-made jobs** in 9 groups (getting ready, food, tidying, learning, play, kindness, school days,
   weekends, bedtime), plus your own.
 - **390 pictures** in 12 groups, searchable. A new job gets a picture from its name, or use a photo of your

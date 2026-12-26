@@ -195,6 +195,37 @@ test("the garden bar goes back a week at a time, up to four; last Sunday can be 
   await page.close();
 });
 
+test("how far back missed jobs can be ticked: 1, 2 or 3 weeks, or a month, set in the Grown-up corner; the garden bar reaches it", { skip }, async () => {
+  const page = await freshApp(SIZES.tablet);
+  await page.eval(SET_UP);
+  const r = await page.eval(`const pick = (d) => { pOpen.add("today"); renderParent(); open("parent"); const el = document.querySelector('[data-f="fix-days"]');
+      el.value = String(d); el.dispatchEvent(new Event("input", { bubbles: true })); closeAll(); };
+    const at = (n) => canFix(shiftKey(todayKey(), -n));
+    pOpen.add("today"); renderParent(); open("parent");
+    const opts = [...document.querySelectorAll('[data-f="fix-days"] option')].map((o) => o.textContent); closeAll();
+    const week = { d7: at(7), d8: at(8), stored: state.settings.fixDays };
+    pick(31);
+    const month = { d30: at(30), d31: at(31), d32: at(32), stored: state.settings.fixDays, label: fixLabel() };
+    for (let i = 0; i < 8; i++) $('#garden [data-act="week-back"]').click();
+    const oldest = shiftKey(todayKey(), -31), first = document.querySelector("#garden [data-k]").dataset.k;
+    openDay(oldest, true); const fix = !!document.querySelector('#dvBody [data-act="dv-fix"]'), words = $("#dvBody").textContent; closeAll();
+    gardenBack = 0; pick(14);
+    const two = { d14: at(14), d15: at(15) };
+    // a value no screen offers (from an edited backup) falls back to a week
+    const odd = normalize({ ...state, settings: { ...state.settings, fixDays: 400 } }).settings.fixDays;
+    return { opts, week, month, first, oldest, fix, words, two, odd }`);
+  assert.deepEqual(r.opts, ["1 week back", "2 weeks back", "3 weeks back", "1 month back"]);
+  assert.deepEqual(r.week, { d7: true, d8: false, stored: 7 }, "a week, until a grown-up changes it");
+  assert.deepEqual(r.month, { d30: true, d31: true, d32: false, stored: 31, label: "1 month" });
+  assert.ok(r.first <= r.oldest, `the garden bar reaches back to ${r.oldest} (its first day: ${r.first})`);
+  assert.ok(r.fix, "a day a month ago can be fixed");
+  assert.match(r.words, /up to 1 month back/);
+  assert.deepEqual(r.two, { d14: true, d15: false });
+  assert.equal(r.odd, 7);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test("the Grown-ups button: its lock and word sit in the middle, at every size", { skip }, async () => {
   for (const size of [SIZES.tablet, SIZES.portrait, SIZES.phone, { width: 1920, height: 1080 }]) {
     const page = await freshApp(size);

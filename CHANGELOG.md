@@ -21,6 +21,13 @@ misses nothing.
 - **A Google Sheet's script** only needs updating when the Grown-up corner says it's an older one: paste the new
   `apps-script/Code.gs` and deploy a new version.
 
+## 1.3.15 (25 December 2026)
+
+- **Tick missed jobs up to a month back.** Grown-up corner → **Today and missed days** now chooses how far back
+  **Forgot to tick something?** reaches: 1 week (as before), 2 weeks, 3 weeks or 1 month.
+- With 1 month, **◀** beside the garden goes back far enough to reach that day.
+- A week stays the starting choice, and every screen of the family follows the one picked.
+
 ## 1.3.14 (12 December 2026)
 
 - **Restore a backup on a new phone or tablet, straight from the start.** The set-up guide's first page now has

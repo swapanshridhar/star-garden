@@ -1446,6 +1446,9 @@ const CODE_MINUTES = 5; // stays unlocked this long after the last tick on this 
 // reasons for taking a star back; a grown-up picks one or types their own, and none means nothing happens
 const TAKEBACK_WHY = ["Not listening", "Unkind words", "Hurting someone", "Not sharing", "Not staying in bed", "Breaking a rule"];
 const TAKEBACK_MAX = 2; // a day
+// how far back a grown-up may tick a missed job: [days, words]. Day-by-day ticks are kept 120 days, so a month is safe.
+const FIX_CHOICES = [[7, "1 week"], [14, "2 weeks"], [21, "3 weeks"], [31, "1 month"]];
+const fixLabel = () => (FIX_CHOICES.find(([d]) => d === fixDays()) || FIX_CHOICES[0])[1];
 const takebackOk = (kid = K()) => state.settings.takeback.on && (kid.age === "growing" || kid.age === "big");
 const AVATARS = ["🦁","🐯","🐼","🦊","🐸","🐵","🦄","🐶","🐱","🐰","🐻","🐨","🦖","🐧"];
 // the child's picture: their photo if a grown-up added one, else the animal
@@ -1608,6 +1611,8 @@ function normalize(raw) {
       calm: s.calm !== false,
       // at the start of each part of the day, the child picks which of the next two jobs comes first
       choose: s.choose !== false,
+      // how many days back a grown-up can tick a missed job (Grown-up corner → Today): 1, 2 or 3 weeks, or a month
+      fixDays: FIX_CHOICES.some(([d]) => d === s.fixDays) ? s.fixDays : 7,
     },
     kids, updated: r.updated || 0,
   };
@@ -1616,7 +1621,7 @@ function normalize(raw) {
 const LS = "star-garden-v1";
 // The version of this page. Bump it with every change people should get, and add a line to CHANGELOG.md;
 // build.py writes it to version.json beside the page, which "Check for updates" compares with.
-const VERSION = "1.3.14";
+const VERSION = "1.3.15";
 const SHEET_SCRIPT = 2; // the newest apps-script/Code.gs; a Sheet's script says its own number when it loads
 const LATEST = "https://swapanshridhar.github.io/star-garden/app/version.json";
 let state = normalize(null);
@@ -2969,11 +2974,11 @@ function sayLines(steps, onStep, tail) {
 
 /* ---------- looking back at a day ---------- */
 // A child often finishes the evening (teeth, a story) and falls asleep before ticking it. So a grown-up, behind
-// the same sum as the Grown-up corner, can tick what was missed on any of the last FIX_DAYS days, from the day
+// the same sum as the Grown-up corner, can tick what was missed on any of the last fixDays() days, from the day
 // view. Older days stay as they were: a week covers forgetting, and keeps stars and rewards from being rewritten.
 let dvKey = null, dvFix = null;
-const FIX_DAYS = 7;
-const canFix = (k) => k < todayKey() && k >= shiftKey(todayKey(), -FIX_DAYS);
+const fixDays = () => state.settings.fixDays || 7;
+const canFix = (k) => k < todayKey() && k >= shiftKey(todayKey(), -fixDays());
 const shiftKey = (k, n) => { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() + n); return keyOf(d); };
 const oldestKey = () => shiftKey(todayKey(), -120);
 function dayTitle(k) {
@@ -3005,8 +3010,8 @@ function openDay(k, quiet) {
     ${(r.minus || []).length ? `<p class="small">${r.minus.map((m) => `−1 ⭐ · ${esc(m.why)}`).join("<br>")}</p>` : ""}
     ${parts || `<p>No jobs on this day.</p>`}
     ${dvFix === k ? `<p class="dvfixnote">✏️ <b>Fixing ${esc(dayTitle(k))}.</b> Tap a job ${esc(firstName(kid))} did but didn't tick. Its stars count for that day; tap again to undo.</p><div class="frow"><button class="pbtn primary" data-act="dv-fixdone">Done fixing</button></div>`
-      : canFix(k) ? `<div class="frow"><button class="pbtn" data-act="dv-fix">✏️ Forgot to tick something?</button>${askGU()}</div><p class="small">A grown-up can tick missed jobs for the last ${FIX_DAYS} days.</p>`
-      : `<p class="small">Looking back only. ${k === todayKey() ? "Tick today's jobs on the main screen." : `Days more than ${FIX_DAYS} days ago can't be changed.`}${k > oldestKey() ? "" : " Older days are kept only as star totals."}</p>`}`;
+      : canFix(k) ? `<div class="frow"><button class="pbtn" data-act="dv-fix">✏️ Forgot to tick something?</button>${askGU()}</div><p class="small">A grown-up can tick missed jobs up to ${fixLabel()} back.</p>`
+      : `<p class="small">Looking back only. ${k === todayKey() ? "Tick today's jobs on the main screen." : `Days more than ${fixLabel()} ago can't be changed.`}${k > oldestKey() ? "" : " Older days are kept only as star totals."}</p>`}`;
   open("dayview");
   if (!quiet) say(`${dayTitle(k)}. ${done ? `You did ${done} ${done === 1 ? "job" : "jobs"}${pl ? ` and grew a ${pl === "🌻" ? "sunflower" : pl === "🌷" ? "tulip" : "little sprout"}` : ""}.` : "No jobs done that day."}`);
 }
@@ -3184,14 +3189,21 @@ function plantFor(score) { return score >= 1 ? "🌻" : score >= 0.5 ? "🌷" : 
 function mondayOf(k) { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); }
 // The bar shows one whole week, Monday to Sunday (flowers are counted by the week). ◀ goes back a week, up to
 // GARDEN_WEEKS, to look at, or to fix a missed day from the weekend once Monday comes (fixing is still only for
-// the last FIX_DAYS days, behind the sum). It comes back to this week by itself after a minute without a tap.
+// the last fixDays() days, behind the sum). It comes back to this week by itself after a minute without a tap.
+// It goes back 4 weeks, or further when the grown-ups allow fixing a month back, so the oldest fixable day shows.
 const GARDEN_WEEKS = 4;
+function gardenWeeks() {
+  const mon = mondayOf(todayKey()), oldest = shiftKey(todayKey(), -fixDays());
+  let w = GARDEN_WEEKS;
+  while (shiftKey(mon, -7 * w) > oldest) w++;
+  return w;
+}
 let gardenBack = 0;
 function gardenTitle(back) {
   return back === 0 ? "My garden this week" : back === 1 ? "My garden last week" : `My garden ${back} weeks ago`;
 }
 function renderGarden() {
-  const M = mode(), tk = todayKey(), back = Math.min(Math.max(gardenBack, 0), GARDEN_WEEKS);
+  const M = mode(), tk = todayKey(), back = Math.min(Math.max(gardenBack, 0), gardenWeeks());
   const mon = new Date(shiftKey(mondayOf(tk), -7 * back) + "T12:00:00");
   const beds = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(mon); d.setDate(mon.getDate() + i);
@@ -3209,7 +3221,7 @@ function renderGarden() {
   const span = back ? ` <span class="wkspan">${mon.toLocaleDateString(undefined, { month: "short", day: "numeric" })} to ${end.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>` : "";
   $("#garden").parentElement.classList.toggle("back", back > 0);
   $("#garden").innerHTML = `<div class="head"><h3>${gardenTitle(back)}${span}</h3><span class="streak">${note}</span></div>
-    <div class="weekrow"><button class="wkbtn" data-act="week-back" aria-label="Show the week before"${back >= GARDEN_WEEKS ? " disabled" : ""}>◀</button>
+    <div class="weekrow"><button class="wkbtn" data-act="week-back" aria-label="Show the week before"${back >= gardenWeeks() ? " disabled" : ""}>◀</button>
     <div class="beds">${beds}</div>
     <button class="wkbtn" data-act="week-fwd" aria-label="${back === 1 ? "Back to this week" : "Show the week after"}"${back ? "" : " disabled"}>▶</button></div>`;
 }
@@ -3671,8 +3683,10 @@ function renderParent() {
       <div class="wdays"><span>School or nursery days</span>${WEEK.map(([n, l]) => `<button data-act="school" data-d="${n}" aria-pressed="${sc.includes(n)}" aria-label="${DAYNAMES[n]}">${l}</button>`).join("")}</div>
       <p class="small">Jobs set to "School days" show on these days, and "Weekend" jobs on the others. Untick them all if there's no school yet.</p>
     </section>
-    <section class="psec" ${fold("today", "Today", "Clear today's ticks, if they went wrong")}>
-      <h3>Today</h3>
+    <section class="psec" ${fold("today", "Today and missed days", `Clear today's ticks; tick missed jobs up to ${fixLabel()} back`)}>
+      <h3>Today and missed days</h3>
+      <label class="field" style="max-width:260px">Tick missed jobs up to<select data-f="fix-days">${FIX_CHOICES.map(([d, l]) => `<option value="${d}"${d === fixDays() ? " selected" : ""}>${l} back</option>`).join("")}</select></label>
+      <p class="small">Tap a day in the garden at the bottom of the screen, then Forgot to tick something?, after the grown-up sum. Stars and stickers count for that day.</p>
       ${confirmBox("reset", `Clear ${esc(kid.name)}'s ticks, mood and reading for today? Stickers already found are kept.`, "reset-yes", "Clear today", true) || `<div class="frow"><button class="pbtn danger" data-act="reset">Clear today's ticks</button></div>`}
     </section>
     <section class="psec" ${fold("weather", "Weather", (s.weather.on ? (s.weather.place ? `📍 ${s.weather.place.name}` : "On, but no town yet") : "Off"))}>
@@ -4771,7 +4785,7 @@ document.addEventListener("click", async (e) => {
     case "badges": openBadges(); break;
     case "day": openDay(b.dataset.k); break;
     case "week-back": case "week-fwd": {
-      gardenBack = Math.min(Math.max(gardenBack + (b.dataset.act === "week-back" ? 1 : -1), 0), GARDEN_WEEKS); renderGarden();
+      gardenBack = Math.min(Math.max(gardenBack + (b.dataset.act === "week-back" ? 1 : -1), 0), gardenWeeks()); renderGarden();
       say(gardenTitle(gardenBack).replace(/^My garden/, "")); break;
     }
     case "dv": { const k = shiftKey(dvKey, Number(b.dataset.v)); if (k <= todayKey() && k >= oldestKey()) { if (dvFix !== k) dvFix = null; openDay(k); } break; }
@@ -5185,6 +5199,7 @@ document.addEventListener("input", (e) => {
   else if (f === "team-cost") { const n = parseInt(el.value, 10); if (n >= 1) s.team.cost = Math.min(5000, n); }
   else if (f === "wall") { s.wall.on = el.checked; save(); renderParent(); wallTick(); return; }
   else if (f === "calm") { s.calm = el.checked; save(); render(); return; }
+  else if (f === "fix-days") { s.fixDays = Number(el.value) || 7; save(); render(); renderParent(); return; }
   else if (f === "full") { lsSet(LS + "-full", el.checked ? "1" : ""); if (el.checked) goFull(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); return; }
   else if (f === "choose") { s.choose = el.checked; save(); render(); return; }
   else if (f === "who") { s.wall.who = el.checked; save(); return; }
